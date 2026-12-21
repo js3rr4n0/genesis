@@ -27,7 +27,7 @@ function mkZone(w,c,city){fieldUse(w);if(!w.st.includes(city.i))addSite(w,city.i
   stock:{food:30,wood:20},ver:1,treeVer:1,live:false,lived:false,mine:false,acc:0,wear:null};
  roadSpan(Z);const z=Z;z.biome=setBiome(w,city,base);z.warm=base===5||base===2||z.biome==='selva';z.gov={l:null,tyr:0,un:0,since:0};z.yr=0;z.inv=null;
  const sn=snapOf(w,c,city.i);z.sn=sn||null;
- if(sn){z.nid=sn.nid;z.yr=sn.yr;z.gov=sn.gov;z.inv=sn.inv;z.mys=sn.mys;z.needJail=sn.needJail;z.cem=sn.cem;z.graves=sn.graves||[];if(sn.stock)z.stock=sn.stock;
+ if(sn){z.nid=sn.nid;z.yr=sn.yr;z.gov=sn.gov;z.inv=sn.inv;z.mys=sn.mys;z.needJail=sn.needJail;z.cem=sn.cem;z.graves=sn.graves||[];if(sn.stock)z.stock=sn.stock;z.of=sn.of||[];z.hd0=sn.herd||null;z.hdi=sn.herd?1:0;
   if(sn.v===2){z.bld=sn.bld;for(const q of z.slots)q.u=z.bld.concat(z.cem?[z.cem]:[]).some(b=>Math.abs(b.x-q.x)<20&&Math.abs(b.y-q.y)<18)?1:0}
   else{for(const e of sn.edits||[])w.ed.push({x:Math.round(e.x+z.ox),y:Math.round(e.y+z.oy),r:e.r,k:e.k});z.cem=null;z.graves=[];for(const b of sn.bld){const q=freeSlot(b.ty);if(q)z.bld.push({...b,x:q.x,y:q.y})}sn.ppl.forEach(a=>{a.x=PX+(rnd()-.5)*50;a.y=PY+(rnd()-.5)*24})}
   if(!z.bld.length)sync(w,c,1)}
@@ -50,9 +50,10 @@ function prepZone(z){const P0=Z,w=z.w;Z=z;z.stp=z.stp||0;
   z.stp=3}
  Z=P0;return z.stp>=3}
 function goLive(w,c){const z=Z,sn=z.sn;while(!prepZone(z));z.live=true;z.lived=true;z.t=w.clk||20;
- if(!z.fg){z.bld.forEach(b=>clearTrees(b.x,b.y));if(z.cem)clearTrees(z.cem.x,z.cem.y);initWeather();initEnv()}
+ if(!z.fg){z.bld.forEach(b=>clearTrees(b.x,b.y,b.ty));if(z.cem)clearTrees(z.cem.x,z.cem.y);initWeather();initEnv()}
  if(!z.ppl.length){if(sn&&sn.ppl){z.ppl=sn.ppl;z.ppl.forEach(a=>{if(a.jail)a.in=1;a.bio=a.bio||[];a.foes=a.foes||[];a.amig=a.amig||[];if(!land(a.x,a.y)){const q=landPt();a.x=q[0];a.y=q[1]}});sync(w,c,0)}
   else{sync(w,c,1);initPeople(c);z.stock.food=Math.max(30,z.ppl.length*2.6|0);z.stock.wood=Math.max(20,z.ppl.length|0)}}
+ dockFind();lifeInit(c);
  z.logKey=c.log[0]?c.log[0].y+c.log[0].t:'';govEnter(w,c);navBuild()}
 function buildZ(w,c,city){let z=zones.get(city.i);if(z&&z.w===w)zones.delete(city.i);z=mkZone(w,c,city);zones.set(city.i,z);Z=z;goLive(w,c);return z}
 function mkTree(k,x,y,s){return{x,y,k,s,hp:k==='rock'||k==='cactus'?99:3,rg:0,sh:0,burn:0,fall:0}}
@@ -69,17 +70,18 @@ function coastData(){const TP=Z.TP,DP=Z.DP,q=[];DP.fill(255);
 function applyEdit(e){const w=Z.w,rx=e.r;w.ed.push({x:Math.round(e.x+Z.ox),y:Math.round(e.y+Z.oy),r:rx,k:e.k});if(w.ed.length>240)w.ed.shift();CTX.k='';
  if(e.k!=='crater'){tpFill(e.x-rx*1.4|0,e.y-rx*1.4|0,e.x+rx*1.4|0,e.y+rx*1.4|0);cellFill()}
  Z.trees=Z.trees.filter(t=>e.k==='tierra'||Math.hypot(t.x-e.x,t.y-e.y)>rx+1||(e.k==='monte'&&t.k==='rock'));if(e.k==='monte')for(let i=0;i<4;i++){const a=rnd()*6.28,d=rnd()*rx*.7;Z.trees.push(mkTree('rock',e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,rnd()))}
- coastData();roadSpan(Z);Z.ver++;Z.treeVer++;if(typeof dirtyRect==='function')dirtyRect(e.x+Z.ox-rx*1.7,e.y+Z.oy-rx*1.7,e.x+Z.ox+rx*1.7,e.y+Z.oy+rx*1.7);
+ coastData();roadSpan(Z);dockFind();Z.can=null;Z.ver++;Z.treeVer++;if(typeof dirtyRect==='function')dirtyRect(e.x+Z.ox-rx*1.7,e.y+Z.oy-rx*1.7,e.x+Z.ox+rx*1.7,e.y+Z.oy+rx*1.7);
  if(e.k==='agua'){Z.bld.filter(b=>Math.hypot(b.x-e.x,b.y-7-e.y)<rx).forEach(b=>{Z.bld.splice(Z.bld.indexOf(b),1)});Z.food=Z.food.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)>rx)}
  Z.slots.forEach(s=>{if(Math.hypot(s.x-e.x,s.y-7-e.y)<rx+9&&(e.k==='agua'||e.k==='monte'))s.u=1});
  if(Z.fuel)for(let i=0;i<GW*GH;i++)Z.fuel[i]=Math.min(Z.fuel[i],FUEL[Z.cell[i]]||0)||FUEL[Z.cell[i]]||0;navBuild()}
-function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves,bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
-  ppl:z.ppl.map(a=>({...a,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,obj:null,bub:null,emo:null,held:0,fly:0,in:0,st:'idle',path:null,_r:undefined,job:a.job==='leave'?'leave':null,carry:null,plan:a.plan}))};
+function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves,of:(z.of||[]).slice(-40),herd:z.an.filter(q=>q.fm&&!q.dead).map(q=>[q.k,q.sx,Math.round((q.g==null?1:q.g)*100)/100]),bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
+  ppl:z.ppl.map(a=>({...a,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,obj:null,bub:null,emo:null,held:0,fly:0,in:0,st:'idle',path:null,boat:null,yo:undefined,hd0:undefined,look:null,jl:null,clq:0,dk:0,_r:undefined,job:a.job==='leave'?'leave':null,carry:null,plan:a.plan}))};
  const ks=Object.keys(S.sc).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(9).forEach(k=>delete S.sc[k])}
 const slotY=b=>{for(const s of Z.slots)if(s.x===b.x&&s.y===b.y)return s.hh;return Math.max(1.2,fieldH(b.x+Z.ox,b.y-6+Z.oy))};
 function freeSlot(ty){const f=Z.slots.filter(s=>!s.u);if(!f.length)return null;
  const s=ty==='pad'||ty==='cem'?f[f.length-1]:(ty==='field'||ty==='pen')?(f.find(s=>Z.slots.indexOf(s)>=6)||f[0]):f[0];s.u=1;return s}
-function clearTrees(x,y){const n=Z.trees.length;Z.trees=Z.trees.filter(t=>!(Math.abs(t.x-x)<13&&t.y<y+6&&t.y>y-18));if(Z.trees.length!==n)Z.treeVer++}
+const YARD={temple:15,escuela:13,cuartel:14,taberna:12,hospital:9,taller:9,market:6}; // patio al frente de cada edificio
+function clearTrees(x,y,ty){const n=Z.trees.length,f=YARD[ty]||6;Z.trees=Z.trees.filter(t=>!(Math.abs(t.x-x)<13&&t.y<y+f&&t.y>y-18));if(Z.trees.length!==n)Z.treeVer++}
 function homes(){return Z.bld.filter(b=>b.ty==='home')}
 function homeOf(a){const h=homes();return h.length?h[a.home%h.length]:null}
 const byId=id=>Z.ppl.find(a=>a.id===id);
@@ -94,8 +96,8 @@ function sync(w,c,inst){
  const e=era(c),cp=cityPop(c,Z.city);Z.e=e;Z.pop=cp;Z.lifespan=58+e*3;
  Z.target=Math.max(6,Math.min(60,Math.round(6+Math.sqrt(cp)*.8)));
  const nH=Math.max(3,Math.min(44,Math.round(2+Math.log2(Math.max(1,cp/8))*(cp>4000?2.5:2))));
- const want={home:nH,field:has(c,6)?Math.min(9,Math.ceil(nH/2.8)):0,pen:has(c,7)?1:0,well:has(c,5)?1:0,store:has(c,6)&&e<7?1:0,market:has(c,9)&&e>=2?1:0,temple:c.rel?1:0,library:has(c,8)?1:0,forge:has(c,10)?1:0,factory:has(c,25)?(e>=7?2:1):0,pad:has(c,31)?1:0,jail:Z.needJail&&e>=2?1:0};
- for(const ty in want){let hv=Z.bld.filter(b=>b.ty===ty).length;while(hv<want[ty]&&(inst||Z.bld.filter(b=>b.prog<1).length<3)){const s=freeSlot(ty);if(!s)break;Z.bld.push(newBld(ty,s,e,{prog:inst?1:.02}));if(Z.trees.length)clearTrees(s.x,s.y);hv++;if(inst===2)break}}
+ const want={home:nH,field:has(c,6)?Math.min(9,Math.ceil(nH/2.8)):0,pen:has(c,7)?(e<1?1:Math.min(3,1+(Z.target/20|0))):0,well:has(c,5)?1:0,store:has(c,6)&&e<7?1:0,market:has(c,9)&&e>=2?1:0,temple:c.rel?1+(e>=3&&c.faith>.42&&Z.target>=24?1:0)+(e>=4&&c.faith>.6&&Z.target>=38?1:0):0,library:has(c,8)?1:0,forge:has(c,10)?1:0,factory:has(c,25)?(e>=7?2:1):0,pad:has(c,31)?1:0,jail:Z.needJail&&e>=2?1:0,taller:has(c,1)&&e>=1?1:0,hospital:e>=1||has(c,15)?1:0,taberna:e>=2?1:0,escuela:has(c,8)?1:0,cuartel:e>=2||e>=1&&atWarAny(w,c)?1:0};
+ for(const ty in want){let hv=Z.bld.filter(b=>b.ty===ty).length;while(hv<want[ty]&&(inst||Z.bld.filter(b=>b.prog<1).length<3)){const s=freeSlot(ty);if(!s)break;Z.bld.push(newBld(ty,s,e,{prog:inst?1:.02}));if(Z.trees.length)clearTrees(s.x,s.y,ty);hv++;if(inst===2)break}}
  if(inst===1)Z.bld.forEach(b=>b.e=e);else if(inst===2){const b=Z.bld.find(b=>b.e<e);if(b){b.e=e;b.prog=1}Z.bld.forEach(b=>{if(b.prog<1&&!b.burn)b.prog=Math.min(1,b.prog+.34)})}else{const act=Z.bld.filter(b=>b.prog<1).length,lag=Z.bld.filter(b=>b.e<e&&!FLAT[b.ty]&&b.prog>=1).sort((a,b)=>a.e-b.e);if(lag.length&&act<1+(lag.length/3|0)){lag[0].e=e;lag[0].prog=.02}Z.bld.forEach(b=>{if(FLAT[b.ty])b.e=e})}
  if(Z.st&&!Z.st.rd&&e>=2){Z.st.rd=1;if(typeof dirtyRect==='function')dirtyRect(Z.ox-6,RY+Z.oy-4,Z.ox+SW+6,RY+Z.oy+16)}
  if(!Z.live)return;

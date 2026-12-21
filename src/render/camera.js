@@ -62,12 +62,12 @@ const ptrEnd=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);clearTi
 canvas.addEventListener('pointerup',ptrEnd);canvas.addEventListener('pointercancel',ptrEnd);canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?.88:1.14;if(view==='scene'){if(cam.td>=DMAX&&f>1&&cam.dist>DMAX*.95){toMap();return}cam.td=clamp(cam.td*f,DMIN,DMAX)}else {if(gc.td<=gc.min&&f<1&&gc.dist<gc.min+.6)enterHere();else gc.td=clamp(gc.td*f,gc.min,gc.max)}},{passive:false});
 function sceneTap(px,py){if(!Z)return;const g=pickGround(px,py);
- if(tool){const P=POWERS.find(p=>p.id===tool);if(!P||!g)return;let x=g.x,y=g.y,on=1;if(['bendecir','emparejar','inspirar','rayo'].includes(tool)){const a=pickPerson(px,py,30);if(a){x=a.x;y=a.y;on=0}else{const b=pickBuilding(px,py);if(b){x=b.b.x;y=b.b.y-5;on=0}}}else if(tool==='fuego'){const b=pickBuilding(px,py);if(b){x=b.b.x;y=b.b.y-5;on=0}}
+ if(tool){const P=POWERS.find(p=>p.id===tool);if(!P||!g)return;let x=g.x,y=g.y,on=1;if(['bendecir','emparejar','inspirar','rayo','longevidad'].includes(tool)){const a=pickPerson(px,py,30);if(a){x=a.x;y=a.y;on=0}else{const b=pickBuilding(px,py);if(b){x=b.b.x;y=b.b.y-5;on=0}}}else if(tool==='fuego'){const b=pickBuilding(px,py);if(b){x=b.b.x;y=b.b.y-5;on=0}}
   if(on){const z=zoneAt(g.X,g.Y);if(!z){wildTool(tool,g.X,g.Y);renderSoon();return}if(z!==Z)setActive(z);x=g.X-Z.ox;y=g.Y-Z.oy}
   ringPing(x,y);useTool(tool,x,y);uiSel();renderSoon();return}
  const a=pickPerson(px,py);selB=selG=selQ=null;if(a){selP=a;follow=true;if(cam.td>75)cam.td=62;sfx('toque');hito('conocer')}
  else{selP=null;follow=false;const c=pickColumn(px,py);if(c){selQ=c;selA=null;follow=true;if(cam.td>170)cam.td=120;sfx('toque');uiSel();return}
-  const an=pickAnimal(px,py),b=pickBuilding(px,py),q=g&&Z.graves.find(q=>Math.hypot(q.x+Z.ox-g.X,q.y+Z.oy-g.Y)<3.2);if(q)selG=q;else if(an){selA=an}else if(b)selB=b.b;else if(g&&cam.dist>300){const e=nearCities(cw(),g.X,g.Y,cam.dist*.16+60)[0];if(e){sfx('toque');flyTo(tileX(e.q.i),tileY(e.q.i)+10,130)}}if(!an)selA=null}
+  const an=pickAnimal(px,py),b=pickBuilding(px,py),q=g&&Z.graves.find(q=>Math.hypot(q.x+Z.ox-g.X,q.y+Z.oy-g.Y)<3.2);if(!q&&g&&(Z.of||[]).length&&Math.hypot(ALT.x+Z.ox-g.X,ALT.y-1+Z.oy-g.Y)<6.5){offerTake();selA=null;uiSel();return}if(q)selG=q;else if(an){selA=an}else if(b)selB=b.b;else if(g&&cam.dist>300){const e=nearCities(cw(),g.X,g.Y,cam.dist*.16+60)[0];if(e){sfx('toque');flyTo(tileX(e.q.i),tileY(e.q.i)+10,130)}}if(!an)selA=null}
  if(a)selA=null;uiSel()}
 let selA=null,selQ=null;
 function ringPing(x,y){for(let i=0;i<10;i++){const a=i/10*6.28;Z.parts.push({x:x+Math.cos(a)*1.5,y:y+Math.sin(a)*1.5,h:.4,vx:Math.cos(a)*9,vz:Math.sin(a)*9,vy:-2,l:.45,c:'#ffe9a0',s:.8,g:0,gl:1})}}

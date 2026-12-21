@@ -18,6 +18,12 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
   <img src="docs/protesta.jpg" width="24%" alt="Neighbours with signs protesting in the square">
   <img src="docs/persona.jpg" width="24%" alt="A selected villager and her card">
 </p>
+<p>
+  <img src="docs/campo.jpg" width="24%" alt="A herder tending animals next to a field">
+  <img src="docs/pesca.jpg" width="24%" alt="Two people fishing from their boats">
+  <img src="docs/ofrendas.jpg" width="24%" alt="Offerings on the altar and a neighbour calling the player">
+  <img src="docs/tractor.jpg" width="24%" alt="A tractor sowing in front of the market stalls">
+</p>
 
 ## What it does
 
@@ -26,10 +32,15 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Governments that evolve**, from village chief to caciques, kings, emperors, consuls, presidents and dictators, with a mayor in every city. There are successions, elections with campaigns and vote counts, protests, riots and coups.
 - **Filmed news** when something big happens, styled for its era: town crier, gazette, black-and-white newsreel or live television.
 - **People with lives.** Each villager has a personality, needs, a trade, friends, enemies, secrets and a biography. They fall in love, fight, invent, rebel and grow old.
+- **Farming, livestock and fishing by region.** Every climate has its own crops and animals: cacao and buffalo in the jungle, dates and camels in the desert, potatoes and llamas in the hills. Herds breed, there are piers and boats, and over the centuries irrigation and tractors arrive.
+- **Trades that change with the era.** Carpenters, doctors, teachers, vendors, musicians and more, with their workshops, schools and hospitals. Warriors become soldiers, swordsmen, guards and, eventually, police.
+- **Rich, middle class and poor.** Each family earns, spends and inherits, and it shows in their house, their clothes and what they ask you for. Civilizations sign trade treaties to get what their land does not give.
+- **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
+- **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.
 - **A living environment.** Fire spreads, lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
-- **25 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
-- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones". They are parsed locally, with no server or AI service.
+- **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
+- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "firmen un tratado". They are parsed locally, with no server or AI service.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.
@@ -58,7 +69,7 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 
 | Folder | Contents |
 | --- | --- |
-| `src/sim` | Civilizations, terrain, cities, people, politics, wars and marching columns, animals, weather, fire, powers and the command parser |
+| `src/sim` | Civilizations, terrain, cities, people, trades, economy, farming, commerce, religion, politics, wars and marching columns, animals, weather, fire, powers and the command parser |
 | `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, effects, camera, planet and open world |
 | `src/ui` | Interface, news scenes, icons and procedural audio |
 | `web` | Manifest, icons and service worker for the web version |

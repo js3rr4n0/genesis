@@ -1,7 +1,7 @@
 // Voz de dios: intérprete de lenguaje natural en español (local, sin conexión).
 const norm=s=>' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¡!¿,.;:«»"()]/g,' ').replace(/\s+/g,' ').trim()+' ';
 const TSYN={0:['fuego','llama'],1:['herramienta','hacha de piedra','cuchillo'],2:['lenguaje','idioma'],3:['caceria','caza organizada'],4:['ropa','abrigo','vestimenta'],5:['ceramica','vasija','arcilla'],6:['agricultura','semilla','sembrar','cosecha'],7:['domestic','ganado','criar animales'],8:['escritura','escribir','leer'],9:['rueda','carreta','carro'],10:['bronce','cobre'],11:['matematica','numeros'],12:['bote','barco','vela','navegar'],13:['hierro','acero'],14:['logica','filosofia'],15:['alquimia'],16:['arquitectura','arcos'],17:['medicina','remedio'],18:['imprenta','libros'],19:['polvora','explosivo'],20:['brujula','navegacion oceanica'],21:['metodo cientifico','ciencia','experimento'],22:['quimica'],23:['vapor'],24:['electricidad','bombilla','luz electrica'],25:['industria'],26:['volar','avion','vuelo'],27:['computadora','computacion','ordenador'],28:['nuclear','atomo'],29:['internet'],30:['inteligencia artificial',' ia ','robot'],31:['cohete','viaje espacial','ir al espacio'],32:['fusion'],33:['colonia','marte'],34:['interestelar','otras estrellas'],35:['simulacion'],36:['contactarme','contacto con el creador'],37:['trascend']};
-const BSYN={temple:['templo','iglesia','santuario','altar'],library:['biblioteca','escuela','universidad'],forge:['forja','herreria'],factory:['fabrica'],market:['mercado','tienda'],well:['pozo'],jail:['carcel','prision'],field:['campo','cultivo','granja','huerto'],pen:['corral','establo'],home:['casa','casas','hogar','vivienda','choza']};
+const BSYN={temple:['templo','iglesia','santuario','altar','catedral'],hospital:['hospital','clinica'],escuela:['escuela','colegio'],taller:['carpinteria','taller'],taberna:['taberna','restaurante','bar ','cafe'],cuartel:['cuartel','comisaria'],library:['biblioteca','universidad'],forge:['forja','herreria'],factory:['fabrica'],market:['mercado','tienda'],well:['pozo'],jail:['carcel','prision'],field:['campo','cultivo','granja','huerto'],pen:['corral','establo'],home:['casa','casas','hogar','vivienda','choza']};
 const JSYN=[['fish',/pesc/],['hunt',/\bcaz(a|en|ar)\b|\bcacen\b/],['farm',/cultiv|siembr|cosech|al campo/],['pray',/\b(rez|ore|oren|orar)/],['study',/estudi|\blee\b|\blean\b|leer/],['gather',/lena|recolect/],['build',/\b(constru(i|yan|ir|ye)|a construir)\b/],['art',/cant|pint|arte|music/],['rest',/descans|dormi|duerm/],['play',/jueg|jugar/],['wander',/pase(a|en|ar)/]];
 let vlog=[];
 function vsay(who,t,cls){vlog.push({who,t,cls});if(vlog.length>40)vlog.shift();renderChat()}
@@ -26,6 +26,7 @@ function firstContact(a,c){if(c.faith<.1&&!a.heard){a.heard=1;return pick(['¿Qu
 function townSpeaker(){const L=Z.gov&&byId(Z.gov.l);return L&&!L.in?L:pick(Z.ppl.filter(a=>a.age>=16&&!a.in))||Z.ppl[0]}
 function answer(a,t,c){const g=G(),pt=partnerOf(a),cr=a.crush!=null&&byId(a.crush),foes=a.foes.map(byId).filter(Boolean),L=Z.gov&&byId(Z.gov.l),rn=roleName(a),kids=Z.ppl.filter(k=>k.par.includes(a.id));
  if(a.role==='loco'&&rnd()<.6){const r=pick(RAVE);return typeof r==='function'?r():r}
+ {const v=answerVida(a,t,c);if(v)return v}
  if(/quien (sos|eres|es usted)|como te llamas|tu nombre/.test(t))return`Soy ${a.name} ${a.fam}, tengo ${a.age} años${rn?' y soy '+rn:''}.`;
  if(/cuantos anos|tu edad|que edad/.test(t))return`Tengo ${a.age} años.`;
  if(/(mataste|asesin|secreto|algo malo|culpable|robaste|planeas|vas a matar)/.test(t)){
@@ -33,7 +34,7 @@ function answer(a,t,c){const g=G(),pt=partnerOf(a),cr=a.crush!=null&&byId(a.crus
   if(a.kills>0){if(a.tr.k<-.3&&c.faith<.6)return'¿Yo? Nunca hice nada malo. Pregúntale a otro.';bio(a,`le confesó sus crímenes a ${g}`);return`Sí… le quité la vida a alguien. Cargo con eso todos los días, ${g}.`}
   if(a.aff)return a.tr.k<0?'¿Secretos? No tengo ninguno…':`Tengo un amorío con ${(byId(a.aff)||{}).name}. Nadie lo sabe.`;
   return'No tengo nada que esconder.'}
- if(/(que estas haciendo|que haces|que hacen)/.test(t)){if(a.role==='inventor'&&c.goal!=null){const f=Math.min(.999,c.rp/cost(c));return`Estoy trabajando en ${T[c.goal][0]}. Ahora toca ${STEPS[c.goal][f*3|0]}.`}return`Estoy ${JOBS[a.job]||'pensando qué hacer'}.`}
+ if(/(que estas haciendo|que haces|que hacen)/.test(t)){if(a.role==='inventor'&&c.goal!=null){const f=Math.min(.999,c.rp/cost(c));return`Estoy trabajando en ${T[c.goal][0]}. Ahora toca ${STEPS[c.goal][f*3|0]}.`}return`Estoy ${jobTxt(a)||'pensando qué hacer'}.`}
  if(/(como (estas|te sentis|te sientes|andas|te va)|feliz|triste)/.test(t)){if(a.mourn>0)return'Estoy de luto. Perdí a alguien hace poco.';if(a.sick)return'Me siento enfermo… ¿podrías curarme?';if(a.mood>.3)return pick(['¡Muy bien! La vida es buena.',`Feliz, ${g}. Gracias por preguntar.`]);
   if(foes.length&&a.tr.tmp>.5)return`Estaría mejor si ${foes[0].name} no existiera.`;if(Z.gov&&Z.gov.tyr)return'Con miedo. Las cosas no están bien aquí.';if(a.mood<-.3)return'Triste. Nada me sale bien.';return'Tranquil'+gx(a,'o','a')+'. Un día más.'}
  if(/(a quien amas|enamorad|pareja|esposa|esposo|novi[oa]|amor|casad)/.test(t)){if(pt)return`Amo a ${pt.name}${kids.length?` y a nuestros hijos`:''}.`;if(cr)return`Hay alguien… ${cr.name}. Pero no se lo digas a nadie.`;return a.age<14?'¡Iuuu! ¡Soy un niño!':'No tengo a nadie todavía.'}
@@ -49,7 +50,7 @@ function answer(a,t,c){const g=G(),pt=partnerOf(a),cr=a.crush!=null&&byId(a.crus
  return Z.e>=6?'No entendí bien. ¿Podés decirlo de otra forma?':`No entiendo, ${g}. Somos gente sencilla.`}
 function townAnswer(t,c){const n=Z.ppl.length,L=Z.gov&&byId(Z.gov.l),sp=townSpeaker();let r;
  if(/(cuantos son|cuanta gente|cuantos hay|cuantas personas)/.test(t))r=`Somos ${n} en ${Z.city.n}.`;
- else if(/(quien gobierna|quien manda|jefe|rey|presidente|tirano)/.test(t))r=L?`Nos gobierna ${L.name} ${L.fam}${Z.gov.tyr?', y no todos están contentos':''}.`:'Nadie nos gobierna ahora.';
+ else if(/(quien gobierna|quien manda|jefe|rey|presidente|tirano)/.test(t))r=L===sp?'Gobierno yo, y hago lo que puedo.':L?`Nos gobierna ${L.name} ${L.fam}${Z.gov.tyr?', y no todos están contentos':''}.`:'Nadie nos gobierna ahora.';
  else if(/(que paso|novedades|chisme|noticias)/.test(t))r=Z.news&&Z.news.length?Z.news.slice(0,2).join('. ')+'.':'Todo tranquilo.';
  else if(/(como estan|como andan|estan bien|felices)/.test(t)){const m=Z.ppl.reduce((s,a)=>s+a.mood,0)/Math.max(1,n);r=m>.2?'¡Estamos bien!':m<-.2||(Z.gov&&Z.gov.tyr)?'Hay tristeza y miedo en el pueblo.':'Vamos tirando.'}
  else if(/(creen en mi|me conocen|quien soy)/.test(t)){const f=c.faith;r=f>.5?`¡Sos ${G()}! ¡Te adoramos!`:f>.15?'Algunos creen en vos. Otros no.':'¿Una voz del cielo? Nadie sabe quién sos.'}
@@ -60,7 +61,7 @@ function act(raw){
  const w=cw(),c=sel!=null&&w.M.get(sel);
  if(!raw.trim())return;vsay(G(),raw,'me');
  if(!c||!c.alive){toast('Elegí un pueblo para hablarle.');vsay('Nadie','Primero bajá a una ciudad o elegí un pueblo en el mapa.');return}
- const t=norm(raw),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|que (pasa|paso|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
+ const t=norm(raw),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|en que |a que |con quien |para que |que (pasa|paso|siembr|cultiv|animal|crian|compr|vend|neces|pedis|te gust|me ped|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
  const named=findPeople(t),grp=findGroup(t),addr=selP&&Z&&Z.ppl.includes(selP)?selP:null;
  const tg=named.length?named:(grp&&grp.length?grp:null);
  const say=(a,s)=>{if(!a)return;a.bub={t:s,l:4.5};vsay(a.name,s)};
@@ -75,6 +76,7 @@ function act(raw){
  heard(c,.02);
  const targets=tg||(addr?[addr]:null),all=Z.ppl.filter(a=>!a.in);
  const respond=(list,kind)=>{const sp=list[0];if(sp)say(sp,firstContact(sp,c)+reply(sp,kind))};
+ if(vozVida(t,c,w,{named,addr,targets,all,say,respond}))return;
  // clima y tiempo
  if(/ (para|deten|basta|que pare|dejar? de) (de )?(llover|lluvia) /.test(t)){Z.rain=null;Z.wx='clear';vsay('Mundo','Dejó de llover.');return}
  if(/ (llov|lluvia|llueva) /.test(t)||/llov|lluvia|llueva/.test(t)){Z.rain={x:PX,y:PY,t:12};Z.wx='rain';Z.wxT=40;c.bless=Math.max(c.bless,20);respond(all.filter(a=>a.age>=6),'obey');vsay('Mundo','Empieza a llover.');return}
@@ -143,7 +145,7 @@ function act(raw){
  const bt=findB(t);
  if(bt&&/(constru|edific|levant|hag(an|a|e)|haz|hace|quiero un|necesitan un)/.test(t)){if(bt==='jail'&&Z.e<2){vsay('Mundo','Todavía no saben construir una cárcel.');return}
   const s=freeSlot(bt);if(!s){vsay('Mundo','No queda espacio para construir.');return}Z.bld.push(newBld(bt,s,Z.e,{extra:1}));clearTrees(s.x,s.y);navBuild();if(bt==='jail')Z.needJail=1;if(bt==='temple')addFaith(w,c,.15);
-  Z.ppl.filter(a=>a.age>=16&&!a.in).slice(0,5).forEach(a=>{a.forceJob='build';a.forceT=15;a.st='idle'});respond(all.filter(a=>a.age>=16),'obey');evt(w,c,`Por orden de ${G()} empezaron a construir: ${BN[bt].toLowerCase()}`);return}
+  Z.ppl.filter(a=>a.age>=16&&!a.in).slice(0,5).forEach(a=>{a.forceJob='build';a.forceT=15;a.st='idle'});respond(all.filter(a=>a.age>=16),'obey');evt(w,c,`Por orden de ${G()} empezaron a construir: ${bName({ty:bt,e:Z.e}).toLowerCase()}`);return}
  // inventar / regalar saberes
  const k=findTech(t);
  if(k!=null&&/(les doy|te doy|regalo|toma|tomen|reciban|aqui tienen|les dejo|les mando|les envio|denles|dales|\bden\b|doy)/.test(t)){give(w,c,{n:T[k][0],k});vsay('Mundo',lastToast);return}
@@ -162,7 +164,7 @@ function gossip(a,b,c){const g=G(),L=Z.gov&&byId(Z.gov.l),fo=a.foes.map(byId).fi
  if(fo)o.push(`No soporto a ${fo.name}.`);if(cr)o.push(`¿Viste a ${cr.name}? Hoy estaba hermos${gx(cr,'o','a')}…`);
  if(c.goal!=null)o.push(`${(byId(Z.inv)||{}).name||'Alguien'} sigue con eso de ${T[c.goal][0]}…`);
  if(Z.wx==='rain')o.push('Qué lluvia, ¿no?');if(Z.season===3)o.push('Qué frío hace…');if(Z.season===0)o.push('Ya llegó la primavera.');
- if(c.faith>.3)o.push(`Anoche soñé con ${g}.`);if(a.mood<-.3)o.push('Ando triste estos días.');o.push(pick(['¿Cómo está tu familia?','Hoy hace buen día.','¿Qué vas a comer hoy?']));
+ if(c.faith>.3)o.push(`Anoche soñé con ${g}.`);if(c.fe&&(a.cr||0)>.4)o.push('¿Ya llevaste tu ofrenda?');if(Z.e>=2&&a.cls===0)o.push('Todo está carísimo.','Los ricos cada vez tienen más.');if(Z.e>=2&&a.cls===2)o.push('Acabo de agrandar la casa.','El negocio va de maravilla.');if(a.of&&PROF[a.of]&&a.of!=='recolector')o.push(...({campesino:['La tierra está buena este año.'],ganadero:['Nació una cría esta mañana.'],pescador:['Hoy picaron poco.'],carpintero:['Me encargaron otra mesa.'],medico:['Tengo muchos pacientes.'],maestro:['Los chicos aprenden rápido.'],musico:['Estoy componiendo algo nuevo.'],vendedor:['Llegó mercadería nueva.'],cocinero:['Vení a probar el guiso.'],herrero:['Me duelen los brazos de tanto martillar.']}[a.of]||[]));if(a.hob&&a.hob[0]&&HOB[a.hob[0]])o.push(`Mañana voy a ${HOB[a.hob[0]].n.replace(' su ',' mi ')}. ¿Venís?`);if(a.mood<-.3)o.push('Ando triste estos días.');o.push(pick(['¿Cómo está tu familia?','Hoy hace buen día.','¿Qué vas a comer hoy?']));
  return pick(o)}
 function gossipReply(b,a){if(b.foes.includes(a.id))return pick(['No me hables.','¿Y a vos qué te importa?']);if(b.role==='loco'){const r=pick(RAVE);return typeof r==='function'?r():r}
  return pick(['¡No me digas!','Ya lo sabía.','Mmm… puede ser.','¡Qué barbaridad!','Tenés razón.','Bien, gracias.','Shh, no tan fuerte.'])}

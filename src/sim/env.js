@@ -10,7 +10,7 @@ function setBiome(w,city,base){const lat=Math.abs((city.i/W|0)/(H-1)-.5)*2;
 function carveOasis(TP,cx,cy,rx,ry){for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++){if(x<0||y<0||x>=SW||y>=SH)continue;const d=((x-cx)/rx)**2+((y-cy)/ry)**2+(Math.sin(x*.7+y)*.08);if(d<1)TP[y*SW+x]=d<.5?0:1}}
 function initEnv(){Z.fg=new Float32Array(GW*GH);Z.fuel=new Float32Array(GW*GH);Z.burnt=new Float32Array(GW*GH);for(let i=0;i<GW*GH;i++)Z.fuel[i]=FUEL[Z.cell[i]]*(Z.biome==='selva'?1.2:1);
  Z.iceAmt=0;Z.wind={x:rnd()<.5?1:-1,y:(rnd()-.5)*.6};}
-const onWater=a=>Z&&wat(a.x,a.y)&&(Z.iceAmt||0)<.6;
+const onWater=a=>Z&&!a.boat&&wat(a.x,a.y)&&(Z.iceAmt||0)<.6;
 const deepAt=(x,y)=>{x|=0;y|=0;return x>=0&&y>=0&&x<SW&&y<SH&&Z.DP[y*SW+x]>=2};
 function cellOf(x,y){const gx=x>>3,gy=y>>3;return gx<0||gy<0||gx>=GW||gy>=GH?-1:gy*GW+gx}
 function igniteAt(x,y,v){const i=cellOf(x|0,y|0);if(i>=0&&Z.fuel[i]>.05&&Z.fg[i]===0)Z.fg[i]=v||.1;return i}

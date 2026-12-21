@@ -7,7 +7,7 @@ function townStep(rd,w,c){
  else{
   Z.acc+=rd;if(Z.acc>1){Z.acc=0;sync(w,c,0)}
   Z.lifeT+=sd;if(Z.lifeT>8){Z.lifeT=0;lifeYear(w,c)}
-  if(sd>0){for(const a of Z.ppl.slice())upd(a,sd,c,w);separate(sd);flyStep(sd);envStep(sd,w,c);animalsStep(sd,w,c)}
+  if(sd>0){for(const a of Z.ppl.slice())upd(a,sd,c,w);separate(sd);flyStep(sd);ballStep(sd);faithStep(sd,w,c);envStep(sd,w,c);animalsStep(sd,w,c)}
   projStep(rd,w,c);
   if(sd>0){elStep(sd,w,c);riotStep(sd,w,c);if(Z.siege&&((Z.siege.t-=sd)<=-2))Z.siege=null;if(Z.elR&&(Z.elR.t-=rd)<=0)Z.elR=null}
   if(Z.reb){Z.reb.t-=sd;if(Z.reb.t<=0)resolveReb(w,c)}}
@@ -16,7 +16,7 @@ function townStep(rd,w,c){
  const T_=Z.trees;for(let i=0;i<T_.length;i++){const t=T_[i];if(t.sh>0)t.sh-=sd;if(t.hp<=0&&(t.rg-=sd)<=0){t.hp=3;t.fall=0;t.grow=.05}if(t.burn>0)burnStep(t,sd)}
  for(let i=0;i<Z.bld.length;i++)if(Z.bld[i].burn>0)burnStep(Z.bld[i],sd);
  if(Z.rain){Z.rain.t-=rd;const rn=Z.rain;Z.bld.concat(Z.trees).forEach(o=>{if(o.burn>0&&Math.hypot(o.x-rn.x,o.y-rn.y)<70)o.burn=Math.max(0,o.burn-rd*.6)});Z.bld.forEach(b=>{if(b.ty==='field'&&Math.hypot(b.x-rn.x,b.y-rn.y)<70)b.g=Math.min(1,b.g+rd*.12)});if(rn.t<=0)Z.rain=null}
- Z.bld.forEach(b=>{if(b.ty==='field'&&b.prog>=1)b.g=Math.min(1,b.g+sd*.004*(Z.season===3&&!Z.warm?.3:1));if(b.ty==='pad'){b.rk+=sd;if(b.rk>34)b.rk=0}});
+ Z.bld.forEach(b=>{if(b.ty==='field'&&b.prog>=1)cropGrow(b,sd,c);if(b.ty==='pad'){b.rk+=sd;if(b.rk>34)b.rk=0}});
  vehicles(sd,c);
  for(const q of Z.parts){q.x+=q.vx*rd;q.y+=(q.vz||0)*rd;q.h-=q.vy*rd;q.vy+=q.g*rd;q.l-=rd;if(q.h<0){q.h=0;q.vx*=.5;q.vz=(q.vz||0)*.5;q.vy=0}}
  Z.parts=Z.parts.filter(q=>q.l>0);if(Z.parts.length>420)Z.parts.splice(0,Z.parts.length-420);
@@ -28,7 +28,7 @@ function townStep(rd,w,c){
 function burnStep(o,sd){o.burn=Math.min(1,o.burn+sd*.04);
  if(o.ty){if(o.burn>.3)o.prog=Math.max(.02,o.prog-sd*.025*o.burn);if(o.prog<=.02){o.burn=0;o.ruin=1;puff(o.x,o.y-6,'#555555',20,3)}}
  else if(o.burn>=1){o.hp=0;o.rg=110;o.burn=0;o.fall=0;o.char=1}
- if(Math.random()<sd*.1*o.burn){const n=Z.bld.concat(Z.trees).filter(t=>t!==o&&!(t.burn>0)&&Math.hypot(t.x-o.x,t.y-o.y)<26&&(t.ty?t.prog>=.3:t.hp>0&&t.hp<99));if(n.length)pick(n).burn=.05}
+ if(Math.random()<sd*.1*o.burn*(o.ty?[1,.9,.7,.6,.5,.45,.35,.25,.12,.1][o.e]||.5:1)){const n=Z.bld.concat(Z.trees).filter(t=>t!==o&&!(t.burn>0)&&Math.hypot(t.x-o.x,t.y-o.y)<26&&(t.ty?t.prog>=.3:t.hp>0&&t.hp<99));if(n.length)pick(n).burn=.05}
  if(rnd()<sd*.5)Z.ppl.forEach(a=>{if(!a.in&&!a.bub&&Math.hypot(a.x-o.x,a.y-o.y)<16&&Math.random()<.4)a.bub={t:pick(['¡Fuego!','¡Traigan agua!','¡Se quema!']),l:2}})}
 function confettiOne(){Z.parts.push({x:PX+(rnd()-.5)*60,y:PY+(rnd()-.5)*40,h:26,vx:(rnd()-.5)*10,vz:(rnd()-.5)*10,vy:4,l:3,c:pick(['#ff6fa0','#ffd76a','#7fe0ff','#7fff9f','#ff8a3a']),s:1,g:3,cf:1})}
 function vehicles(sd,c){

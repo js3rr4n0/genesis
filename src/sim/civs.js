@@ -29,7 +29,12 @@ const GIFTS=[
 
 const pick=a=>a[Math.random()*a.length|0];
 const nm=n=>{let s='';for(let i=0;i<n;i++)s+=pick(SY);return s[0].toUpperCase()+s.slice(1)};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// tu nombre bien dicho: «Gracias, Creador», «la voz del Creador», «El Creador está enojado»
+let txG='',txR=null;
+function tx(s){s=String(s);const g=S.god;if(s===g)return s;if(s.includes(' de el ')||s.includes(' a el '))s=s.replace(/ de el /g,' del ').replace(/ a el /g,' al ');const v=/^(el|la|los|las) /i.test(g)?g.replace(/^\S+ /,''):g;if(!s.includes(v))return s;
+ if(txG!==g){txG=g;const q=g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');txR=[new RegExp(', '+q+'(?=[.!?…»]|$)','g'),new RegExp('(^|[¡«¿] ?)'+q+', (?=cuid|dame|acept|escuch|sabemos)','g'),new RegExp('(^|[¡¿«]|[.!?…] )'+q,'g')]}
+ return s.replace(txR[0],', '+v).replace(txR[1],(m,a)=>a+v+', ').replace(txR[2],(m,a)=>a+g[0].toUpperCase()+g.slice(1))}
+const esc=s=>tx(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>n<1000?Math.round(n)+'':n<1e6?(n/1000).toFixed(1).replace('.0','')+' mil':(n/1e6).toFixed(1)+' M';
 const yr=y=>'Año '+Math.round(y).toLocaleString('es');
 const dist=(a,b)=>Math.hypot(a%W-b%W,(a/W|0)-(b/W|0));
@@ -92,10 +97,10 @@ function goal(c,w){const a=T.map((_,k)=>k).filter(k=>avail(c,k));if(!a.length)re
 function step(w,c,dt){
  let food=0;const ropa=has(c,4),boat=has(c,12);
  for(const i of c.t){const tt=w.terr[i];let f=FOOD[tt];if(tt===8&&!ropa)f=.15;if(w.coast[i])f+=boat?1:.5;food+=f}
- const cap=Math.max(5,food*6*M(c,CAPM)*M(c,FOODM)*(c.bless>0?1.3:1));c.cap=cap;if(c.bless>0)c.bless-=dt;
+ const cap=Math.max(5,food*6*M(c,CAPM)*M(c,FOODM)*(c.bless>0?1.3:1)*(1+Math.min(.36,(c.trn||0)*.07)));c.cap=cap;faithTick(w,c,dt);if(c.bless>0)c.bless-=dt;
  const r=.012*(has(c,17)?1.6:1)*(has(c,6)?1.2:1);
  if(c.pop<cap)c.pop+=c.pop*Math.min(.5,r*dt)*(1-c.pop/cap);else c.pop+=(cap-c.pop)*Math.min(1,.05*dt);
- c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*dt;
+ c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*(1+Math.min(.3,(c.trn||0)*.05))*dt;
  for(const k of c.relics.slice())if(avail(c,k)&&Math.random()<.3)learn(w,c,k,'r');
  let g=0;while(g++<3&&c.alive){if(c.goal==null||!avail(c,c.goal))c.goal=goal(c,w);if(c.goal==null)break;const cs=cost(c);if(c.rp<cs)break;c.rp-=cs;learn(w,c,c.goal,'');c.goal=null}
  if(!c.alive)return;
@@ -125,7 +130,7 @@ function step(w,c,dt){
 function tick(w){const al=alive(w);if(!al.length)return;w.tk=(w.tk||0)+1;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
  for(let i=al.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[al[i],al[j]]=[al[j],al[i]]}
  for(const c of al)if(c.alive){step(w,c,dt);if(c.alive)govTick(w,c)}
- warsStep(w)}
+ warsStep(w);tradeTick(w)}
 
 // ---------- gifts ----------
 function addFaith(w,c,v){c.faith=Math.min(1,c.faith+v);if(!c.rel&&c.faith>.25){c.rel='la fe en '+S.god;clog(w,c,`Fundaron una religión para adorarte: ${c.rel}`);wlog(w,`Los ${c.name} empezaron a adorar a ${S.god}`,c)}}

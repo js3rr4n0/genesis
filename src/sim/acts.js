@@ -6,9 +6,12 @@ const PACT=[
  {id:'asustar',n:'Asustar',i:'alert',d:'Sale corriendo',min:14},
  {id:'curar',n:'Curar y bendecir',i:'halo',d:'Sana cuerpo y mente'},
  {id:'enriquecer',n:'Dar comida',i:'food',d:'Le cae del cielo'},
+ {id:'oficio',n:'Cambiar su oficio',i:'gear',d:'Elegí en qué trabaja',min:14},
+ {id:'oro',n:'Hacerlo rico',f:'Hacerla rica',i:'coin',d:'Oro del cielo',min:14},
  {id:'lider',n:'Que gobierne',i:'star',d:'Le das el mando',min:18},
  {id:'emparejar',n:'Buscarle pareja',i:'swap',d:'Elegís con quién',min:18},
  {id:'loco',n:'Que enloquezca',i:'virus',d:'Pierde la razón',bad:1,min:14},
+ {id:'arruinar',n:'Que pierda todo',i:'coin',d:'Se queda sin nada',bad:1,min:18},
  {id:'exilio',n:'Que se vaya',i:'back',d:'Deja la ciudad',bad:1,min:18},
  {id:'rayo',n:'Fulminar',i:'bolt',d:'Un rayo desde el cielo',bad:1,min:18},
  {id:'matar',n:'Matar',i:'skull',d:'Su corazón se detiene',bad:1,min:18}];
@@ -26,7 +29,7 @@ const IDEAS=[
  {id:'propia',n:'Otra idea…',i:'talk',d:'Escribila vos',min:8}];
 function sway(a,c,p){return has(c,36)?rnd()<.3:rnd()<p}
 function personAct(id,a){const w=cw(),c=curCiv();if(!Z||!a||!Z.ppl.includes(a)||!c||Z.asc)return;const near=around(a.x,a.y,60).filter(q=>q!==a);buzz(16);const M=o=>o&&(a.sex==='f'&&o.f||o.n);
- const bad=['matar','rayo','malo','loco','exilio','asustar'].includes(id);if(bad&&shielded(c))return;const P=PACT.find(p=>p.id===id);if(P&&P.min&&a.age<P.min)return;
+ const bad=['matar','rayo','malo','loco','exilio','asustar','arruinar'].includes(id);if(bad&&shielded(c))return;const P=PACT.find(p=>p.id===id);if(P&&P.min&&a.age<P.min)return;
  if(id==='matar'){c.harm++;bio(a,`murió por voluntad de ${S.god}`);clog(w,c,`${a.name} ${a.fam} cayó sin vida de golpe`);sfx('plaga');for(let i=0;i<10;i++)Z.parts.push({x:a.x,y:a.y,h:6,vx:(rnd()-.5)*8,vz:(rnd()-.5)*8,vy:-7,l:1.8,c:'#b9a8d8',s:1,g:0,gl:1});say(near,['¡Se desplomó!','¿Qué le pasó?','¡Un médico!',`¿Fue ${S.god}?`],3.5,.7);die(a,`de repente, por voluntad de ${S.god}`);hito('muerte');return}
  if(id==='rayo'){useTool('rayo',a.x,a.y);return}
  if(id==='asustar'){sfx('trueno',.5);Z.flash=.12;a.mood-=.5;a.tr.san=Math.max(0,a.tr.san-.06);a.tr.brave=Math.max(0,a.tr.brave-.08);a.job='flee';a.in=0;const q=landPt(),d=Math.hypot(q[0]-a.x,q[1]-a.y)||1;go(a,a.x+(q[0]-a.x)/d*70,a.y+(q[1]-a.y)/d*50,.6);a.bub={t:pick(['¡AAAH!','¡Una voz! ¡Una voz horrible!','¡Me persiguen!','¡No me lleves!']),l:3.5};emo(a,'!',4);bio(a,`huyó aterrad${gx(a,'o','a')} por algo que nadie más vio`);say(near,[`¿Qué le pasa a ${a.name}?`,'¿Viste eso?','Yo también oí algo…'],3,.5);addFaith(w,c,.03);near.forEach(o=>{if(rnd()<.3)o.mood-=.1});return}
@@ -35,6 +38,8 @@ function personAct(id,a){const w=cw(),c=curCiv();if(!Z||!a||!Z.ppl.includes(a)||
  if(id==='curar'){useTool('bendecir',a.x,a.y);a.bless=30;a.sick=0;a.hp=a.temp=a.hyd=a.eat=1;return}
  if(id==='enriquecer'){a.eat=1;a.mood+=.3;Z.food.push({x:a.x+3,y:a.y+2,n:6,h:40});Z.stock.food=Math.min(200,Z.stock.food+5);a.bub={t:`¡Gracias, ${S.god}!`,l:3};sfx('regalo');addFaith(w,c,.02);return}
  if(id==='loco'){a.tr.san=.08;a.role='loco';a.bub={t:'¡Los veo a todos ustedes! ¡A TODOS!',l:4};bio(a,'perdió la razón de un día para el otro');sfx('plaga');return}
+ if(id==='oro'){a.w=(a.w||0)+(Z.med||2)*4;for(let i=0;i<20;i++)Z.parts.push({x:a.x+(rnd()-.5)*5,y:a.y+(rnd()-.5)*5,h:14+rnd()*10,vx:0,vy:3,l:1.8,c:'#ffd23a',s:1,g:18,gl:1});a.mood+=.4;a.bub={t:pick(['¡Llueve oro!','¡Soy rico!'.replace('rico',gx(a,'rico','rica')),`¡Gracias, ${S.god}!`]),l:4};bio(a,`recibió una fortuna de ${S.god}`);say(near,['¡Oro! ¡Cayó oro!','¿Y por qué a mí no?'],3,.5);sfx('regalo');addFaith(w,c,.02);return}
+ if(id==='arruinar'){a.w=0;const p=partnerOf(a);if(p)p.w=(p.w||0)*.2;a.mood-=.6;a.bub={t:pick(['¡Mis ahorros! ¡Desaparecieron!','Lo perdí todo…']),l:4};emo(a,'sad',4);bio(a,`lo perdió todo por voluntad de ${S.god}`);sfx('plaga');c.harm+=.3;return}
  if(id==='exilio'){a.job='leave';a.st='walk';a.in=0;go(a,exitX(a),RY+3,0);a.bub={t:'Algo me dice que tengo que irme…',l:4};bio(a,'dejó la ciudad siguiendo una voz');return}
  if(id==='lider'){makeLeader(w,c,a);return}
  if(id==='emparejar'){tool='emparejar';pairA=a;selP=null;return}}

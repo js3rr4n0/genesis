@@ -34,7 +34,7 @@ const around=(x,y,r)=>Z.ppl.filter(a=>!a.in&&Math.hypot(a.x-x,a.y-y)<r);
 function bldAt(x,y,pad=0){return Z.bld.find(b=>Math.abs(b.x-x)<9+pad&&y<b.y+2+pad&&y>b.y-14-pad)}
 function quake(w,c){if(shielded(c))return;Z.shake=2.4;sfx('sismo');buzz(200);c.harm++;Z.bld.forEach(b=>{if(rnd()<.35&&!FLAT[b.ty]){b.prog=Math.min(b.prog,.3);b.ruin=1;puff(b.x,b.y-6,'#a89a80',14,4)}});say(Z.ppl,['¡La tierra se mueve!','¡Aaah!','¡Corran!'],3);evt(w,c,'Un terremoto sacudió la ciudad',1);hito('sismo')}
 function tornado(w,c,x,y){if(shielded(c))return;const an=Math.atan2(PY-y,PX-x);Z.tor={x,y,vx:Math.cos(an)*17,vy:Math.sin(an)*17,t:16};c.harm++;sfx('tornado');say(Z.ppl,['¡Un tornado!','¡A cubierto!','¡Corran!'],3,.7);evt(w,c,'Un tornado cruza la ciudad',1);hito('tornado')}
-function useNow(id){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;buzz(18);
+function useNow(id){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;if(miracle(id))return;buzz(18);
  const G2=f=>{give(w,c,GIFTS.find(g=>g.f===f))};
  if(id==='gente')G2('pop');else if(id==='senal')G2('sign');else if(id==='plaga'){G2('plague');sfx('plaga')}
  else if(id==='sol'){Z.wx='clear';Z.rain=null;Z.wxT=70;toast('Sale el sol.')}
@@ -46,7 +46,7 @@ function useNow(id){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;buzz(18);
  else if(id==='hora'){const night=(Z.t%100)>48;Z.t=cw().clk=Math.floor(Z.t/100)*100+(night?104:58);toast(night?'Amanece.':'Cae la noche.')}
  else if(id==='terremoto')quake(w,c);
  renderSoon()}
-function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;x=clamp(x,2,SW-2);y=clamp(y,6,SH-2);
+function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;if(miracle(id,x,y))return;x=clamp(x,2,SW-2);y=clamp(y,6,SH-2);
  const hit=personAt(x,y,7);buzz(14);
  if(id==='emparejar'){const a=personAt(x,y,10);if(!a)return;
   if(a.age<18){toast(`${a.name} tiene ${a.age} años. Solo se puede emparejar a adultos.`);return}
@@ -58,7 +58,7 @@ function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;x=clamp
   [a,b].forEach((q,i)=>{q.job='date';q.obj=null;go(q,(t?t.x:PX)+(i?3:-3),(t?t.y:PY)+4,4)});addFaith(w,c,.03);sfx('amor');hito('amor');
   clog(w,c,`${S.god} unió a ${b.name} ${b.fam} y ${a.name} ${a.fam}`);toast(`${b.name} y ${a.name} ahora son pareja.`);return}
  if(id==='bendecir'){sfx('bendicion');const a=personAt(x,y,9);if(a){a.bless=30;a.sick=0;a.hp=1;a.temp=1;a.hyd=1;a.eat=1;a.mood+=.5;if(a.role==='loco'){a.role=null;bio(a,`recuperó la razón gracias a ${S.god}`)}a.tr.san=Math.max(a.tr.san,.9);if(a.plan&&a.plan.t==='kill'&&rnd()<.5){a.plan=null;a.tr.k=Math.min(1,a.tr.k+.4);bio(a,'se arrepintió de un crimen que planeaba')}a.bub={t:pick(['¡Me siento bendecido!','¡Una luz me tocó!',`Gracias, ${S.god}`]),l:3};puff(a.x,a.y,'#fff3a0',20,8);Z.beam={x:a.x,y:a.y,t:1.4};c.rp+=cost(c)*.03;addFaith(w,c,.04);return}
-  const b=bldAt(x,y,2);if(b){if(b.ty==='field')b.g=1;else{b.prog=1;b.ruin=0;b.burn=0;toast(`${BN[b.ty]} reparada por ${S.god}.`)}puff(b.x,b.y-6,'#fff3a0',22,8);Z.beam={x:b.x,y:b.y-6,t:1.4}}return}
+  const b=bldAt(x,y,2);if(b){if(b.ty==='field')b.g=1;else{b.prog=1;b.ruin=0;b.burn=0;toast(`${bName(b)}: como nuevo gracias a ${S.god}.`)}puff(b.x,b.y-6,'#fff3a0',22,8);Z.beam={x:b.x,y:b.y-6,t:1.4}}return}
  if(id==='comida'){if(!land(x,y)){toast('La comida cayó al agua.');return}Z.food.push({x,y,n:10,h:60});Z.stock.food=Math.min(200,Z.stock.food+8);sfx('regalo');c.pop*=1.02;addFaith(w,c,.03);
   say(around(x,y,60),['¡Comida del cielo!','¡Milagro!',`¡Gracias, ${S.god}!`],3,.5);return}
  if(id==='arbol'){sfx('planta');const b=Z.biome,k=b==='desierto'||b==='costa'?'palm':b==='tundra'?'snow':b==='selva'?'jungle':null;let n=0;for(let i=0;i<9;i++){const an=rnd()*6.28,d=Math.sqrt(rnd())*13,tx=x+Math.cos(an)*d,ty=y+Math.sin(an)*d;if(!land(tx,ty)||bldAt(tx,ty,3)||(ty>RY-3&&ty<RY+13)||(Math.abs(tx-PX)<26&&Math.abs(ty-PY)<18))continue;const t=mkTree(k||pick(['oak','pine','oak','bush']),tx,ty,rnd());t.grow=.05;Z.trees.push(t);const ci=cellOf(tx|0,ty|0);if(ci>=0){Z.burnt[ci]=0;Z.fuel[ci]=Math.max(Z.fuel[ci],.8)}n++}Z.treeVer++;if(!n)toast('Ahí no pueden crecer árboles.');return}

@@ -125,13 +125,13 @@ function syncProps(w){for(const k in PI_)pc[k]=0;LAMPS.length=FIRES.length=0;con
  for(const z of nearZ(950)){Z=z;const c=w.M.get(z.cid);if(!c)continue;const e=Z.e,at=(k,x,y,s=1)=>add3(k,X3(x),groundH(x,y),Z3(y),0,s),dd=z.d_,liv=!z.ghost;
   if(liv){if(has(c,0)&&e<6){at('fire',PX-10,PY+2);if(dd<520)FIRES.push(z)}else if(e>=6)at('foun',PX-6,PY+1);if(Z.stat||(!z.live&&c.faith>.45&&e>=1))at('stat',PX+17,PY+1);if(!c.trans)at('w'+(e<1?0:e<4?1:e<7?2:3),WX,WY-2);flagAt(X3(PX-21),groundH(PX-21,PY-6),Z3(PY-6),1,c)}
   if(e>=2&&dd<620)for(let x=20;x<SW;x+=44){const y=RY-2.4;if(x<Z.rx0+4||x>Z.rx1-4||groundH(x,y)<.2)continue;add3(e>=6?'lamp':'torch',X3(x),groundH(x,y),Z3(y));if(liv)LAMPS.push([X3(x),groundH(x,y),Z3(y),e>=6?9.4:6,e])}
-  if(!z.live)continue;
+  vidaProps(z,w,c,dd,liv);if(!z.live)continue;
   if(Z.el&&Z.el.ph!=='campaña')at('urna',PX-14,PY-11.5);if(Z.el&&Z.el.ph==='campaña')at('tarima',PX+12,PY-2.6);if(Z.siege){const s=siegePt();for(let i=-1;i<2;i++)add3('barri',X3(s[0]+i*9),groundH(s[0]+i*9,s[1]),Z3(s[1])+Math.abs(i)*2,i*.2)}
   for(const g of Z.graves){const k=g.e<2?0:g.e<6?1:2,y=groundH(g.x,g.y);add3('gr'+k,X3(g.x),y,Z3(g.y),Math.sin(g.x)*.12,.8);if(g.fl)add3('flow',X3(g.x)+.9,y,Z3(g.y)+.2)}
   for(const f of Z.food.slice(-14))add3('food',X3(f.x),standH(f.x,f.y)+(f.h||0),Z3(f.y),f.x,.55+.05*Math.min(10,f.n));
   for(const v of Z.veh){const ry=v.v>0?0:Math.PI;let y;if(v.k==='plane'||v.k==='bird')y=v.h;else if(v.k==='fly')y=v.h+Math.sin(t*1.4+v.ph)*1.6;else y=Math.max(groundH(v.x,v.y),1.5)+.1;
    const i=v.k==='bird'?add3('bird',X3(v.x),y,Z3(v.y),ry,1.2,0,0,1.2+Math.sin(t*11+v.ph)*14):add3(v.k,X3(v.x),y,Z3(v.y),ry,(v.k==='cart'?.8:.85)*(v.k==='fly'||v.k==='plane'?1:Math.max(.02,Math.min(1,(v.x-Z.rx0-4)/16,(Z.rx1-4-v.x)/16))),0,v.k==='cart'?Math.sin(t*6+v.x)*.012:v.k==='fly'?Math.sin(t+v.ph)*.06:0);if(i>=0&&v.c&&PI_[v.k].instanceColor)PI_[v.k].setColorAt(i,_c.set(v.c))}
-  const bk='b'+(e<2?0:e<6?1:e<8?2:3);for(const b of Z.boats)add3(bk,X3(b.x),Math.sin(t*1.3+b.x)*.14+.1,Z3(b.y),(b.hd||0)-Math.PI/2,.8,Math.sin(t*.9+b.y)*.04,Math.sin(t*1.1+b.x)*.05);
+  const bk='b'+(e<2?0:e<6?1:e<8?2:3);for(const b of Z.boats)add3(b.p&&e>=2&&e<8?'b0':bk,X3(b.x),Math.sin(t*1.3+b.x)*.14+.1,Z3(b.y),(b.hd||0)-Math.PI/2,.8,Math.sin(t*.9+b.y)*.04,Math.sin(t*1.1+b.x)*.05);
   if(!pad){const q=Z.bld.find(b=>b.ty==='pad'&&b.prog>=1);if(q)pad=[z,q]}}
  cohete.visible=!!pad&&pad[1].rk<31;if(pad){Z=pad[0];const q=pad[1],off=q.rk>20?Math.pow(q.rk-20,2.2)*1.6:0,y=groundH(q.x,q.y-6);cohete.position.set(X3(q.x),y+1.5+off,Z3(q.y-6));if(off>420)cohete.visible=false}Z=ACT()}
 const propsEnd=()=>{for(const k in PI_)done(PI_[k],pc[k])};

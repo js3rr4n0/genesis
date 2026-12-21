@@ -13,11 +13,11 @@ function spawnPt(A){if(A.swim){const d=Z.waves.filter(q=>deepAt(q[0],q[1]));if(!
 function mkAnimal(k,pt){const A=AN[k];return{k,x:pt[0],y:pt[1],tx:pt[0],ty:pt[1],t:rnd()*3,dir:1,ph:rnd()*4,hp:A.hp,hpMax:A.hp,h:rnd(),st:'wander',tgt:null,cd:0,dead:0}}
 function animalTargets(c){const e=Z.e,T={},b=BIO[Z.biome]||BIO.pradera;
  for(const k in b){const A=AN[k];let n=b[k];if(A.pred&&k!=='snake'&&k!=='shark')n=Math.round((e>=7?0:e>=6?Math.min(1,n):n)*[0,1,1.7][CFG.pred]);if(!A.pred&&e>=7)n=Math.ceil(n/2);if(Z.extinct&&Z.extinct[k])n=0;T[k]=n+(Z.extraAn&&Z.extraAn[k]||0)}
- const pen=Z.bld.find(b=>b.ty==='pen'&&b.prog>=1);T.sheep=pen?4:0;T.cow=pen&&e>=2&&e<7?2:0;T.chick=e>=1&&e<=6?5:0;T.dog=e>=1?2:0;return T}
-function animalsSync(c){const T=animalTargets(c),pen=Z.bld.find(b=>b.ty==='pen');
- for(const k in T){const have=Z.an.filter(a=>a.k===k&&!a.dead).length;
-  if(have<T[k]&&(AN[k].dom||rnd()<.35||!Z.an.some(a=>a.k===k))){const pt=AN[k].dom?(pen&&(k==='sheep'||k==='cow')?[pen.x,pen.y-6]:[PX+(rnd()-.5)*30,PY+10]):spawnPt(AN[k]);if(pt){const q=mkAnimal(k,pt);if(pen&&(k==='sheep'||k==='cow'))q.pen=pen;Z.an.push(q)}}
-  if(have>T[k]+1){const i=Z.an.findIndex(a=>a.k===k&&!a.dead&&a.st==='wander');if(i>=0)Z.an.splice(i,1)}}}
+ T.chick=e>=1&&e<=6?5:0;T.dog=e>=1?2:0;return T}
+function animalsSync(c){farmSync(c);const T=animalTargets(c);
+ for(const k in T){const have=Z.an.filter(a=>a.k===k&&!a.dead&&!a.fm).length;
+  if(have<T[k]&&(AN[k].dom||rnd()<.35||!Z.an.some(a=>a.k===k))){const pt=AN[k].dom?[PX+(rnd()-.5)*30,PY+10]:spawnPt(AN[k]);if(pt)Z.an.push(mkAnimal(k,pt))}
+  if(have>T[k]+1){const i=Z.an.findIndex(a=>a.k===k&&!a.dead&&!a.fm&&a.st==='wander');if(i>=0)Z.an.splice(i,1)}}}
 function okPos(A,x,y){if(A.swim)return wat(x,y)&&deepAt(x,y);if(A.shore)return true;return land(x,y)||(Z.iceAmt>.6&&wat(x,y))}
 function hurtPerson(w,c,a,q,dmg){a.hp-=dmg*(.6+rnd()*.6);a.mood-=.2;for(let i=0;i<6;i++)Z.parts.push({x:a.x,y:a.y,h:6,vx:(rnd()-.5)*18,vy:-rnd()*12,l:.5,c:'#b01818',s:1,g:30});
  sfx('mordida');emo(a,'!');a.bub={t:pick(['¡Auxilio!','¡Me muerde!','¡Aaay!']),l:2};if(AN[q.k].poison&&rnd()<.6)a.sick=1;
@@ -55,16 +55,17 @@ function animalsStep(sd,w,c){
     else{q.st='attack';if(q.cd<=0){q.cd=1.3;if(isP){hurtPerson(w,c,g,q,(A.dmg||.3)*.7);if(rnd()<.3&&Z.ppl.includes(g)){q.st='wander';q.tgt=null;q.full=6;q.t=0}}else{damageAnimal(w,c,g,A.dmg||.5,null);if(g.dead){q.full=15;q.h=0;q.st='wander';q.tgt=null}}}}}
    continue}
   // presas huyen
-  if(!A.pred&&!A.dom){const thr=Z.ppl.find(a=>!a.in&&(a.job==='hunt'||a.st==='walk')&&Math.hypot(a.x-q.x,a.y-q.y)<(a.job==='hunt'?26:12))||Z.an.find(o=>AN[o.k].pred&&!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<35);
+  if(!A.pred&&!A.dom&&!q.fm){const thr=Z.ppl.find(a=>!a.in&&(a.job==='hunt'||a.st==='walk')&&Math.hypot(a.x-q.x,a.y-q.y)<(a.job==='hunt'?26:12))||Z.an.find(o=>AN[o.k].pred&&!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<35);
    if(thr){const d=Math.hypot(q.x-thr.x,q.y-thr.y)||1,nx=q.x+(q.x-thr.x)/d*A.run*sd,ny=q.y+(q.y-thr.y)/d*A.run*sd;if(okPos(A,nx,ny)){q.x=nx;q.y=ny}q.dir=q.x>thr.x?1:-1;q.st='flee';continue}
    const fld=Z.bld.find(b=>b.ty==='field'&&b.g>.3&&Math.hypot(b.x-q.x,b.y-6-q.y)<14);if(fld&&rnd()<sd*.5){fld.g=Math.max(0,fld.g-.05);if(rnd()<.1){const f=Z.ppl.find(a=>!a.in&&a.age>=14&&Math.hypot(a.x-q.x,a.y-q.y)<80);if(f)f.bub={t:`¡Ese ${A.n} se come la cosecha!`,l:2.5}}}}
-  q.st='wander';
-  if(q.t<=0){q.t=2+rnd()*4;if(q.pen){q.tx=q.pen.x-8+rnd()*16;q.ty=q.pen.y-11+rnd()*8}
+  q.st='wander';if(q.cria>0)q.cria-=sd;
+  if(q.t<=0){q.t=2+rnd()*4;if(q.mom&&q.g<.6&&Z.an.includes(q.mom)){q.tx=q.mom.x+(rnd()-.5)*4;q.ty=q.mom.y+1+(rnd()-.5)*3}
+   else if(q.pen){q.tx=q.pen.x-8+rnd()*16;q.ty=q.pen.y-11+rnd()*8}
    else if(A.dog){const m=visible();if(m){q.tx=m.x+5;q.ty=m.y+1}}
-   else if(q.k==='chick'){q.tx=q.x+(rnd()-.5)*20;q.ty=q.y+(rnd()-.5)*10}
+   else if(q.k==='chick'||q.k==='duck'){q.tx=q.x+(rnd()-.5)*20;q.ty=q.y+(rnd()-.5)*10}
    else{for(let i=0;i<10;i++){const tx=q.x+(rnd()-.5)*70,ty=q.y+(rnd()-.5)*50;if(okPos(A,tx,ty)){q.tx=tx;q.ty=ty;break}}}}
   const dx=q.tx-q.x,dy=q.ty-q.y,d=Math.hypot(dx,dy),sp=A.sp*sd;
-  if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}}
+  if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}}
  Z.ppl.forEach(a=>{if(a.alarm&&rnd()<sd*.3)a.alarm=0})}
 // reacción de la gente ante peligros (se llama desde think)
 function dangerReact(a,c){if(a.age<5)return false;
