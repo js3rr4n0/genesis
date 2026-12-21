@@ -28,7 +28,7 @@ const POWERS=[
 const PGROUPS=[['vida','Vida'],['clima','Clima'],['tierra','Terreno'],['castigo','Castigos'],['regalos','Saberes']];
 let tool=null,species='deer';
 const curCiv=()=>{const w=cw();return sel!=null?w.M.get(sel):null};
-function shielded(c){if(has(c,36)){c.harm++;FX={cid:c.id,g:{f:'shield'},t:0};toast(`Los ${c.name} ya no pueden ser dañados por ${S.god}.`);sfx('escudo');return true}return false}
+function shielded(c){if(has(c,36)){c.harm++;FX={cid:c.id,ci:Z.ci,g:{f:'shield'},t:0};toast(`Los ${c.name} ya no pueden ser dañados por ${S.god}.`);sfx('escudo');return true}return false}
 function say(l,t,life=3,prob=1){l.forEach(a=>{if(!a.in&&rnd()<prob)a.bub={t:Array.isArray(t)?pick(t):t,l:life}})}
 const around=(x,y,r)=>Z.ppl.filter(a=>!a.in&&Math.hypot(a.x-x,a.y-y)<r);
 function bldAt(x,y,pad=0){return Z.bld.find(b=>Math.abs(b.x-x)<9+pad&&y<b.y+2+pad&&y>b.y-14-pad)}
@@ -43,7 +43,7 @@ function useNow(id){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;buzz(18);
  else if(id==='niebla'){Z.wx='fog';Z.wxT=45;toast('Baja la niebla.')}
  else if(id==='helar'){Z.freeze=70;Z.melt=0;toast('El agua empieza a congelarse.');say(Z.ppl,'¡Brrr! ¡Se congela todo!',3,.2)}
  else if(id==='calor'){Z.melt=70;Z.freeze=0;if(Z.wx==='snow')Z.wx='clear';toast('El hielo se derrite.')}
- else if(id==='hora'){const night=(Z.t%100)>48;Z.t=Math.floor(Z.t/100)*100+(night?104:58);toast(night?'Amanece.':'Cae la noche.')}
+ else if(id==='hora'){const night=(Z.t%100)>48;Z.t=cw().clk=Math.floor(Z.t/100)*100+(night?104:58);toast(night?'Amanece.':'Cae la noche.')}
  else if(id==='terremoto')quake(w,c);
  renderSoon()}
 function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;x=clamp(x,2,SW-2);y=clamp(y,6,SH-2);
@@ -68,7 +68,7 @@ function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;x=clamp
  if(id==='lluvia'){Z.rain={x,y,t:10};c.bless=Math.max(c.bless,20);sfx('lluvia');return}
  if(id==='agua'||id==='tierra'||id==='monte'){if(id!=='tierra'&&Math.hypot(x-PX,(y-PY)*1.4)<34){toast('Dejá libre la plaza del pueblo.');return}applyEdit({x,y,r:id==='agua'?13:id==='monte'?14:12,k:id});sfx(id==='agua'?'agua':'sismo2');Z.shake=Math.max(Z.shake||0,.35);say(around(x,y,80),id==='agua'?['¡Brota agua!','¡Un lago!','¡Milagro!']:['¡La tierra crece!','¿Quién hizo eso?',`¡Es obra de ${S.god}!`],3,.6);addFaith(w,c,.04);hito('terreno');return}
  if(id==='rayo'){if(shielded(c))return;Z.bolts.push({x,y,t:.45});Z.flash=.25;Z.shake=Math.max(Z.shake||0,.5);sfx('trueno',1);buzz(60);addFaith(w,c,.03);
-  if(hit&&hit!==held){c.harm++;clog(w,c,`Un rayo de ${S.god} mató a ${hit.name} ${hit.fam}`);die(hit,`por un rayo de ${S.god}`)}
+  if(hit&&hit!==held&&hit.age<14){hit.sick=1;hit.bub={t:'¡Casi me da!',l:3}}else if(hit&&hit!==held){c.harm++;clog(w,c,`Un rayo de ${S.god} mató a ${hit.name} ${hit.fam}`);die(hit,`por un rayo de ${S.god}`)}
   const b=bldAt(x,y);if(b&&b.prog>=.3)b.burn=Math.max(b.burn,.15);
   const t=Z.trees.find(t=>Math.hypot(t.x-x,t.y-y)<6&&t.hp>0&&t.hp<99);if(t)t.burn=.2;else if(!b)igniteAt(x,y,.12);
   if(!hit&&!b&&land(x,y)&&Z.e<1&&!has(c,0)&&rnd()<.5){learn(w,c,0,'');toast('El rayo les mostró el fuego.')}
@@ -83,7 +83,7 @@ function fxStep(dt,c){
  if(Z.dying){Z.dying.forEach(d=>d.t-=dt);Z.dying=Z.dying.filter(d=>d.t>0)}
  Z.trees.forEach(t=>{if(t.grow!=null&&t.grow<1){t.grow=Math.min(1,t.grow+dt*.5);if(t.grow>=1)delete t.grow}});
  if(Z.tor)torStep(dt,c);
- if(!FX||FX.cid!==Z.cid)return;FX.t+=dt;const g=FX.g,t=FX.t,end=s=>{if(t>s)FX=null};
+ if(!FX||FX.cid!==Z.cid||FX.ci!=null&&FX.ci!==Z.ci||bgSim)return;FX.t+=dt;const g=FX.g,t=FX.t,end=s=>{if(t>s)FX=null};
  const once=()=>{if(FX.done)return false;FX.done=1;return true};
  if(g.f==='shield'){if(once())say(Z.ppl,['Ya no podés tocarnos','Nuestro escudo funciona','Intentalo otra vez'],3,.4);return end(2.5)}
  if(g.k!=null){if(t>2&&once()){sfx('regalo');puff(PX,PY,'#fff6c8',26,3);say(Z.ppl.filter(a=>a.age>=4).slice(0,6),['¿Qué es esto?','¡Un regalo del cielo!','¡Miren!',`¡Es de ${S.god}!`],3)}return end(3.5)}

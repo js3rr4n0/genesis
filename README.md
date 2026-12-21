@@ -6,19 +6,28 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 
 <p>
   <img src="docs/mundo.jpg" width="24%" alt="Planet view with the title screen">
+  <img src="docs/mapa.jpg" width="24%" alt="Cities and borders seen from afar on the open map">
+  <img src="docs/batalla.jpg" width="24%" alt="An army storming a city along its main street">
+  <img src="docs/noticiero.jpg" width="24%" alt="A TV newscast announcing an election result">
+</p>
+<p>
   <img src="docs/aldea.jpg" width="24%" alt="Stone age village around a fire at night">
   <img src="docs/medieval.jpg" width="24%" alt="Medieval town square">
+  <img src="docs/protesta.jpg" width="24%" alt="Neighbours with signs protesting in the square">
   <img src="docs/persona.jpg" width="24%" alt="A selected villager and her card">
 </p>
 
 ## What it does
 
-- **A whole 3D planet** with continents, climates, borders and city lights. Tap a territory and go down to its towns.
+- **A whole 3D planet and one open map.** Go down anywhere and travel from city to city without loading screens, over continuous terrain with coasts, forests, mountains and roads.
+- **Territories that fight.** Civilizations grow, send settlers to found cities, trade by caravan and declare war. Armies really march across the map and borders move; when a people disappears, its ruins remain.
+- **Governments that evolve**, from village chief to caciques, kings, emperors, consuls, presidents and dictators, with a mayor in every city. There are successions, elections with campaigns and vote counts, protests, riots and coups.
+- **Filmed news** when something big happens, styled for its era: town crier, gazette, black-and-white newsreel or live television.
 - **People with lives.** Each villager has a personality, needs, a trade, friends, enemies, secrets and a biography. They fall in love, fight, invent, rebel and grow old.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.
 - **A living environment.** Fire spreads, lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
-- **25 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger.
-- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar". They are parsed locally, with no server or AI service.
+- **25 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
+- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones". They are parsed locally, with no server or AI service.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.
@@ -43,9 +52,9 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 
 | Folder | Contents |
 | --- | --- |
-| `src/sim` | Civilizations, towns, people, animals, weather, fire, powers and the command parser |
-| `src/render` | Three.js renderer: terrain, water, buildings, foliage, characters, effects, camera, planet |
-| `src/ui` | Interface, icons and procedural audio |
+| `src/sim` | Civilizations, terrain, cities, people, politics, wars and marching columns, animals, weather, fire, powers and the command parser |
+| `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, effects, camera, planet and open world |
+| `src/ui` | Interface, news scenes, icons and procedural audio |
 | `android` | Android wrapper and build script |
 | `test` | Headless simulation test |
 

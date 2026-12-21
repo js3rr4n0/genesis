@@ -67,23 +67,32 @@ const geoCache=new Map();
 function bldGeo(ty,e,v,b){const vk=ty==='home'||ty==='market'?Math.floor(v*5):0,k=ty+e+'_'+vk+(ty==='home'&&e<2?b:'');let g=geoCache.get(k);if(!g){const K=new Kit();K.ao=3.2;K.rs=7+vk*31+e*97;(BLD[ty]||BLD.home)(K,e,vk/5+.1,b);K.box(0,-3.4,0,ty==='field'?20.5:ty==='pad'?14:ty==='pen'?.1:ty==='home'&&e<2?.1:12.5,3.45,ty==='pen'||(ty==='home'&&e<2)?.1:9.5,'#6e665c');g=K.geo();g.computeBoundingSphere();geoCache.set(k,g)}return g}
 const cohete=(()=>{const K=new Kit();K.cyl(0,3,0,2,18,14,'#f2f4f6',{gl:.25});K.cyl(0,12,0,2.06,2,14,'#c8372d');K.cyl(0,21,0,2,7,14,'#f2f4f6',{r2:0,gl:.25});K.cyl(0,1,0,1.3,2,10,'#3a3f45',{r2:1.7});for(let i=0;i<4;i++){K.at(0,0,0,i*1.5708);K.quad([1.9,2,.15],[4.6,0,.15],[4.4,3.4,.15],[1.9,8,.15],'#c8372d');K.quad([4.6,0,-.15],[1.9,2,-.15],[1.9,8,-.15],[4.4,3.4,-.15],'#c8372d');K.off()}K.box(0,16,2,1.2,1.2,.3,'#7fc8e8',{em:1,gl:.7});return new THREE.Mesh(K.geo(),matN)})();cohete.castShadow=true;cohete.visible=false;scene.add(cohete);
 
-// ---- mallas en escena ----
+// ---- mallas en escena: lo terminado va en instancias; lo que está en obra, en mallas propias ----
 const bGroup=new THREE.Group();scene.add(bGroup);
-const bMeshes=new Map();
-function scaffold(b){const K=new Kit(),h=hgt(b)+1.5,w=8.4,d=7;for(const x of[-w,0,w])for(const z of[-d,d])K.cyl(x,-1,z,.2,h+1,4,'#a57e4e');for(let y=3;y<h;y+=3.6){for(const z of[-d,d]){K.box(0,y,z,w*2,.22,.22,'#b98f5c');K.box(0,y-.25,z+(z>0?-.8:.8),w*2,.16,1.4,'#c49a66')}for(const x of[-w,w])K.box(x,y,0,.22,.22,d*2,'#b98f5c')}K.at(w+2.4,0,d);for(let i=0;i<3;i++)K.box(0,i*.6,0,4-i*.4,.55,1.6,'#a57e4e');K.off();return new THREE.Mesh(K.geo(),matN)}
+const bSp=new Map(),bI=new Map();let bDirty=1,bCp=null,bTm=0;
+function scaffold(b){const K=new Kit(),h=hgt(b)+1.5,w=8.4,d=7;for(const x of[-w,0,w])for(const z of[-d,d])K.cyl(x,-1,z,.2,h+1,4,'#a57e4e');for(let y=3;y<h;y+=3.6){for(const z of[-d,d]){K.box(0,y,z,w*2,.22,.22,'#b98f5c');K.box(0,y-.25,z+(z>0?-.8:.8),w*2,.16,1.4,'#c49a66')}for(const x of[-w,w])K.box(x,y,0,.22,.22,d*2,'#b98f5c')}K.at(w+2.4,0,d);for(let i=0;i<3;i++)K.box(0,i*.6,0,4-i*.4,.55,1.6,'#a57e4e');K.off();return new THREE.Mesh(K.geo(),matSc)}
 function ruinGeo(){const K=new Kit(),r=rng(9);for(let i=0;i<16;i++){const a=r()*6.28,d=r()*6.5;K.at(Math.cos(a)*d,0,Math.sin(a)*d,r()*3);K.box(0,-.2,0,.6+r()*3,.5+r()*2,.5+r(),r()<.5?'#3a322c':'#5a5048');K.off()}return K.geo()}
-let ruinG=null;
-function syncBuildings(){
- const seen=new Set();
- for(const b of Z.bld){let m=bMeshes.get(b);seen.add(b);const v=b.v==null?(b.v=((b.x*13+b.y*7)%97)/97):b.v,key=b.ty+b.e;
-  if(!m||m.key!==key){if(m)dropB(b,m);m={key,mesh:new THREE.Mesh(bldGeo(b.ty,b.e,v,Z.biome),matB),sc:null,ru:null,cl:null};m.mesh.castShadow=b.ty!=='field';m.mesh.receiveShadow=true;bGroup.add(m.mesh);bMeshes.set(b,m)}
-  const y=groundH(b.x,b.y-6);m.mesh.position.set(X3(b.x),y,Z3(b.y-6));m.y=y;
-  const doing=b.prog<1&&!FLAT[b.ty];
-  if(doing){if(!m.cl){m.plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);m.cl=mkMat({key:'clip'});m.cl.side=THREE.DoubleSide;m.cl.clippingPlanes=[m.plane];m.cl.clipShadows=true;m.mesh.material=m.cl;m.sc=scaffold(b);m.sc.castShadow=true;m.sc.position.copy(m.mesh.position);bGroup.add(m.sc)}
-   m.plane.constant=y+Math.max(.15,b.prog*(hgt(b)+3));m.mesh.visible=b.prog>.03;
-   if(b.ruin&&!m.ru){m.ru=new THREE.Mesh(ruinG||(ruinG=ruinGeo()),matN);m.ru.position.copy(m.mesh.position);m.ru.castShadow=true;bGroup.add(m.ru)}if(m.ru)m.ru.visible=!!b.ruin&&b.prog<.7}
-  else if(m.cl){m.mesh.material=matB;m.mesh.visible=true;m.cl.dispose();m.cl=null;if(m.sc){bGroup.remove(m.sc);m.sc.geometry.dispose();m.sc=null}if(m.ru){bGroup.remove(m.ru);m.ru=null}m.pop=1}
-  if(m.pop>0){m.pop=Math.max(0,m.pop-.04);const s=1+Math.sin(m.pop*3.14)*.07;m.mesh.scale.set(s,1+Math.sin(m.pop*3.14)*.1,s)}
-  if(FLAT[b.ty])m.mesh.visible=b.prog>.5||b.ty==='pen'}
- for(const[b,m]of bMeshes)if(!seen.has(b)){dropB(b,m);bMeshes.delete(b)}}
-function dropB(b,m){bGroup.remove(m.mesh);if(m.sc){bGroup.remove(m.sc);m.sc.geometry.dispose()}if(m.ru)bGroup.remove(m.ru);if(m.cl)m.cl.dispose()}
+let ruinG=null;const matSc=mkMat({nosnow:1,key:'sc',cut:1});
+const bVar=b=>b.v==null?(b.v=((b.x*13+b.y*7)%97)/97):b.v;
+const bBad=b=>b.prog<1&&!FLAT[b.ty];
+// versión de muy pocos triángulos para ciudades lejanas: caja con los colores reales y un techo
+const loG=new Map(),ruG=new Map();
+// paredes rotas y escombros con los colores de lo que fue
+function bldRuin(g){let L=ruG.get(g);if(L)return L;bldLo(g);const W1=loG.get(g).userData.w.map(v=>v*.72),B=g.boundingBox,w=Math.min(9,(B.max.x-B.min.x)*.42),d=Math.min(6.5,(B.max.z-B.min.z)*.38),K=new Kit(),r=rng((B.max.y*100|0)+7),h=Math.min(9,B.max.y*.55);K.ao=2.5;for(const[x0,z0,x1,z1]of[[-w,-d,w,-d],[-w,d,w,d],[-w,-d,-w,d],[w,-d,w,d]]){const n=5;for(let i=0;i<n;i++){const t=(i+.5)/n,q=r();if(q<.22)continue;const sx=x0===x1?.7:(x1-x0)/n+.05,sz=z0===z1?.7:(z1-z0)/n+.05;K.box(lerp(x0,x1,t),-1.5,lerp(z0,z1,t),sx,1.5+h*(.12+q*.8),sz,W1.map(v=>v*(.85+r()*.3)),{tw:.94})}}for(let i=0;i<13;i++){K.at((r()-.5)*w*2.3,0,(r()-.5)*d*2.4,r()*3);K.box(0,-.2,0,.5+r()*2.2,.4+r()*1.1,.5+r()*.9,r()<.6?W1:'#5a5048');K.off()}for(let i=0;i<6;i++)K.blob((r()-.5)*w*2.2,.2,(r()-.5)*d*2.2,.7+r()*.8,.5+r()*.6,.7+r()*.6,'#5d7f3c',0,.25,{s:i});L=K.geo();ruG.set(g,L);return L}
+function bldLo(g){let L=loG.get(g);if(L)return L;g.computeBoundingBox();const B=g.boundingBox,P=g.attributes.position,N_=g.attributes.normal,C=g.attributes.color,w=[0,0,0],r=[0,0,0];let wn=0,rn=0,fl=0,wy=0;for(let i=0;i<P.count;i+=3){const y=(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3;if(y<.3)continue;const ax=P.getX(i+1)-P.getX(i),ay=P.getY(i+1)-P.getY(i),az=P.getZ(i+1)-P.getZ(i),bx=P.getX(i+2)-P.getX(i),by=P.getY(i+2)-P.getY(i),bz=P.getZ(i+2)-P.getZ(i),S1=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx),up=N_.getY(i),q=up>.3?(y>B.max.y*.3?r:null):Math.abs(up)<.3?w:null;if(!q)continue;q[0]+=C.getX(i)*S1;q[1]+=C.getY(i)*S1;q[2]+=C.getZ(i)*S1;if(up>.3){rn+=S1;if(up>.96)fl+=S1}else{wn+=S1;wy=Math.max(wy,y)}}
+ const W1=wn?w.map(v=>v/wn):[.5,.5,.5],R1=rn?r.map(v=>v/rn):W1,flat=fl>rn*.7,K=new Kit(),h=B.max.y,sx=Math.min(24,(B.max.x-B.min.x)*(flat?.92:.86)),sz=Math.min(18,(B.max.z-B.min.z)*.8),bh=h>24?h*.95:flat?h*.86:Math.min(h*.62,Math.max(2,wy*.62));if(h<3.4)K.box(0,-.6,0,sx,h*.7+.6,sz,R1);else{K.box(0,-3,0,sx,bh+3,sz,W1,{em:h>24?.5:.25,top:R1});if(!flat&&h<=24)K.hip(0,bh,0,sx,Math.max(.6,h-bh),sz,R1,.5)}L=K.geo();L.userData.w=W1;loG.set(g,L);return L}
+function syncBuildings(rd){
+ let pop=0;const seen=new Set();
+ for(const z of zones.values()){if(!z.live)continue;Z=z;for(const b of z.bld){const bad=bBad(b);if(b._bad!==bad){if(b._bad&&!bad)b.pop=1;b._bad=bad;bDirty=1}if(b._e!==b.e){b._e=b.e;bDirty=1}if(b.pop>0){b.pop=Math.max(0,b.pop-rd*2.4);pop=1}
+   if(!bad||z.d_>620)continue;seen.add(b);if(b._y==null)b._y=slotY(b);const v=bVar(b),key=b.ty+b.e;let m=bSp.get(b);if(m&&m.key!==key){dropB(b,m);m=null}
+   if(!m){m={key,plane:new THREE.Plane(new THREE.Vector3(0,-1,0),0)};m.cl=mkMat({key:'clip',cut:1});m.cl.side=THREE.DoubleSide;m.cl.clippingPlanes=[m.plane];m.cl.clipShadows=true;m.mesh=new THREE.Mesh(bldGeo(b.ty,b.e,v,z.biome),m.cl);m.mesh.castShadow=m.mesh.receiveShadow=true;m.sc=scaffold(b);m.sc.castShadow=true;bGroup.add(m.mesh,m.sc);bSp.set(b,m)}
+   m.mesh.position.set(X3(b.x),b._y,Z3(b.y-6));m.sc.position.copy(m.mesh.position);m.plane.constant=b._y+Math.max(.15,b.prog*(hgt(b)+3));m.mesh.visible=b.prog>.03;
+   if(b.ruin&&!m.ru){m.ru=new THREE.Mesh(ruinG||(ruinG=ruinGeo()),matN);m.ru.castShadow=true;bGroup.add(m.ru)}if(m.ru){m.ru.position.copy(m.mesh.position);m.ru.visible=!!b.ruin&&b.prog<.7}}}
+ Z=ACT();for(const[b,m]of bSp)if(!seen.has(b)){dropB(b,m);bSp.delete(b);bDirty=1}
+ bTm+=rd;if(!bDirty&&!pop&&bTm<1.2&&!viewMoved(bCp))return;bDirty=0;bTm=0;bCp=viewMark();for(const L of bI.values())L.n=0;
+ _fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const LOD=Q.tn>=40?620:Q.tn>=32?430:300,A=_m.elements;
+ for(const z of zones.values()){_sp.center.set(z.st.cx,8,z.st.cy);_sp.radius=260;if(!_fr.intersectsSphere(_sp))continue;const zd=Math.hypot(z.st.cx-camera.position.x,camera.position.y*.7,z.st.cy-camera.position.z),lo=zd>LOD;Z=z;
+  for(const b of z.bld){if(b._y==null)b._y=slotY(b);if(z.live?bBad(b)&&z.d_<=620:b.prog<.05)continue;if(FLAT[b.ty]&&(b.prog<=.5&&b.ty!=='pen'||z.ghost&&z.bld[0]&&z.bld.some(q=>q.ruin)))continue;const x=X3(b.x),q=Z3(b.y-6);if(zd<560){_sp.center.set(x,b._y+8,q);_sp.radius=30;if(!_fr.intersectsSphere(_sp))continue}
+   const g0=bldGeo(b.ty,b.e,bVar(b),z.biome),rn=z.ghost&&b.ruin,g=rn?bldRuin(g0):lo?bldLo(g0):g0;let L=bI.get(g);if(!L){L=new IL(g,matB,{cap:12,cast:b.ty!=='field'&&!lo});bI.set(g,L)}const s=b.pop>0?1+Math.sin(b.pop*3.14)*.07:1,sy=(b.pop>0?1+Math.sin(b.pop*3.14)*.1:1)*(b.prog<1&&!FLAT[b.ty]&&!rn?Math.max(.15,b.prog):1);A.fill(0);A[0]=A[10]=s;A[5]=sy;A[12]=x;A[13]=b._y;A[14]=q;A[15]=1;L.add(A)}}
+ Z=ACT();for(const L of bI.values())L.end()}
+function dropB(b,m){bGroup.remove(m.mesh,m.sc);m.sc.geometry.dispose();if(m.ru)bGroup.remove(m.ru);m.cl.dispose()}

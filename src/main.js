@@ -1,25 +1,32 @@
 // Ciclo principal.
-const VERSION='3.0';
-let shot=false,last=performance.now(),acc=0,uiT=0,sheetT=0,hitT=0,lastBan=null,ready=false;
-function afterBuild(){buildTerrain(cw(),Z.city);buildGrass();SM.length=0;boltCache.clear();for(const[b,m]of bMeshes)dropB(b,m);bMeshes.clear();ringM.visible=false;cropT=9;stTimer=9;wearKey='';lastBan=null}
-function applyQuality(){scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});sunL.castShadow=Q.sh>0;if(Z)buildGrass();veg.key=''}
-function sceneFrame(rd){const w=cw(),c=curCiv();
- if(!c||(!c.alive&&!c.trans)){toast(c?`Los ${c.name} desaparecieron.`:'Ese pueblo ya no existe.');toMap(1);sel=null;return globeStep(rd,w)}
- if(!c.trans&&!c.cities.some(q=>q.i===Z.ci)){toast(`${Z.city.n} fue conquistada o destruida.`);if(c.cities.length){Z=null;cityIx=0;buildZ(w,c,c.cities[0]);afterBuild();camReset()}else{toMap(1);return globeStep(rd,w)}}
- if(c.trans&&!Z.ppl.length&&Z.asc===1){Z.asc=2;setTimeout(()=>{if(view==='scene'&&Z&&Z.asc===2){toMap();sel=null}},4500)}
- townStep(rd,w,c);if(!Z)return;
- if(TR.ver!==Z.ver||TR.key!==Z.key)buildTerrain(w,Z.city);if(road.e!==Z.e)buildRoad();
- R3.dt=rd*(speed?1:0);U.uT.value+=rd*(speed?1:.25);camStep(rd);lighting(rd);
- U.uGR.value=clamp(cam.dist*.66,38,125);const gf=cam.dist*.2;U.uGC.value.set(X3(cam.x)-Math.sin(cam.yaw)*gf,Z3(cam.y)-Math.cos(cam.yaw)*gf);
- U.uFoc.value.set(X3(cam.x),Math.max(0,groundH(cam.x,cam.y))+2.4,Z3(cam.y));U.uCut.value.set(5+cam.dist*.1,cam.dist<110?.86:.5);
- stateTex(rd);syncBuildings();syncTrees();syncCrops(rd);syncProps(c);drawPeople(rd);drawAnimals(rd);drawFx(rd,c);
- const near=1-sst(60,190,cam.dist),ph=document.body.classList.contains('ph');draw3(scene,camera,{...grade,dof:CFG.dof||ph?(.25+near*.75)*(ph?1:.85):0,focus:cam.dist});
- if(Z.banner&&Z.banner!==lastBan){lastBan=Z.banner;banner(Z.banner.t,Z.banner.k)}}
+const VERSION='4.0';
+let shot=false,last=performance.now(),acc=0,uiT=0,sheetT=0,hitT=0,lastBan=null,ready=false,rdT=0;
+function applyQuality(){scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});sunL.castShadow=Q.sh>0;buildGrass();veg.cp=null;veg.sg=-1;bDirty=1;const w=cw();if(w&&view==='scene'){terrainUse(w);updateTerrain(true)}}
+// la vida de todas las ciudades despiertas
+function simStep(rd,w){const act=Z,sd=rd*SMUL[speed];w.clk=(w.clk||20)+sd;
+ for(const z of [...zones.values()]){if(!z.live)continue;const c=w.M.get(z.cid);if(!c||(!c.alive&&!c.trans))continue;bgSim=z!==act;let q=rd;if(bgSim){z.lag=(z.lag||0)+rd;if((TR.frame+z.ci)%2)continue;q=Math.min(.12,z.lag);z.lag=0}Z=z;townStep(q,w,c)}
+ bgSim=false;Z=zones.has(act.ci)?act:Z;
+ if(sd>0){colsStep(w,sd);if(selQ&&!w.cols.includes(selQ)){selQ=null;follow=false}tradeStep(w,sd,cam.x,cam.y)}rdT+=rd;if(rdT>.3){rdT=0;roadsStep(w)}}
+function sceneFrame(rd){const w=cw();let c=curCiv();
+ openStep(rd,w);
+ if(!Z||Z.ghost||!Z.live){const L=nearCities(w,cam.x,cam.y,1e9);if(!L.length){toast('No queda ninguna ciudad en este mundo.');toMap(1);sel=null;return globeStep(rd,w)}
+  toast(c?`Los ${c.name} ya no están aquí.`:'La ciudad quedó en ruinas.');const z=zones.get(L[0].q.i)||newZone(w,L[0]);if(!z.live)wake(z);const o=Z;Z=z;sel=z.cid;lastBan=z.banner;if(L[0].d>700)flyTo(tileX(L[0].q.i),tileY(L[0].q.i),130);void o}
+ c=curCiv();if(c&&c.trans&&Z.asc===1&&!Z.ppl.length)Z.asc=2;
+ simStep(rd,w);if(!Z)return;c=curZC();if(!c)return;
+ ACT_=Z;R3.dt=rd*(speed?1:0);U.uT.value+=rd*(speed?1:.25);if(!cineCam(rd))camStep(rd);lighting(rd);if(cam.dist>105)globeOwn(w,false,rd*.3);
+ const gf=cam.dist*.2;U.uGC.value.set(cam.x-Math.sin(cam.yaw)*gf,cam.y-Math.cos(cam.yaw)*gf,cam.dist);
+ U.uFoc.value.set(cam.x,Math.max(0,gH(cam.x,cam.y))+2.4,cam.y);U.uCut.value.set(5+cam.dist*.1,cam.dist<110?.86:.5);U.uTB.value=sst(110,900,cam.dist)*(CFG.borders===false?0:1);U.uSelC.value=Z.cid;
+ updateTerrain();grassStep();stateTex(rd);syncBuildings(rd);syncTrees();syncCrops(rd);syncProps(w);
+ peopleBegin();animalsBegin();const lz=[...zones.values()].filter(z=>z.live&&(z===ACT_||Math.hypot(z.st.cx-cam.x,z.st.cy-cam.y)<cam.dist+520));if(cam.dist<460)for(const z of lz){Z=z;peopleZone(rd);animalsZone(rd)}Z=ACT_;
+ fxBegin();if(cam.dist<900)for(const z of lz){Z=z;const q=w.M.get(z.cid);if(q)fxZone(rd,q)}Z=ACT_;fxAct(rd);drawColumns(rd,w);if(cam.dist<900)for(const z of lz){Z=z;fxZone2(rd)}Z=ACT_;fxEnd(rd);
+ peopleEnd();animalsEnd();propsEnd();
+ const near=1-sst(60,190,cam.dist),ph=document.body.classList.contains('ph');draw3(scene,camera,cineGrade({...grade,dof:CFG.dof||ph?(.25*(1-sst(300,700,cam.dist))+near*.75)*(ph?1:.85):0,focus:cam.dist}));
+ ACT_=null;if(Z.banner&&Z.banner!==lastBan){lastBan=Z.banner;if(!CINE.on)banner(Z.banner.t,Z.banner.k)}}
 function frame(t){requestAnimationFrame(frame);const rd=Math.min(.1,(t-last)/1000);last=t;if(!ready||document.hidden)return;
  fpsWatch(rd); // antes de dibujar: cambiar el tamaño limpia el lienzo
  if(SPEEDS[speed]&&menuOpen!=='title'){acc+=rd*SPEEDS[speed];let n=0;while(acc>=1&&n<4){acc--;n++;S.worlds.forEach(tick)}if(acc>3)acc=0}
  const want=sheetK&&innerWidth<innerHeight?1:0;ui3.sheet+=(want-ui3.sheet)*Math.min(1,rd*7);
- try{if(view==='scene'&&Z)sceneFrame(rd);else{U.uT.value+=rd;globeStep(rd,cw())}labels()}catch(err){console.error(err);if(view==='scene'&&!(frame.err>performance.now()-4000)){frame.err=performance.now()}else if(view==='scene')toMap(1)}
+ try{cineStep(rd);if(view==='scene'&&Z)sceneFrame(rd);else{U.uT.value+=rd;const w=cw();if(SPEEDS[speed]&&menuOpen!=='title')colsStep(w,rd*SMUL[speed]);rdT+=rd;if(rdT>1&&menuOpen!=='title'){rdT=0;fieldUse(w);roadsStep(w)}globeStep(rd,w)}labels()}catch(err){console.error(err);ACT_=null;bgSim=false;if(view==='scene'&&!(frame.err>performance.now()-4000)){frame.err=performance.now()}else if(view==='scene')toMap(1)}
  if(shot){shot=false;canvas.toBlob(b=>b&&saveFile('genesis-foto.png',b).then(ok=>ok!==null&&toast(ok?'Foto guardada.':'No se pudo guardar la foto acá.')))}
  ambience(rd);music(rd);
  uiT+=rd;if(uiT>.4){uiT=0;renderHud()}sheetT+=rd;if(sheetT>1.2){sheetT=0;if(sheetK&&!['opciones','nuevo','hablar','ayuda','mas','mundos','poderes'].includes(sheetK)&&!$('shb')._touch)renderSheet()}hitT+=rd;if(hitT>2){hitT=0;hitoCheck()}}

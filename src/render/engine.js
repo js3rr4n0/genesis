@@ -1,5 +1,6 @@
 // Motor de dibujo: renderizador, uniformes compartidos, materiales y posprocesado.
-const QUAL={baja:{pr:1,lod:0,ms:0,sh:0,grass:0,post:0,trees:.35,far:.3},media:{pr:1.35,lod:80,ms:0,sh:1024,grass:6500,post:1,trees:.7,far:.6},alta:{pr:1.8,lod:150,ms:4,sh:2048,grass:10000,post:1,trees:1,far:1},ultra:{pr:2.5,lod:240,ms:4,sh:3072,grass:22000,post:1,trees:1,far:1}};
+// tn: celdas por trozo de terreno · kap: a qué distancia se detalla · zl: ciudades vivas a la vez · gr: matas de pasto por lado
+const QUAL={baja:{pr:1,lod:0,ms:0,sh:0,grass:0,post:0,trees:.5,tn:26,kap:1.15,zl:1,far:0},media:{pr:1.35,lod:80,ms:0,sh:1024,grass:44,post:1,trees:.8,tn:32,kap:1.4,zl:2,far:2},alta:{pr:1.8,lod:150,ms:4,sh:2048,grass:58,post:1,trees:1,tn:40,kap:1.6,zl:3,far:2},ultra:{pr:2.5,lod:240,ms:4,sh:3072,grass:84,post:1,trees:1,tn:40,kap:2.1,zl:4,far:2}};
 let Q=null,qName='media';
 const col3=h=>new THREE.Color(h);
 const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
@@ -7,7 +8,7 @@ const lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false,stencil:false});
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.localClippingEnabled=true;renderer.info.autoReset=true;
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,1.5,1600);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,1.5,6000);
 
 // ruido repetible (4 canales)
 const noiseTex=(()=>{const n=256,d=new Uint8Array(n*n*4),r=rng(77);
@@ -18,8 +19,7 @@ const noiseTex=(()=>{const n=256,d=new Uint8Array(n*n*4),r=rng(77);
 // uniformes globales
 const U={uT:{value:0},uNoise:{value:noiseTex},uSnow:{value:0},uWet:{value:0},uAut:{value:0},uLeaf:{value:1},uDry:{value:0},uNight:{value:0},uWind:{value:new THREE.Vector2(1,.2)},uWindP:{value:1},
  uSunD:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uSkyC:{value:new THREE.Color(.4,.6,.9)},uHorC:{value:new THREE.Color(.7,.8,.9)},
- uHT:{value:null},uCol:{value:null},uSt:{value:null},uTr:{value:null},uEra:{value:0},uIce:{value:0},uRain:{value:0},uCloud:{value:.5},uGC:{value:new THREE.Vector2()},uGR:{value:80},uFlash:{value:0},uFoc:{value:new THREE.Vector3()},uCut:{value:new THREE.Vector2(8,.84)}};
-const EXT={x0:-192,y0:-192,w:768,h:640,nx:384,ny:320}; // área total en coordenadas del juego
+ uHT:{value:null},uCol:{value:null},uSt:{value:null},uStC:{value:new THREE.Vector2()},uPl:{value:Array.from({length:6},()=>new THREE.Vector3(1e6,1e6,0))},uId:{value:null},uTint:{value:null},uTB:{value:0},uSelC:{value:-1},uEra:{value:0},uIce:{value:0},uRain:{value:0},uCloud:{value:.5},uGC:{value:new THREE.Vector3()},uFlash:{value:0},uFoc:{value:new THREE.Vector3()},uCut:{value:new THREE.Vector2(8,.84)}};
 const GLSL_COMMON=`
 uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;
 `;

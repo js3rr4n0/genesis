@@ -2,9 +2,9 @@
 const gScene=new THREE.Scene(),gCam=new THREE.PerspectiveCamera(32,1,.1,300);
 const gc={lon:.4,lat:.25,dist:46,td:34,vlon:0,vlat:0,min:13.5,max:52,idle:0,fly:null},GR=10;
 const gw=()=>new THREE.Vector2(W,H);
-const GU={...U,uTer:{value:null},uId:{value:null},uTint:{value:null},uLt:{value:null},uSel:{value:-1},uSun:{value:new THREE.Vector3(1,.3,1).normalize()},uZoom:{value:0}};
+const GU={...U,uTer:{value:null},uLt:{value:null},uSel:{value:-1},uSun:{value:new THREE.Vector3(1,.3,1).normalize()},uZoom:{value:0}};
 const dtex=(w,h,f,o={})=>{const n=f===THREE.RGBAFormat?4:1,t=new THREE.DataTexture(new Uint8Array(w*h*n),w,h,f);t.magFilter=t.minFilter=o.near?THREE.NearestFilter:THREE.LinearFilter;t.wrapS=THREE.RepeatWrapping;return t};
-const gT={ter:dtex(W*4,H*4,THREE.RGBAFormat),id:dtex(W,H,THREE.RGBAFormat,{near:1}),tint:dtex(W,H,THREE.RGBAFormat),lt:dtex(W,H,THREE.RGBAFormat)};gT.ter.colorSpace=THREE.SRGBColorSpace;GU.uTer.value=gT.ter;GU.uId.value=gT.id;GU.uTint.value=gT.tint;GU.uLt.value=gT.lt;
+const gT={ter:dtex(W*4,H*4,THREE.RGBAFormat),id:dtex(W,H,THREE.RGBAFormat,{near:1}),tint:dtex(W,H,THREE.RGBAFormat),lt:dtex(W,H,THREE.RGBAFormat)};gT.ter.colorSpace=THREE.SRGBColorSpace;GU.uTer.value=gT.ter;U.uId.value=gT.id;U.uTint.value=gT.tint;GU.uLt.value=gT.lt;
 // fila 0 = norte (arriba)
 const tileDir=(x,y,o=new THREE.Vector3())=>{const lo=(x/W)*6.2832-Math.PI,la=(.5-y/H)*Math.PI;return o.set(Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo))};
 const gGeo=(()=>{const nx=256,ny=160,g=new THREE.BufferGeometry(),P=new Float32Array((nx+1)*(ny+1)*3),N3=new Float32Array(P.length),uv=new Float32Array((nx+1)*(ny+1)*2),I=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;I.push(a,c,b,b,c,d)}g.setIndex(I);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N3,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.nx=nx;g.ny=ny;return g})();
@@ -53,7 +53,7 @@ function globeOwn(w,force,dt){ownT+=dt;if(!force&&ownT<.5)return;ownT=0;const I=
 function gTouch(){gc.idle=0}
 let gM=null,gS=null,gMoved=false;
 function gDown(e){gTouch();if(ptr.size===1){gM='rot';gMoved=false;gS={x:e.clientX,y:e.clientY};gc.vlon=gc.vlat=0}else if(ptr.size===2){const[a,b]=[...ptr.values()];gM='pinch';gMoved=true;gS={d:Math.hypot(a.x-b.x,a.y-b.y),z:gc.td-GR}}}
-function gMove(e,dx,dy){gTouch();if(gM==='rot'){if(!gMoved&&Math.hypot(e.clientX-gS.x,e.clientY-gS.y)<8)return;gMoved=true;gc.fly=null;const s=(gc.dist-GR)/innerHeight*.068;gc.lon-=dx*s;gc.lat=clamp(gc.lat+dy*s,-1.35,1.35);gc.vlon=lerp(gc.vlon,-dx*s*60,.35);gc.vlat=lerp(gc.vlat,dy*s*60,.35)}else if(gM==='pinch'&&ptr.size>=2){const[a,b]=[...ptr.values()];gc.td=clamp(GR+gS.z*gS.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),gc.min,gc.max)}}
+function gMove(e,dx,dy){gTouch();if(gM==='rot'){if(!gMoved&&Math.hypot(e.clientX-gS.x,e.clientY-gS.y)<8)return;gMoved=true;gc.fly=null;const s=(gc.dist-GR)/innerHeight*.068;gc.lon-=dx*s;gc.lat=clamp(gc.lat+dy*s,-1.35,1.35);gc.vlon=lerp(gc.vlon,-dx*s*60,.35);gc.vlat=lerp(gc.vlat,dy*s*60,.35)}else if(gM==='pinch'&&ptr.size>=2){const[a,b]=[...ptr.values()];const raw=GR+gS.z*gS.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));gc.td=clamp(raw,gc.min,gc.max);if(raw<gc.min-1.1&&gc.dist<gc.min+.9&&menuOpen!=='title'){ptr.clear();gM=null;enterHere()}}}
 function gUp(e){if(gM==='rot'&&!gMoved&&e.type==='pointerup'&&menuOpen!=='title')globeTap(e.clientX,e.clientY);if(ptr.size===1){gM='rot';gMoved=true;gS={x:0,y:0}}else if(!ptr.size)gM=null}
 function globePick(px,py){const r=rayAt(px,py,gCam),o=r.origin,d=r.direction,b=o.dot(d),c=o.dot(o)-(GR+.15)**2,q=b*b-c;if(q<0)return-1;const t=-b-Math.sqrt(q),p=_v1.copy(o).addScaledVector(d,t).normalize();const la=Math.asin(p.y),lo=Math.atan2(p.x,p.z);const x=Math.floor((lo+Math.PI)/6.2832*W)%W,y=clamp(Math.floor((.5-la/Math.PI)*H),0,H-1);return y*W+x}
 function lookTile(i,td){const lo=((i%W+.5)/W)*6.2832-Math.PI,la=(.5-((i/W|0)+.5)/H)*Math.PI;let d=lo-gc.lon;d=Math.atan2(Math.sin(d),Math.cos(d));gc.fly={lon:gc.lon+d,lat:clamp(la,-1.3,1.3)};if(td)gc.td=td;gc.idle=0}

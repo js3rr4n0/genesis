@@ -14,44 +14,67 @@ const TREEG=(()=>{const G={};
  return G})();
 const TK=['oak','pine','snow','palm','jungle','cactus','bush','rock'];
 const TSC={oak:1.05,pine:1,snow:.95,palm:.95,jungle:1.05,cactus:.85,bush:.8,rock:1};
-const veg={m:{},ver:-1,key:'',far:{},st:null};
+const veg={hi:{},lo:{},far:{},st:null,cp:null,sg:-1};
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color();
 const HID=new THREE.Matrix4().makeScale(0,0,0);
 function inst(geo,mat,n,o={}){const m=new THREE.InstancedMesh(geo,mat,n);m.castShadow=o.cast!==false;m.receiveShadow=o.recv!==false;m.frustumCulled=false;m.count=0;if(o.color)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);scene.add(m);return m}
-// bosque lejano fuera del área jugable
-function farTrees(){const out={};TK.forEach(k=>out[k]=[]);const r=rng(Z.ci+3),N2=Math.round(2600*Q.far);for(let i=0;i<N2;i++){const x=EXT.x0+r()*EXT.w,y=EXT.y0+r()*EXT.h,a=r(),b=r();if(x>-3&&x<SW+3&&y>-3&&y<SH+3)continue;if(y>RY-4&&y<RY+14)continue;const t=TR.ty[clamp((y-EXT.y0)/2|0,0,EXT.ny-1)*EXT.nx+clamp((x-EXT.x0)/2|0,0,EXT.nx-1)];if(groundH(x,y)<.6)continue;
-  let k=null;if(t===4)k=Z.biome==='selva'?'jungle':a<.5?'pine':'oak';else if(t===3&&a<.16)k='oak';else if(t===5&&a<.12)k='cactus';else if(t===8&&a<.4)k='snow';else if(t===6&&a<.4)k=a<.2?'rock':'oak';else if(t===7&&a<.7)k='rock';else if(t===2&&a<.12)k='palm';if(k)out[k].push({x,y,s:b})}
- return out}
-function setTree(im,i,t,y,rise){const s=TSC[t.k||'oak']*(.72+t.s*.62)*(t.grow!=null?Math.max(.03,t.grow):1);_e.set(0,t.s*37,0);if(rise)_e.set(rise[0],t.s*37,rise[1],'YXZ');_q.setFromEuler(_e);_p.set(X3(t.x),y-(t.k==='rock'?.3:0),Z3(t.y));_s.set(s,s*(.9+((t.s*17)%1)*.25),s);_m.compose(_p,_q,_s);im.setMatrixAt(i,_m)}
+// lista de instancias que crece sola
+class IL{constructor(g,mat,o={}){this.g=g;this.mat=mat;this.o=o;this.n=0;this.mk(o.cap||160)}
+ mk(c){const old=this.im,im=inst(this.g,this.mat,c,this.o);if(this.o.dep)im.customDepthMaterial=this.o.dep;if(old){im.instanceMatrix.array.set(old.instanceMatrix.array.subarray(0,this.n*16));if(im.instanceColor)im.instanceColor.array.set(old.instanceColor.array.subarray(0,this.n*3));im.castShadow=old.castShadow;scene.remove(old);old.dispose()}this.im=im;this.c=c}
+ need(k){if(this.n+k>this.c)this.mk(Math.ceil((this.n+k)*1.5)+20)}
+ add(src,o){if(this.n>=this.c)this.need(1);this.im.instanceMatrix.array.set(o||src.length>16?src.subarray(o,o+16):src,this.n*16);if(this.im.instanceColor){const C=this.im.instanceColor.array,k=this.n*3;C[k]=C[k+1]=C[k+2]=1}return this.n++}
+ bulk(src){const k=src.length/16;this.need(k);this.im.instanceMatrix.array.set(src,this.n*16);if(this.im.instanceColor)this.im.instanceColor.array.fill(1,this.n*3,(this.n+k)*3);this.n+=k}
+ end(){done(this.im,this.n)}}
+// árboles lejanos: bultos simples con el mismo color de estación
+const TREEFAR=(()=>{const G={},mk=f=>{const K=new Kit();K.lf=[];f(K);return K.geo()},lf=(K,f,y,k)=>K.leafMark(f,0,y,0,k);
+ G.oak=mk(K=>{const f=K.nv;K.blob(0,6.8,0,3.7,3.4,3.7,'#628a40',0,.14);lf(K,f,5,2);K.leafMark(K.nv,0,0,0,0);K.cyl(0,-.8,0,.6,5,3,'#5f432a',{nc:1})});
+ G.pine=mk(K=>{const f=K.nv;K.cyl(0,1.4,0,3.5,6,5,'#3a6038',{r2:0});K.cyl(0,5.4,0,2.5,7.4,5,'#41693e',{r2:0});lf(K,f,3,1)});G.snow=G.pine;
+ G.jungle=mk(K=>{const f=K.nv;K.blob(0,12,0,4.8,2.5,4.8,'#4f8c3a',0,.16);lf(K,f,10,1);K.leafMark(K.nv,0,0,0,0);K.cyl(0,-.8,0,.7,11.5,3,'#77634b',{nc:1})});
+ G.palm=mk(K=>{const f=K.nv;K.cyl(1.6,10.6,0,4,1.6,6,'#6c8f40',{r2:0});lf(K,f,10,1);K.leafMark(K.nv,0,0,0,0);K.cyl(0,-.6,0,.4,11.4,3,'#96795a',{lx:1.6,nc:1})});
+ G.rock=mk(K=>K.blob(0,.8,0,2,1.4,1.7,'#8b857b',0,.16,{flat:.3}));
+ // sombreado suave en las copas
+ for(const[k,cy]of[['oak',5],['jungle',10.4],['pine',2]]){const P=G[k].attributes.position,N_=G[k].attributes.normal,L_=G[k].attributes.aLf;for(let i=0;i<P.count;i++){if(!(L_.getW(i)>.5))continue;const x=P.getX(i),y=(P.getY(i)-cy)*(k==='pine'?.25:1)+(k==='pine'?1.6:0),z=P.getZ(i),l=Math.hypot(x,y,z)||1;N_.setXYZ(i,x/l,y/l,z/l)}}
+ return G})();
+function treeMat(t,x,y,z,sc){const s=TSC[t.k||'oak']*(.72+t.s*.62)*sc;_e.set(0,t.s*37,0);_q.setFromEuler(_e);_p.set(x,y-(t.k==='rock'?.3:0),z);_s.set(s,s*(.9+((t.s*17)%1)*.25),s);return _m.compose(_p,_q,_s)}
+function setTree(B,i,t,y,rise){const s=TSC[t.k||'oak']*(.72+t.s*.62)*(t.grow!=null?Math.max(.03,t.grow):1);_e.set(0,t.s*37,0);if(rise)_e.set(rise[0],t.s*37,rise[1],'YXZ');_q.setFromEuler(_e);_p.set(X3(t.x),y-(t.k==='rock'?.3:0),Z3(t.y));_s.set(s,s*(.9+((t.s*17)%1)*.25),s);_m.compose(_p,_q,_s);B.im.setMatrixAt(i,_m)}
+// árboles fijos de un trozo de terreno, sin los que tapan una ciudad
+let ntB=0;
+function nodeTrees(nd){let key=nd.bv+'';const zs=[];for(const z of zones.values())if(z.ox<nd.x0+nd.s&&z.ox+SW>nd.x0&&z.oy<nd.y0+nd.s&&z.oy+SH>nd.y0){zs.push(z);key+=z.live?'L'+z.ci:'D'+z.ci+'_'+z.bld.length}
+ if(nd.trees&&nd.tk===key)return nd.trees;if(ntB<=0)return nd.trees;ntB-=nd.l===2?4:nd.l+1;nd.tk=key;const o={},n=1<<nd.l,keep=[1,.42,.13][nd.l]*(nd.l?1:Q.trees),sc=[1,1.35,2.1][nd.l];
+ for(let j=0;j<n;j+=nd.l===2?2:1)for(let i=0;i<n;i++)for(const t of chunkTrees(nd.ix*n+i,nd.iy*n+j)){if(((t.s*31+t.x*.013)%1+1)%1>(nd.l===2?keep*2:keep))continue;if(nd.l&&(t.k==='bush'||t.k==='cactus'))continue;let bad=0;for(const z of zs){const x=t.x-z.ox,y=t.y-z.oy;if(x<0||y<0||x>SW||y>SH)continue;if(z.live&&nd.l===0){bad=1;break}for(const b of z.bld)if(Math.abs(x-b.x)<13&&y<b.y+6&&y>b.y-18){bad=1;break}if(bad)break}if(bad)continue;
+  (o[t.k]=o[t.k]||[]).push(...treeMat(t,t.x,bil(nd,t.x,t.y),t.y,sc).elements)}
+ for(const k in o)o[k]=new Float32Array(o[k]);return nd.trees=o}
 const _fr=new THREE.Frustum(),_mv=new THREE.Matrix4(),_sp=new THREE.Sphere();
-const treeCol=(im,t)=>im.setColorAt(t._i,t._b?_c.setRGB(.35,.22,.15):_c.setScalar(1));
+const treeCol=(B,t)=>B.im.setColorAt(t._i,t._b?_c.setRGB(.35,.22,.15):_c.setScalar(1));
+// ¿se movió la cámara lo suficiente para volver a elegir qué se dibuja?
+function viewMoved(o){const cp=camera.position,sg=Math.max(4,cam.dist*.05);return!o||Math.abs(o.x-cp.x)+Math.abs(o.y-cp.y)+Math.abs(o.z-cp.z)>sg||Math.abs(o.yaw-cam.yaw)>.06||Math.abs(o.d-cam.dist)>sg}
+const viewMark=()=>({x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:cam.yaw,d:cam.dist});
 // solo se dibujan los árboles que se ven; los cercanos con todo el detalle y el resto simplificados
-function syncTrees(){
- if(veg.key!==Z.key+Z.ver+qName){veg.key=Z.key+Z.ver+qName;veg.fl=farTrees();veg.ver=-1}
- const cp=camera.position,o=veg.cp,sg=Math.max(5,cam.dist*.07),mv=!o||Math.abs(o.x-cp.x)+Math.abs(o.y-cp.y)+Math.abs(o.z-cp.z)>sg||Math.abs(o.yaw-cam.yaw)>.08||Math.abs(o.d-cam.dist)>sg;
- if(veg.ver!==Z.treeVer||mv){
-  if(veg.ver!==Z.treeVer){veg.L={};for(const k of TK)veg.L[k]=[];for(const t of Z.trees){veg.L[t.k].push(t);t._y=groundH(t.x,t.y)}}
-  veg.ver=Z.treeVer;veg.cp={x:cp.x,y:cp.y,z:cp.z,yaw:cam.yaw,d:cam.dist};_fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const R2=Q.lod*Q.lod,mg=13+sg*1.4;
-  const see=(t,y)=>{_sp.center.set(X3(t.x),y+5,Z3(t.y));_sp.radius=mg;return _fr.intersectsSphere(_sp)};
-  for(const k of TK){const L=veg.L[k],F=veg.fl[k],hard=k==='cactus'||k==='rock';const need=(im,n,g,sh)=>{if(!im||im.instanceMatrix.count<n||im.geometry!==g){if(im){scene.remove(im);im.dispose()}im=inst(g,hard?matB:matLeaf,Math.ceil(n*1.2)+30,{color:1});if(!hard)im.customDepthMaterial=depF}im.castShadow=sh;return im};
-   const hi=veg.m[k]=need(veg.m[k],L.length,TREEG[k],true),lo=veg.far[k]=need(veg.far[k],L.length+F.length,TREELO[k],Q.lod>100);let nh=0,nl=0;
-   for(const t of L){const y=t._y;if(!see(t,y)){t._m=null;continue}const dx=X3(t.x)-cp.x,dy=y-cp.y,dz=Z3(t.y)-cp.z,near=dx*dx+dy*dy+dz*dz<R2,im=near?hi:lo;t._m=im;t._i=near?nh++:nl++;t._h=t.hp>0;if(t._h)setTree(im,t._i,t,y);else im.setMatrixAt(t._i,HID);t._b=t.burn>0;treeCol(im,t)}
-   for(const t of F){if(t._y==null)t._y=groundH(t.x,t.y);if(!see(t,t._y))continue;t.k=k;t._i=nl++;t._b=false;setTree(lo,t._i,t,t._y);treeCol(lo,t)}
-   for(const[im,n]of[[hi,nh],[lo,nl]]){im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}
+function syncTrees(full){const cp=camera.position;ntB=full?1e9:7;let sg=TR.ver*7+TR.hash;for(const z of zones.values())sg+=(z.live?z.treeVer*13+z.ci:z.bld.length+z.ci*3);
+ if(veg.q!==qName){veg.q=qName;for(const T_ of[veg.hi,veg.lo,veg.far])for(const k in T_){scene.remove(T_[k].im);T_[k].im.dispose();delete T_[k]}}
+ if(veg.sg!==sg||veg.more||viewMoved(veg.cp)){veg.sg=sg;veg.cp=viewMark();_fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const R2=Q.lod*Q.lod,mg=13+cam.dist*.07,all=[];
+  const get=(T_,G,k)=>{if(!T_[k]){const hard=k==='cactus'||k==='rock',fr=T_===veg.far;T_[k]=new IL(G[k],fr?matL:hard?matB:matLeaf,fr?{cast:false}:{color:1,dep:hard?null:depF,cast:T_===veg.hi||Q.lod>100})}return T_[k]};
+  for(const T_ of[veg.hi,veg.lo,veg.far])for(const k in T_)T_[k].n=0;
+  if(cam.dist<900)for(const z of zones.values()){if(!z.live||!z.trees)continue;const P0=Z;Z=z;for(const t of z.trees){if(t._v!==z.ver+TR.ver*.001){t._v=z.ver+TR.ver*.001;t._y=groundH(t.x,t.y)}const y=t._y,x3=X3(t.x),z3=Z3(t.y);_sp.center.set(x3,y+5,z3);_sp.radius=mg;if(!_fr.intersectsSphere(_sp)){t._m=null;continue}const dx=x3-cp.x,dy=y-cp.y,dz=z3-cp.z,B=dx*dx+dy*dy+dz*dz<R2?get(veg.hi,TREEG,t.k):get(veg.lo,TREELO,t.k);B.need(1);t._m=B;t._i=B.n++;t._h=t.hp>0;if(t._h)setTree(B,t._i,t,y);else B.im.setMatrixAt(t._i,HID);t._b=t.burn>0;treeCol(B,t)}Z=P0}
+  for(const k in veg.lo)veg.lo[k].im.castShadow=Q.lod>100&&cam.dist>90;veg.more=0;for(const nd of TR.shown){if(nd.l>Q.far)continue;const o=nodeTrees(nd);if(!o||nd.tk==null){veg.more=1;continue}if(ntB<=0)veg.more=1;
+   for(const k in o){const A=o[k];if(nd.l){if(TREEFAR[k])get(veg.far,TREEFAR,k).bulk(A);continue}
+    const dx=Math.max(nd.x0-cp.x,0,cp.x-nd.x0-128),dz=Math.max(nd.y0-cp.z,0,cp.z-nd.y0-128),dm=dx*dx+dz*dz+cp.y*cp.y*.6;if(dm>R2){get(veg.lo,TREELO,k).bulk(A);continue}
+    const H1=get(veg.hi,TREEG,k),L1=get(veg.lo,TREELO,k);H1.need(A.length/16);L1.need(A.length/16);for(let i=0;i<A.length;i+=16){const x=A[i+12],y=A[i+13],z=A[i+14];_sp.center.set(x,y+5,z);_sp.radius=mg;if(!_fr.intersectsSphere(_sp))continue;const ax=x-cp.x,ay=y-cp.y,az=z-cp.z;(ax*ax+ay*ay+az*az<R2?H1:L1).add(A,i)}}}
+  for(const T_ of[veg.hi,veg.lo,veg.far])for(const k in T_)T_[k].end();
   if(!veg.st)veg.st=inst(TREEG.stump,matB,400,{})}
  // árboles que cambian: hachazos, caída, crecimiento, quemados
  const dirty=new Set();let ns=0;
- for(const t of Z.trees){const up=t.hp>0,im=t._m;
-  if(t.fall===1&&!up){t._f=(t._f||0)+R3.dt*.9;if(im){const a=Math.min(1.5,t._f*t._f*1.6),sk=t._f>1.6?(t._f-1.6)*4:0;setTree(im,t._i,t,t._y-sk,[Math.cos(t.s*9)*.15*a,-(t.fd||1)*a]);dirty.add(im)}if(t._f>3){t.fall=2;if(im)im.setMatrixAt(t._i,HID)}t._h=false}
-  else if(im&&(up!==t._h||t.sh>0||t.grow!=null||t._g)){t._h=up;t._g=t.grow!=null;if(up){t._f=0;t.char=0;setTree(im,t._i,t,t._y,t.sh>0?[Math.sin(U.uT.value*50)*.03,Math.cos(U.uT.value*43)*.03]:null)}else im.setMatrixAt(t._i,HID);dirty.add(im)}
-  if(im&&(t.burn>0)!==!!t._b){t._b=t.burn>0;treeCol(im,t);im.instanceColor.needsUpdate=true}
-  if(!up&&t.k!=='bush'&&t.k!=='rock'&&ns<400){_e.set(0,t.s*9,0);_q.setFromEuler(_e);const s=.75+t.s*.5;_m.compose(_p.set(X3(t.x),t._y,Z3(t.y)),_q,_s.set(s,s,s));veg.st.setMatrixAt(ns++,_m)}}
- for(const im of dirty)im.instanceMatrix.needsUpdate=true;if(veg.st&&(ns||veg.st.count)){veg.st.count=ns;veg.st.visible=ns>0;veg.st.instanceMatrix.needsUpdate=true}}
+ for(const z of zones.values()){if(!z.live||!z.trees)continue;const P0=Z;if(z!==ACT()&&(TR.frame+z.ci)%4&&!z.fireN){ns+=z.nst||0;continue}const n0=ns;Z=z;for(const t of z.trees){const up=t.hp>0,B=t._m;
+  if(t.fall===1&&!up){t._f=(t._f||0)+R3.dt*.9;if(B){const a=Math.min(1.5,t._f*t._f*1.6),sk=t._f>1.6?(t._f-1.6)*4:0;setTree(B,t._i,t,t._y-sk,[Math.cos(t.s*9)*.15*a,-(t.fd||1)*a]);dirty.add(B)}if(t._f>3){t.fall=2;if(B)B.im.setMatrixAt(t._i,HID)}t._h=false}
+  else if(B&&(up!==t._h||t.sh>0||t.grow!=null||t._g)){t._h=up;t._g=t.grow!=null;if(up){t._f=0;t.char=0;setTree(B,t._i,t,t._y,t.sh>0?[Math.sin(U.uT.value*50)*.03,Math.cos(U.uT.value*43)*.03]:null)}else B.im.setMatrixAt(t._i,HID);dirty.add(B)}
+  if(B&&(t.burn>0)!==!!t._b){t._b=t.burn>0;treeCol(B,t);B.im.instanceColor.needsUpdate=true}
+  if(!up&&t.k!=='bush'&&t.k!=='rock'&&ns<400&&t._y!=null){_e.set(0,t.s*9,0);_q.setFromEuler(_e);const s=.75+t.s*.5;_m.compose(_p.set(X3(t.x),t._y,Z3(t.y)),_q,_s.set(s,s,s));veg.st.setMatrixAt(ns++,_m)}}z.nst=ns-n0;Z=P0}
+ for(const B of dirty)B.im.instanceMatrix.needsUpdate=true;if(veg.st&&(ns||veg.st.count)){veg.st.count=ns;veg.st.visible=ns>0;veg.st.instanceMatrix.needsUpdate=true}}
 
 // ---- cultivos ----
 const cropG=(()=>{const K=new Kit();for(let i=0;i<4;i++){const a=i*1.57;K.quad([Math.cos(a)*.12-.1,0,Math.sin(a)*.12],[Math.cos(a)*.12+.1,0,Math.sin(a)*.12],[Math.cos(a)*.5+.07,1.9,Math.sin(a)*.5],[Math.cos(a)*.5-.07,1.9,Math.sin(a)*.5],'#ffffff');K.quad([Math.cos(a)*.12+.1,0,Math.sin(a)*.12],[Math.cos(a)*.12-.1,0,Math.sin(a)*.12],[Math.cos(a)*.5-.07,1.9,Math.sin(a)*.5],[Math.cos(a)*.5+.07,1.9,Math.sin(a)*.5],'#ffffff');K.cyl(Math.cos(a)*.5,1.65,Math.sin(a)*.5,.16,.9,3,'#ffffff',{r2:0})}K.lf=[];K.leafMark(K.nv,0,0,0,0);return K.geo()})();
-const crops=inst(cropG,matL,900,{color:1,cast:false});let cropT=9;
-function syncCrops(rd){cropT+=rd;if(cropT<.5)return;cropT=0;let n=0;for(const b of Z.bld){if(b.ty!=='field'||b.prog<1||n>850)continue;const g=clamp(b.g,0,1),y0=groundH(b.x,b.y-6);for(let j=0;j<6;j++)for(let i=0;i<13;i++){const h=((i*7+j*13+b.x)%10)/10,s=.12+g*(.85+h*.3);_e.set(0,h*6,0);_q.setFromEuler(_e);_p.set(X3(b.x)-9.4+i*1.55+(h-.5)*.4,y0+.55,Z3(b.y-6)-5.6+j*2.25);_m.compose(_p,_q,_s.set(.9,s,.9));crops.setMatrixAt(n,_m);const k=sst(.6,.95,g+h*.08);crops.setColorAt(n,_c.setRGB(lerp(.17,.72,k),lerp(.42,.47,k),lerp(.07,.1,k)));n++}}crops.count=n;crops.visible=n>0;crops.instanceMatrix.needsUpdate=true;crops.instanceColor.needsUpdate=true}
+const crops=inst(cropG,matL,2000,{color:1,cast:false});let cropT=9;
+function syncCrops(rd){cropT+=rd;if(cropT<.5)return;cropT=0;let n=0;const mx=Q.tn>=40?1900:Q.tn>=32?1200:600;for(const z of nearZ(420)){if(z.ghost)continue;Z=z;for(const b of z.bld){if(b.ty!=='field'||b.prog<1||n>mx-78)continue;const g=clamp(b.g,0,1),y0=b._y==null?groundH(b.x,b.y-6):b._y;for(let j=0;j<6;j++)for(let i=0;i<13;i++){const h=((i*7+j*13+b.x)%10)/10,s=.12+g*(.85+h*.3);_e.set(0,h*6,0);_q.setFromEuler(_e);_p.set(X3(b.x)-9.4+i*1.55+(h-.5)*.4,y0+.55,Z3(b.y-6)-5.6+j*2.25);_m.compose(_p,_q,_s.set(.9,s,.9));crops.setMatrixAt(n,_m);const k=sst(.6,.95,g+h*.08);crops.setColorAt(n,_c.setRGB(lerp(.17,.72,k),lerp(.42,.47,k),lerp(.07,.1,k)));n++}}}Z=ACT();done(crops,n)}
 
 // ---- objetos sueltos ----
 const PG={};
@@ -69,6 +92,14 @@ const PG={};
  K=new Kit();for(let i=0;i<5;i++){const a=i*1.26;K.blob(Math.cos(a)*.3,.5,Math.sin(a)*.3,.17,.17,.17,['#f07aa0','#ffe15a','#ffffff','#b58af0','#ff8a5a'][i],0,0);K.cyl(Math.cos(a)*.3,0,Math.sin(a)*.3,.03,.5,3,'#4f8a35')}PG.flow=K.geo();
  // comida del cielo
  K=new Kit();K.box(0,0,0,4,1.8,3,'#a5794f',{tw:1.12});K.box(0,.6,0,4.3,.3,3.3,'#7a5534');for(let i=0;i<14;i++)K.blob(-1.5+(i%5)*.75,1.9+(i%3)*.18,-.9+((i/5)|0)*.8,.48,.48,.48,['#d9482e','#e8b83a','#6fa03a','#e07a2e','#c9862e'][i%5],0,.04);PG.food=K.geo();
+ // política: urna, tarima y mástil con la bandera del pueblo
+ K=new Kit();K.box(0,0,0,3.4,2,1.8,'#7a5534',{top:'#94693f'});K.box(0,2,0,1.5,1.5,1.2,'#e8dcc0',{gl:.1});K.box(0,3.5,0,.8,.06,.16,'#2a1a10');K.box(-3.4,0,-.4,.2,4.6,.2,'#6b4a2c');K.box(3.4,0,-.4,.2,4.6,.2,'#6b4a2c');K.box(0,4,-.4,6.8,.9,.16,'#efe4cc');PG.urna=K.geo();
+ K=new Kit();K.box(0,0,0,6.4,1.1,4,'#8a6240',{top:'#a57e4e'});K.box(0,0,2.6,2.6,.55,1.2,'#7a5534');K.box(0,1.1,1.3,1.5,2.1,.8,'#6b4526',{top:'#94693f'});PG.tarima=K.geo();
+ K=new Kit();K.cyl(0,-1,0,.2,14,6,'#6b4a2c',{r2:.13});K.blob(0,13.1,0,.35,.35,.35,'#e6b832',0,0,{gl:.4});K.cyl(0,-.3,0,1.1,.8,8,'#8d877c');PG.asta=K.geo();
+ K=new Kit();{const F=(x)=>[x*4.6,Math.sin(x*3.6)*.22,Math.sin(x*5.2+.6)*.42*x];for(let i=0;i<5;i++){const a=F(i/5),b=F((i+1)/5);for(const s of[1,-1]){const q=[[a[0],10+a[1],a[2]],[b[0],10+b[1],b[2]],[b[0],12.6+b[1],b[2]],[a[0],12.6+a[1],a[2]]],c=i%2?'#ffffff':'#dedede';s>0?K.quad(q[0],q[1],q[2],q[3],c):K.quad(q[3],q[2],q[1],q[0],c)}}}PG.tela=K.geo();
+ // barricada y catapulta para los asaltos
+ K=new Kit();for(let i=0;i<5;i++){K.at(-3+i*1.5,0,0,(i%2?.3:-.3));K.box(0,0,0,1.6,.5+(i%3)*.7,1,'#7a5534');K.cyl(0,.2,.4,.12,3,4,'#5b3d24',{lx:.8,lz:.9,r2:.05});K.off()}PG.barri=K.geo();
+ K=new Kit();for(const z of[-1.5,1.5]){K.box(0,.9,z,6,.5,.5,'#6b4a2c');for(const x of[-2.3,2.3]){K.at(x,.9,z);for(let i=0;i<8;i++){const p=i/8*6.28,q=(i+1)/8*6.28;K.tri([0,0,.3*Math.sign(z)],z>0?[Math.cos(p),Math.sin(p),.3]:[Math.cos(q),Math.sin(q),-.3],z>0?[Math.cos(q),Math.sin(q),.3]:[Math.cos(p),Math.sin(p),-.3],'#5a3b22')}K.off()}K.cyl(-.4,1.3,z,.24,3.6,5,'#6b4a2c',{lx:.7})}K.box(.3,4.6,0,.5,.5,3.4,'#7a5534');K.cyl(-3,1.5,0,.2,6.6,5,'#8a6240',{lx:4.6});K.dome(1.8,8,0,.8,.5,8,2,'#6b4a2c');PG.cata=K.geo();
  // farolas y antorchas del camino
  K=new Kit();K.cyl(0,0,0,.24,10,6,'#3c4248',{r2:.16});K.box(0,10,1.2,.3,.3,2.8,'#3c4248');K.box(0,9.7,2.4,.9,.3,1,'#ffe9b0',{em:3});PG.lamp=K.geo();K=new Kit();K.cyl(0,0,0,.22,5.4,5,'#5f4028');K.cyl(0,5.2,0,.4,.8,6,'#7a5534',{r2:.55});PG.torch=K.geo();
  // vehículos
@@ -81,23 +112,26 @@ const PG={};
  // barcos
  const hull=(K,L,W,H,c,c2)=>{const a=L/2,b=W/2;for(const s of[1,-1]){const q=(p1,p2,p3,p4,cc)=>s>0?K.quad(p1,p2,p3,p4,cc):K.quad(p4,p3,p2,p1,cc);q([-a*.8,-.6,s*b*.5],[a*.6,-.6,s*b*.5],[a*.65,H,s*b],[-a*.9,H,s*b],c);q([a*.6,-.6,s*b*.5],[a*.8,-.4,0],[a,H+.5,0],[a*.65,H,s*b],c)}K.quad([-a*.8,-.6,-b*.5],[-a*.8,-.6,b*.5],[-a*.9,H,b],[-a*.9,H,-b],c);K.quad([-a*.9,H-.3,b],[a*.65,H-.3,b],[a*.65,H-.3,-b],[-a*.9,H-.3,-b],c2);K.tri([a*.65,H-.3,b],[a,H,0],[a*.65,H-.3,-b],c2)};
  K=new Kit();hull(K,8,2.4,.9,'#6b4526','#8d6a42');PG.b0=K.geo();K=new Kit();hull(K,15,4.6,1.8,'#7a5030','#a07c4e');K.cyl(0,1.4,0,.24,12,6,'#5f4028');K.quad([.4,3,-4],[.4,3,4],[1.8,8,4.4],[1.8,8,-4.4],'#f0e6d0');K.quad([1.8,8,-4.4],[1.8,8,4.4],[.4,12.6,3.6],[.4,12.6,-3.6],'#e6dac0');K.quad([.4,3,4],[.4,3,-4],[1.8,8,-4.4],[1.8,8,4.4],'#cfc4aa');K.quad([1.8,8,4.4],[1.8,8,-4.4],[.4,12.6,-3.6],[.4,12.6,3.6],'#cfc4aa');K.box(-5.4,1.6,0,3.2,2,3.4,'#8a6240');PG.b1=K.geo();K=new Kit();hull(K,26,7,3,'#2f3a44','#a5794f');K.box(-3,2.8,0,11,3,5,'#f0f0ec');K.box(-2,5.8,0,6,2.4,4,'#f0f0ec');for(let i=0;i<5;i++)for(const z of[-2.52,2.52])K.box(-7+i*2.1,3.8,z,1,1,.05,'#8fb6c8',{em:1,gl:.6});K.cyl(-3,8,0,1,4.6,10,'#c8372d');K.cyl(-3,12.4,0,1.05,.8,10,'#1c1c1e');PG.b2=K.geo();K=new Kit();hull(K,18,5,1.4,'#eef2f4','#d5dde2');K.box(-1,1.2,0,8,2,3.4,'#7fc8de',{tw:.7,gl:.8,em:.5});K.box(-2,-.6,0,12,.3,5.4,'#7fe8ff',{em:2});PG.b3=K.geo()}
-const P3={fire:null,foun:null,wk:null,stat:null};
-function prop(g,m=matB){const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o);o.visible=false;return o}
-const pFire=prop(PG.fire),pFoun=prop(PG.foun),pStat=prop(PG.stat),pWk=[prop(PG.wk0),prop(PG.wk1),prop(PG.wk2),prop(PG.wk3)];
-const iGr=[inst(PG.gr0,matB,20),inst(PG.gr1,matB,20),inst(PG.gr2,matB,20)],iFlow=inst(PG.flow,matN,20),iFood=inst(PG.food,matN,14),iLamp=inst(PG.lamp,matN,20),iTorch=inst(PG.torch,matN,20);
-const iVeh={car:inst(PG.car,matN,14,{color:1}),bus:inst(PG.bus,matN,6,{color:1}),cart:inst(PG.cart,matN,6),plane:inst(PG.plane,matN,4),fly:inst(PG.fly,matN,8,{color:1}),bird:inst(PG.bird,matN,40)},iBoat=[inst(PG.b0,matN,4),inst(PG.b1,matN,4),inst(PG.b2,matN,4),inst(PG.b3,matN,4)];
+const PI_={fire:inst(PG.fire,matB,26),foun:inst(PG.foun,matB,26),stat:inst(PG.stat,matB,26),w0:inst(PG.wk0,matB,26),w1:inst(PG.wk1,matB,26),w2:inst(PG.wk2,matB,26),w3:inst(PG.wk3,matB,26),asta:inst(PG.asta,matB,40),tela:inst(PG.tela,mkMat({nosnow:1,key:'tela',side:THREE.DoubleSide}),60,{color:1}),urna:inst(PG.urna,matN,8),tarima:inst(PG.tarima,matN,8),barri:inst(PG.barri,matN,12),cata:inst(PG.cata,matN,8),gr0:inst(PG.gr0,matB,50),gr1:inst(PG.gr1,matB,50),gr2:inst(PG.gr2,matB,50),flow:inst(PG.flow,matN,50),food:inst(PG.food,matN,40),lamp:inst(PG.lamp,matN,110),torch:inst(PG.torch,matN,110),
+ car:inst(PG.car,matN,40,{color:1}),bus:inst(PG.bus,matN,16,{color:1}),cart:inst(PG.cart,matN,30),plane:inst(PG.plane,matN,12),fly:inst(PG.fly,matN,20,{color:1}),bird:inst(PG.bird,matN,90),b0:inst(PG.b0,matN,20),b1:inst(PG.b1,matN,24),b2:inst(PG.b2,matN,20),b3:inst(PG.b3,matN,20)};
+const pc={};
+const add3=(k,x,y,z,ry,s,rx,rz,sy)=>{const im=PI_[k],i=pc[k];if(i>=im.instanceMatrix.count)return-1;pc[k]=i+1;put(im,i,x,y,z,ry,s,rx,rz,sy);return i};
 function put(im,i,x,y,z,ry=0,s=1,rx=0,rz=0,sy){_e.set(rx,ry,rz,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,y,z),_q,_s.set(s,sy==null?s:sy,s));im.setMatrixAt(i,_m)}
 const done=(im,n)=>{im.count=n;im.visible=n>0;if(n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}};
-const LAMPS=[];
-function syncProps(c){const e=Z.e,t=U.uT.value;
- const place=(o,x,y,v)=>{o.visible=v;if(v)o.position.set(X3(x),groundH(x,y),Z3(y))};
- place(pFire,PX-10,PY+2,has(c,0)&&e<6);place(pFoun,PX-6,PY+1,e>=6);place(pStat,PX+17,PY+1,!!Z.stat);const wk=e<1?0:e<4?1:e<7?2:3;pWk.forEach((o,i)=>place(o,WX,WY-2,i===wk&&!c.trans));
- const gn=[0,0,0];let fn=0;for(const g of Z.graves){const k=g.e<2?0:g.e<6?1:2,y=groundH(g.x,g.y);put(iGr[k],gn[k]++,X3(g.x),y,Z3(g.y),Math.sin(g.x)*.12,.8);if(g.fl)put(iFlow,fn++,X3(g.x)+.9,y,Z3(g.y)+.2)}iGr.forEach((m,i)=>done(m,gn[i]));done(iFlow,fn);
- let n=0;for(const f of Z.food.slice(-14))put(iFood,n++,X3(f.x),standH(f.x,f.y)+(f.h||0),Z3(f.y),f.x,.55+.05*Math.min(10,f.n));done(iFood,n);
- LAMPS.length=0;let ln=0,tn=0;if(e>=2)for(let x=20;x<SW;x+=44){const y=RY-2.4;if(groundH(x,y)<.2)continue;if(e>=6)put(iLamp,ln++,X3(x),groundH(x,y),Z3(y));else put(iTorch,tn++,X3(x),groundH(x,y),Z3(y));LAMPS.push([x,y,e>=6?9.4:6])}done(iLamp,ln);done(iTorch,tn);
- const cn={car:0,bus:0,cart:0,plane:0,fly:0,bird:0};for(const v of Z.veh){const im=iVeh[v.k];if(!im||cn[v.k]>=im.instanceMatrix.count)continue;const i=cn[v.k]++,ry=v.v>0?0:Math.PI;let y;
-  if(v.k==='plane')y=v.h;else if(v.k==='fly')y=v.h+Math.sin(t*1.4+v.ph)*1.6;else if(v.k==='bird')y=v.h;else y=Math.max(groundH(v.x,v.y),1.5)+.1;
-  if(v.k==='bird'){_e.set(0,ry,0);_q.setFromEuler(_e);_m.compose(_p.set(X3(v.x),y,Z3(v.y)),_q,_s.set(1.2,1.2+Math.sin(t*11+v.ph)*14,1.2));im.setMatrixAt(i,_m)}else put(im,i,X3(v.x),y,Z3(v.y),ry,v.k==='cart'?.8:.85,0,v.k==='cart'?Math.sin(t*6+v.x)*.012:v.k==='fly'?Math.sin(t+v.ph)*.06:0);if(v.c&&im.instanceColor)im.setColorAt(i,_c.set(v.c))}
- for(const k in cn)done(iVeh[k],cn[k]);
- const bk=e<2?0:e<6?1:e<8?2:3;iBoat.forEach((m,i)=>{if(i!==bk)return done(m,0);Z.boats.forEach((b,j)=>put(m,j,X3(b.x),Math.sin(t*1.3+b.x)*.14+.1,Z3(b.y),(b.hd||0)-Math.PI/2,.8,Math.sin(t*.9+b.y)*.04,Math.sin(t*1.1+b.x)*.05));done(m,Z.boats.length)});
- const pad=Z.bld.find(b=>b.ty==='pad'&&b.prog>=1);cohete.visible=!!pad&&pad.rk<31;if(pad){const off=pad.rk>20?Math.pow(pad.rk-20,2.2)*1.6:0,y=groundH(pad.x,pad.y-6);cohete.position.set(X3(pad.x),y+1.5+off,Z3(pad.y-6));if(off>420)cohete.visible=false}}
+const LAMPS=[],FIRES=[],civCol=new Map();
+const colOf=c=>{const k=c.h;let v=civCol.get(k);if(!v){v=new THREE.Color(hsl(c.h,72,50));civCol.set(k,v)}return v};
+const flagAt=(x,y,z,s,c)=>{add3('asta',x,y,z,0,s);const i=add3('tela',x,y,z,-Math.atan2(U.uWind.value.y,U.uWind.value.x)+Math.sin(U.uT.value*1.7+x)*.12,s,0,Math.sin(U.uT.value*2.3+z)*.03);if(i>=0)PI_.tela.setColorAt(i,colOf(c))};
+function syncProps(w){for(const k in PI_)pc[k]=0;LAMPS.length=FIRES.length=0;const t=U.uT.value;let pad=null;
+ for(const z of nearZ(950)){Z=z;const c=w.M.get(z.cid);if(!c)continue;const e=Z.e,at=(k,x,y,s=1)=>add3(k,X3(x),groundH(x,y),Z3(y),0,s),dd=z.d_,liv=!z.ghost;
+  if(liv){if(has(c,0)&&e<6){at('fire',PX-10,PY+2);if(dd<520)FIRES.push(z)}else if(e>=6)at('foun',PX-6,PY+1);if(Z.stat||(!z.live&&c.faith>.45&&e>=1))at('stat',PX+17,PY+1);if(!c.trans)at('w'+(e<1?0:e<4?1:e<7?2:3),WX,WY-2);flagAt(X3(PX-21),groundH(PX-21,PY-6),Z3(PY-6),1,c)}
+  if(e>=2&&dd<620)for(let x=20;x<SW;x+=44){const y=RY-2.4;if(x<Z.rx0+4||x>Z.rx1-4||groundH(x,y)<.2)continue;add3(e>=6?'lamp':'torch',X3(x),groundH(x,y),Z3(y));if(liv)LAMPS.push([X3(x),groundH(x,y),Z3(y),e>=6?9.4:6,e])}
+  if(!z.live)continue;
+  if(Z.el&&Z.el.ph!=='campaña')at('urna',PX-14,PY-11.5);if(Z.el&&Z.el.ph==='campaña')at('tarima',PX+12,PY-2.6);if(Z.siege){const s=siegePt();for(let i=-1;i<2;i++)add3('barri',X3(s[0]+i*9),groundH(s[0]+i*9,s[1]),Z3(s[1])+Math.abs(i)*2,i*.2)}
+  for(const g of Z.graves){const k=g.e<2?0:g.e<6?1:2,y=groundH(g.x,g.y);add3('gr'+k,X3(g.x),y,Z3(g.y),Math.sin(g.x)*.12,.8);if(g.fl)add3('flow',X3(g.x)+.9,y,Z3(g.y)+.2)}
+  for(const f of Z.food.slice(-14))add3('food',X3(f.x),standH(f.x,f.y)+(f.h||0),Z3(f.y),f.x,.55+.05*Math.min(10,f.n));
+  for(const v of Z.veh){const ry=v.v>0?0:Math.PI;let y;if(v.k==='plane'||v.k==='bird')y=v.h;else if(v.k==='fly')y=v.h+Math.sin(t*1.4+v.ph)*1.6;else y=Math.max(groundH(v.x,v.y),1.5)+.1;
+   const i=v.k==='bird'?add3('bird',X3(v.x),y,Z3(v.y),ry,1.2,0,0,1.2+Math.sin(t*11+v.ph)*14):add3(v.k,X3(v.x),y,Z3(v.y),ry,(v.k==='cart'?.8:.85)*(v.k==='fly'||v.k==='plane'?1:Math.max(.02,Math.min(1,(v.x-Z.rx0-4)/16,(Z.rx1-4-v.x)/16))),0,v.k==='cart'?Math.sin(t*6+v.x)*.012:v.k==='fly'?Math.sin(t+v.ph)*.06:0);if(i>=0&&v.c&&PI_[v.k].instanceColor)PI_[v.k].setColorAt(i,_c.set(v.c))}
+  const bk='b'+(e<2?0:e<6?1:e<8?2:3);for(const b of Z.boats)add3(bk,X3(b.x),Math.sin(t*1.3+b.x)*.14+.1,Z3(b.y),(b.hd||0)-Math.PI/2,.8,Math.sin(t*.9+b.y)*.04,Math.sin(t*1.1+b.x)*.05);
+  if(!pad){const q=Z.bld.find(b=>b.ty==='pad'&&b.prog>=1);if(q)pad=[z,q]}}
+ cohete.visible=!!pad&&pad[1].rk<31;if(pad){Z=pad[0];const q=pad[1],off=q.rk>20?Math.pow(q.rk-20,2.2)*1.6:0,y=groundH(q.x,q.y-6);cohete.position.set(X3(q.x),y+1.5+off,Z3(q.y-6));if(off>420)cohete.visible=false}Z=ACT()}
+const propsEnd=()=>{for(const k in PI_)done(PI_[k],pc[k])};

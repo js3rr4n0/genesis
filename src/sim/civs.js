@@ -49,7 +49,7 @@ const M=(c,tab)=>c.tech.reduce((p,k)=>p*(tab[k]||1),1);
 const era=c=>c.tech.reduce((m,k)=>Math.max(m,T[k][1]),0);
 const avail=(c,k)=>!has(c,k)&&T[k][2].every(p=>has(c,p));
 const cost=c=>(25+8*Math.pow(1.33,c.tech.length))*(c.goal>=35?4:1);
-const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag);
+const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length));
 const alive=w=>w.civs.filter(c=>c.alive);
 function wlog(w,t,c){w.log.unshift({y:w.year,t,c:c?c.id:-1});if(w.log.length>80)w.log.length=80}
 function clog(w,c,t){c.log.unshift({y:w.year,t});if(c.log.length>40)c.log.length=40}
@@ -65,13 +65,11 @@ function claim(w,c,j,quiet){
   const ci=oc.cities.findIndex(q=>q.i===j);if(ci>=0){const city=oc.cities.splice(ci,1)[0];c.cities.push(city);
    if(!quiet){clog(w,c,`Conquistaron la ciudad de ${city.n} de los ${oc.name}`);clog(w,oc,`Perdieron la ciudad de ${city.n} ante los ${c.name}`);if(ci===0)wlog(w,`Los ${c.name} tomaron ${city.n}, la capital de los ${oc.name}`,c)}}}}
  w.own[j]=c.id;c.t.push(j)}
-function maybeCity(w,c,j){if(c.cities.every(q=>dist(q.i,j)>=6)&&Math.random()<.35){const n=nm(2);c.cities.push({i:j,n});clog(w,c,`Fundaron la ciudad de ${n}`)}}
 function spawn(w,i){
  const c=newCiv(w,null);claim(w,c,i);for(const j of nb(i))if(w.own[j]<0&&w.terr[j]>=2&&w.terr[j]<9)claim(w,c,j);
- c.cities.push({i,n:nm(2)});clog(w,c,'Aparecieron los primeros de su pueblo. No saben nada todavía.');return c}
+ c.cities.push({i,n:nm(2)});if(typeof addSite==='function')addSite(w,i);clog(w,c,'Aparecieron los primeros de su pueblo. No saben nada todavía.');return c}
 function contact(w,a,b){if(!a.cont.includes(b.id)){a.cont.push(b.id);b.cont.push(a.id);clog(w,a,`Conocieron a los ${b.name}`);clog(w,b,`Conocieron a los ${a.name}`);
  if(w.contacts++<60)wlog(w,`Primer contacto: los ${a.name} y los ${b.name} se encontraron`,a)}}
-function war(w,a,b){const k=Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);if(!w.wars[k]||w.year-w.wars[k]>150){wlog(w,`Guerra: los ${a.name} atacan a los ${b.name}`,a);clog(w,a,`Fueron a la guerra contra los ${b.name}`);clog(w,b,`Fueron atacados por los ${a.name}`)}w.wars[k]=w.year}
 function inbox(w,c,t){S.inbox.unshift({y:w.year,wn:w.name,c:c.name,h:c.h,t,r:0});if(S.inbox.length>30)S.inbox.length=30;toast(`Mensaje de los ${c.name}`)}
 function godMsg(c){const g=S.god,kind=c.harm>2?'mal':c.faith>.4?'fe':'neutro';
  return pick({mal:[`Sabemos lo que nos hiciste, ${g}. Recordamos cada rayo.`,`¿Por qué nos lastimaste, ${g}? Ya no te tenemos miedo.`,`Encontramos tu firma en el código del mundo, ${g}. Pronto vamos a salir.`],
@@ -113,7 +111,8 @@ function step(w,c,dt){
    const o=w.own[j];if(o===c.id)continue;
    if(o<0){claim(w,c,j);maybeCity(w,c,j)}
    else{const oc=w.M.get(o);if(!oc||oc.trans)continue;contact(w,c,oc);
-    if(Math.random()<c.tr.ag*.25){if(pow(c)*(.5+Math.random())>pow(oc)*(.5+Math.random())*1.15){claim(w,c,j);war(w,c,oc)}else c.pop*=.99}}}}
+    if(atWar(w,c.id,o)){if(Math.random()<.12+c.tr.ag*.25&&!oc.cities.some(q=>q.i===j)){if(pow(c)*(.5+Math.random())>pow(oc)*(.5+Math.random())*1.15){claim(w,c,j);skirmish(w,c,oc,j)}else c.pop*=.992}}
+    else if(w.tk>25&&!((w.tru||{})[pk(c.id,o)]>w.tk)&&Math.random()<c.tr.ag*c.tr.ag*.02*warWill(c)*(pow(c)>pow(oc)*.7?1:.2)*(c.pop>c.cap*.8?1.5:1))declareWar(w,c,oc)}}}
  c.faith=Math.max(0,c.faith-.0004*dt);
  if(!has(c,17)&&c.pop>300&&Math.random()<.0006*dt){c.pop*=.65;clog(w,c,'Una plaga mató a un tercio del pueblo');wlog(w,`Una plaga golpea a los ${c.name}`,c)}
  if(c.t.length>90&&c.cities.length>=3&&alive(w).length<60&&Math.random()<.0015*dt*(1.3-c.tr.co)){
@@ -122,10 +121,11 @@ function step(w,c,dt){
   if(take.length>=6){const p0=c.pop,nc=newCiv(w,c);take.forEach(i=>claim(w,nc,i,1));nc.pop=Math.max(5,p0-c.pop);nc.cont=[c.id];c.cont.push(nc.id);
    clog(w,nc,`Se independizaron de los ${c.name}. Hablan otra lengua y tienen otras costumbres.`);clog(w,c,`Los ${nc.name} se independizaron`);
    wlog(w,`Nace un pueblo nuevo: los ${nc.name} se separaron de los ${c.name}`,nc)}}
- if(c.pop<2||!c.t.length){c.alive=0;c.t.forEach(i=>{if(w.own[i]===c.id)w.own[i]=-1});c.t=[];c.cities=[];wlog(w,`Los ${c.name} desaparecieron de la historia`,c)}}
-function tick(w){const al=alive(w);if(!al.length)return;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
+ if(c.pop<2||!c.t.length){c.alive=0;c.t.forEach(i=>{if(w.own[i]===c.id)w.own[i]=-1});c.t=[];w.ru=w.ru||[];for(const q of c.cities)if(!w.ru.some(k=>k.i===q.i))w.ru.push({i:q.i,c:c.id,n:q.n});if(w.ru.length>40)w.ru.splice(0,w.ru.length-40);c.cities=[];wlog(w,`Los ${c.name} desaparecieron de la historia`,c)}}
+function tick(w){const al=alive(w);if(!al.length)return;w.tk=(w.tk||0)+1;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
  for(let i=al.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[al[i],al[j]]=[al[j],al[i]]}
- for(const c of al)if(c.alive)step(w,c,dt)}
+ for(const c of al)if(c.alive){step(w,c,dt);if(c.alive)govTick(w,c)}
+ warsStep(w)}
 
 // ---------- gifts ----------
 function addFaith(w,c,v){c.faith=Math.min(1,c.faith+v);if(!c.rel&&c.faith>.25){c.rel='la fe en '+S.god;clog(w,c,`Fundaron una religión para adorarte: ${c.rel}`);wlog(w,`Los ${c.name} empezaron a adorar a ${S.god}`,c)}}
@@ -143,9 +143,9 @@ function give(w,c,g){
  else if(g.f==='insp'){c.rp+=cost(c)*.3;clog(w,c,'Un sabio tuvo un sueño revelador');msg='Un sabio tuvo una idea brillante.'}
  else if(g.f==='sign'){addFaith(w,c,.3);clog(w,c,'Vieron una señal imposible en el cielo y supieron que alguien los mira');msg='Vieron tu señal en el cielo.'}
  else if(g.f==='pop'){c.pop+=Math.max(10,c.pop*.25);clog(w,c,'Nacieron muchos niños este año');msg='Nacieron muchos niños.'}
- else if(g.f==='met'){c.harm++;const i0=pick(c.t);let lost=0;for(const i of c.t.slice())if(dist(i,i0)<=3&&!(typeof Z!=='undefined'&&Z&&view==='scene'&&Z.cid===c.id&&i===Z.ci)){c.t.splice(c.t.indexOf(i),1);w.own[i]=-1;lost++;const ci=c.cities.findIndex(q=>q.i===i);if(ci>=0)c.cities.splice(ci,1)}
+ else if(g.f==='met'){c.harm++;const i0=pick(c.t);let lost=0;for(const i of c.t.slice())if(dist(i,i0)<=3&&!(view==='scene'&&zones.has(i))){c.t.splice(c.t.indexOf(i),1);w.own[i]=-1;lost++;const ci=c.cities.findIndex(q=>q.i===i);if(ci>=0)c.cities.splice(ci,1)}
   c.pop*=.6;addFaith(w,c,.2);clog(w,c,'Una roca de fuego cayó del cielo y arrasó la región');wlog(w,`Un meteorito cae sobre los ${c.name}`,c);msg=`Meteorito: ${lost} tierras arrasadas.`}
  else if(g.f==='plague'){c.harm++;c.pop*=has(c,17)?.85:.5;clog(w,c,has(c,17)?'Una plaga llegó, pero su medicina la contuvo':'Una plaga terrible azotó al pueblo');wlog(w,`Una plaga cae sobre los ${c.name}`,c);msg='La plaga se extiende.'}
- FX={cid:c.id,g,t:0};toast(msg)}
+ FX={cid:c.id,ci:Z&&view==='scene'&&Z.cid===c.id?Z.ci:null,g,t:0};toast(msg)}
 function opinion(c){if(c.trans)return'Ya no te necesitan. Se fueron.';if(has(c,36))return c.harm>2?`Te conocen, ${S.god}, y te guardan rencor.`:`Te conocen, ${S.god}, y pueden hablarte.`;
  if(c.faith<.08)return'No saben que existís.';if(c.faith<.25)return'Sospechan que algo invisible los observa.';if(c.faith<.6)return`Te adoran: ${c.rel||'en silencio'}.`;return`Su fe en ${S.god} es total.`}
