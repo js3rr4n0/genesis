@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Génesis</title>
+<meta name="claude:search" content="Génesis es un simulador de dios en 3D para celular: un planeta donde pueblos inventados nacen desde cero y evolucionan paso a paso, de la Edad de Piedra a las estrellas. Bajás a cualquier ciudad y ves a cada persona con cara, familia, oficio, amores y secretos; la podés levantar con el dedo, hablarle en español, mandar lluvia, rayos, tornados o meteoritos y moldear el terreno. Con caza, incendios, estaciones, rebeliones y sonido. Parecido a un god game o sandbox de civilizaciones.">
+<meta name="theme-color" content="#04161d">
+/*FONTS*/
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mundo de Génesis"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="ui">
+ <header id="top">
+  <button id="bk" class="ib" aria-label="Volver al planeta"></button>
+  <button id="hd"><b id="ttl">Génesis</b><span id="sub"></span></button>
+  <div id="spd" role="group" aria-label="Velocidad del tiempo"></div>
+ </header>
+ <div id="res" hidden></div>
+ <div id="banner" role="status"></div>
+ <div id="tut" hidden></div>
+ <div id="aim" hidden></div>
+ <div id="card" hidden></div>
+ <button id="tick" hidden></button>
+ <nav id="nav"></nav>
+ <section id="sheet" aria-hidden="true"><div id="grip"><i></i></div><div id="shh"><h2 id="sht"></h2><button id="shx" class="ib" aria-label="Cerrar"></button></div><div id="shtabs"></div><div id="shb"></div><form id="say" hidden><input id="sayI" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Hablarles"><button class="pri" type="submit">Decir</button></form></section>
+</div>
+<div id="photo" hidden><button id="phX">Salir</button><button id="phS">Guardar foto</button></div>
+<div id="title"><div id="tin"><h1>Génesis</h1><p>Pueblos que empiezan de cero. Vos sos el cielo.</p><div id="tbt"></div></div></div>
+<div id="fade"></div>
+<div id="toast" role="status"></div>
+<div id="dlg" hidden><form><label for="dlgI" id="dlgL"></label><p id="dlgP"></p><input id="dlgI" maxlength="60" autocomplete="off"><div><button type="button" id="dlgX">Cancelar</button><button type="submit" class="pri" id="dlgOk">Listo</button></div></form></div>
+<input id="file" type="file" accept=".json,application/json,text/plain" hidden>
+<script>
+/*THREE*/
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
