@@ -4,6 +4,8 @@
 
 A god simulator that runs entirely on your phone. Civilizations start with nothing and work their way, one discovery at a time, from the first fire to the stars. You watch, help, talk to them, or make their lives harder.
 
+**[Play in your browser](https://js3rr4n0.github.io/genesis/)**, on a phone or a computer.
+
 <p>
   <img src="docs/mundo.jpg" width="24%" alt="Planet view with the title screen">
   <img src="docs/mapa.jpg" width="24%" alt="Cities and borders seen from afar on the open map">
@@ -42,6 +44,10 @@ npm test        # simulates several towns without graphics
 
 Open `dist/index.html` in any browser with WebGL 2.
 
+## Web version
+
+`npm run web` writes `dist/web`: the same game plus an app manifest and a service worker, so it can be installed and played offline. That folder is what the `gh-pages` branch serves. On a computer, use the mouse and wheel, or W A S D, Q and E.
+
 ## Android app
 
 `npm run apk` builds and signs `dist/Genesis.apk` without Gradle. It needs a JDK and the Android command-line packages listed in [`android/build.sh`](android/build.sh). The app is a small full-screen WebView around the same file and asks only for the vibration permission.
@@ -55,6 +61,7 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 | `src/sim` | Civilizations, terrain, cities, people, politics, wars and marching columns, animals, weather, fire, powers and the command parser |
 | `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, effects, camera, planet and open world |
 | `src/ui` | Interface, news scenes, icons and procedural audio |
+| `web` | Manifest, icons and service worker for the web version |
 | `android` | Android wrapper and build script |
 | `test` | Headless simulation test |
 

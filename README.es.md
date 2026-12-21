@@ -4,6 +4,8 @@
 
 Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin nada y avanzan, un descubrimiento a la vez, desde el primer fuego hasta las estrellas. Vos mirás, ayudás, les hablás o les complicás la vida.
 
+**[Jugalo en el navegador](https://js3rr4n0.github.io/genesis/)**, en el celular o en la computadora.
+
 <p>
   <img src="docs/mundo.jpg" width="24%" alt="El planeta con la portada del juego">
   <img src="docs/mapa.jpg" width="24%" alt="Ciudades y fronteras vistas desde lejos en el mapa abierto">
@@ -40,6 +42,10 @@ npm test        # simula varios pueblos sin gráficos
 
 Abrí `dist/index.html` en cualquier navegador con WebGL 2.
 
+## Versión web
+
+`npm run web` genera `dist/web`: el mismo juego con manifiesto y service worker, para instalarlo y jugar sin conexión. Esa carpeta es la que sirve la rama `gh-pages`. En la computadora se juega con el mouse y la rueda, o con W A S D, Q y E.
+
 ## App de Android
 
 `npm run apk` compila y firma `dist/Genesis.apk` sin Gradle. Necesita un JDK y los paquetes de Android que se indican en [`android/build.sh`](android/build.sh). La app es un WebView a pantalla completa con ese mismo archivo y solo pide permiso para vibrar.
@@ -53,6 +59,7 @@ La primera vez se crea una clave de firma que git ignora. Guardala: Android solo
 | `src/sim` | Civilizaciones, terreno, ciudades, personas, política, guerras y columnas, animales, clima, fuego, poderes e intérprete de órdenes |
 | `src/render` | Dibujo con Three.js: terreno por trozos, agua, edificios, follaje, personajes, efectos, cámara, planeta y mundo abierto |
 | `src/ui` | Interfaz, noticias, íconos y audio generado |
+| `web` | Manifiesto, íconos y service worker de la versión web |
 | `android` | Envoltorio de Android y compilación |
 | `test` | Prueba de la simulación sin gráficos |
 

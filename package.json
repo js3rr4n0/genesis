@@ -4,6 +4,7 @@
   "description": "Simulador de Dios: pueblos que evolucionan desde cero, en 3D y sin conexión.",
   "scripts": {
     "build": "node build.mjs",
+    "web": "node build.mjs --web",
     "test": "node test/sim.mjs",
     "apk": "npm run build && sh android/build.sh"
   },
