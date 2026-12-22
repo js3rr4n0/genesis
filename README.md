@@ -21,8 +21,8 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 <p>
   <img src="docs/persona.jpg" width="24%" alt="A villager seen up close">
   <img src="docs/corral.jpg" width="24%" alt="A cow and a pig in their pen">
-  <img src="docs/aldea.jpg" width="24%" alt="White houses in a coastal village">
-  <img src="docs/noche.jpg" width="24%" alt="Stilt houses lit at night">
+  <img src="docs/boda.jpg" width="24%" alt="A wedding under a flower arch, with the whole town watching">
+  <img src="docs/barro.jpg" width="24%" alt="Neighbours push a cart out of the mud in the rain">
 </p>
 <p>
   <img src="docs/ola.jpg" width="24%" alt="A tsunami breaking over a village">
@@ -44,6 +44,7 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Trades that change with the era.** Carpenters, doctors, teachers, vendors, musicians and more, with their workshops, schools and hospitals. Warriors become soldiers, swordsmen, guards and, eventually, police.
 - **Rich, middle class and poor.** Each family earns, spends and inherits, and it shows in their house, their clothes and what they ask you for. Civilizations sign trade treaties to get what their land does not give.
 - **Businesses that grow from a person.** Someone opens a stall, and over the centuries it can become a guild, a factory or a corporation that buys ministers. There are strikes, boycotts, advertising, fashions, con artists, bank runs, and money that goes from barter to invented digital coins.
+- **Days that feel lived.** Families eat breakfast together, parents walk children to school by the hand, people queue, nap, gossip and toast at night. Dozens of small events start, get complicated and end in front of you: a runaway cow, a serenade, an interrupted wedding, a cart stuck in the mud. One thing leads to another, from a first flirt to moving in together.
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
 - **Culture nobody scripted.** Each people makes its own songs, plays, murals, statues, dishes, games, festivals and sayings about what really happened to it. Works travel with caravans, change on the way, get banned, are lost in wars and come back centuries later.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.

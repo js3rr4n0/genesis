@@ -21,8 +21,8 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 <p>
   <img src="docs/persona.jpg" width="24%" alt="Una persona vista de cerca">
   <img src="docs/corral.jpg" width="24%" alt="Una vaca y un chancho en su corral">
-  <img src="docs/aldea.jpg" width="24%" alt="Casas blancas en un pueblo de la costa">
-  <img src="docs/noche.jpg" width="24%" alt="Palafitos iluminados de noche">
+  <img src="docs/boda.jpg" width="24%" alt="Una boda bajo un arco de flores, con todo el pueblo mirando">
+  <img src="docs/barro.jpg" width="24%" alt="Vecinos empujan un carro empantanado bajo la lluvia">
 </p>
 <p>
   <img src="docs/ola.jpg" width="24%" alt="Un maremoto rompe sobre una aldea">
@@ -44,6 +44,7 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Oficios que cambian con la época.** Carpinteros, médicos, maestros, vendedores, músicos y más, con sus talleres, escuelas y hospitales. Los guerreros se vuelven soldados, espadachines, guardias y, al final, policías.
 - **Ricos, clase media y pobres.** Cada familia gana, gasta y hereda; se nota en su casa, en su ropa y en lo que te pide. Los pueblos firman tratados comerciales para conseguir lo que su tierra no da.
 - **Negocios que nacen de alguien.** Una persona abre un puesto que con los siglos puede llegar a gremio, fábrica o corporación que compra ministros. Hay huelgas, boicots, publicidad, modas, estafadores, corridas al banco y una plata que va del trueque a monedas digitales inventadas.
+- **Días que se sienten vividos.** Las familias desayunan juntas, los padres llevan a los chicos de la mano a la escuela, y la gente hace fila, duerme la siesta, chismea y brinda de noche. Decenas de sucesos chicos empiezan, se complican y terminan delante tuyo: una vaca que se escapa, una serenata, una boda interrumpida, un carro en el barro. Una cosa lleva a otra, del primer coqueteo a la mudanza.
 - **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o hacen música en la plaza.
 - **Una cultura que nadie escribió.** Cada pueblo hace sus canciones, obras de teatro, murales, estatuas, comidas, juegos, fiestas y dichos sobre lo que de verdad le pasó. Las obras viajan con las caravanas, cambian en el camino, se prohíben, se pierden en una guerra y vuelven siglos después.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.

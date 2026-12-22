@@ -54,3 +54,6 @@ function jqVuelve(ms,mx=70){const w=cw(),J=jqE();if(!w||!(ms>9e4)||!(w.year>0))r
 // los pueblos que ya no están guardan solo lo que sirve para recordarlos: así la partida no engorda con los siglos
 function aligera(w){for(const c of w.civs){if(c.alive||c.trans)continue;if(c.log&&c.log.length>8)c.log.length=8;if(c.gab)delete c.gab;if(c.gv&&c.gv.h&&c.gv.h.length>4)c.gv.h=c.gv.h.slice(-4)}}
 {const tk0=tick;tick=function(w){const r=tk0(w);if(w.tk%60===0)aligera(w);return r}}
+// de cada ciudad guardada se quita lo pasajero (adónde iba cada uno) y se recortan los decimales que nadie nota
+const PASA=['tx','ty','pX','pY','pT','atT','at2','ld','gh','sal','ent','ft','fr','rT','rTxt','run','obj','path','bub','emo'],corta4=v=>typeof v==='number'&&v%1?Math.round(v*1e4)/1e4:v;
+{const sn0=snapZ;snapZ=function(z=Z){sn0(z);const q=z&&S.sc&&S.sc[z.key];if(!q||q.rec===q.ts)return;q.rec=q.ts;if(q.ppl)for(const a of q.ppl){for(const k of PASA)delete a[k];for(const k in a)a[k]=corta4(a[k]);if(a.tr){const t={};for(const k in a.tr)t[k]=corta4(a.tr[k]);a.tr=t}}if(q.bld)q.bld=q.bld.map(b=>{const o={};for(const k in b)o[k]=corta4(b[k]);return o})}}

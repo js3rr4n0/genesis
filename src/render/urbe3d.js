@@ -1,5 +1,5 @@
 // Barrios en 3D: casas, bloques, torres, parques y campos de cada casilla, con su gente y su tránsito.
-//@exp bldGeo,uGeo,UC,NAV,GC,crowdPos,tileX,tileY,fieldAt,fieldUse,fctx,fieldH,solAt,wat,MOJA,enVista,inCasco,CTR
+//@exp snapZ,save,bldGeo,uGeo,UC,NAV,GC,crowdPos,tileX,tileY,fieldAt,fieldUse,fctx,fieldH,solAt,wat,MOJA,enVista,inCasco,CTR
 const ubT=new THREE.DataTexture(new Uint8Array(W*H*4),W,H,THREE.RGBAFormat);ubT.magFilter=ubT.minFilter=THREE.NearestFilter;U.uUb.value=ubT;
 let ubV=-1,ubW=null,ubTm=9;
 function ubSync(w,rd){ubTm+=rd;if(!w.ub||ubTm<.6||ubV===w.uv&&ubW===w)return;ubTm=0;ubV=w.uv;ubW=w;const d=ubT.image.data;for(let i=0;i<N;i++){const k=i*4,l=w.ub[i];d[k]=l*40;d[k+1]=l?w.ue[i]*25:0;d[k+2]=l?({pk:60,est:120,sol:180,eol:0}[cellK(w,i)]||0):0;d[k+3]=255}ubT.needsUpdate=true;UC.dirty=1}
