@@ -22,7 +22,7 @@ function cropPick(b,c){const L=cropsOf(c,Z.biome,Z.e),n={};for(const q of Z.bld)
  const s=k=>(n[k]||0)*2-(CROPS[k].y>.85?1.4:0)+(Z.stock.food<Z.ppl.length?(1-CROPS[k].y)*3:0)+rnd()*.5+(b.cr===k?1:0);return L.slice().sort((p,q)=>s(p)-s(q))[0]}
 const cropOf=b=>CROPS[b.cr]||CROPS.trigo;
 function cropGrow(b,sd,c){if(!b.cr||!CROPS[b.cr])b.cr=cropPick(b,c);const s=Z.warm?1:[1.15,1.25,.9,.22][Z.season]||1,seco=Z.biome==='desierto'&&Z.e<2?.65:1;b.g=Math.min(1,b.g+sd*.0042*s*seco*(1+(Z.wet||0)*.7)*(has(c,22)?1.6:has(c,23)?1.35:has(c,13)?1.15:1));if(b.wk>0)b.wk-=sd}
-const farmTxt=b=>{const C=cropOf(b);return b.g<.16?`sembrando ${C.n}`:b.g>=.92?`cosechando ${C.n}`:b.g<.55?`regando ${C.n}`:`cuidando ${C.n}`};
+const farmTxt=b=>{if(!CROPS[b.cr])b.cr=cropPick(b,Z.w.M.get(Z.cid));const C=cropOf(b);return b.g<.16?`sembrando ${C.n}`:b.g>=.92?`cosechando ${C.n}`:b.g<.55?`regando ${C.n}`:`cuidando ${C.n}`};
 // una visita al campo: sembrar, regar, cuidar o cosechar en varios viajes. pr: lo último que se cosechó (deja su rastrojo) · nc: cosechas seguidas de lo mismo (los frutales quedan grandes) · cq: qué lleva en brazos
 function farmDone(a,b,c){b.wk=6;const C=cropOf(b);if(b.g<.92){b.g=Math.min(.95,b.g+.13+(Z.e>=6?.12:0));return}
  a.carry=C.fr&&C.y<.85?'berry':'food';a.cq=b.cr;a.fy=C.y*(1+Math.min(.5,(a.sks&&a.sks.farm||0)*.02))*(Z.e>=6?2:Z.e>=3?1.25:1);b.hs=(b.hs==null?3:b.hs)-1;if(b.hs<=0){b.g=0;b.hs=3;b.pr=b.cr;b.nc=(b.nc||0)+1;b.hv=(b.hv||0)+1;if(b.hv>=3&&(Z.e>=4||rnd()<.3)){b.hv=0;const n=cropPick(b,c);if(n!==b.cr){b.cr=n;b.hv=b.nc=0;if(!a.bub)a.bub={t:`Este año sembramos ${CROPS[n].n}.`,l:3}}}
