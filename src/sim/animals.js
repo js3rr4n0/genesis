@@ -23,8 +23,8 @@ function animalsSync(c){farmSync(c);const T=animalTargets(c);
 const CRIAN=new Set(['deer','reindeer','goat','camel','boar','monkey','rabbit','wolf']),PACEN=new Set(['deer','reindeer','rabbit','goat','camel','sheep','cow','horse','llama','bufalo']);
 const ANAC={pasta:'pastando',bebe:'tomando agua',echado:'descansando',duerme:'durmiendo',sienta:'mirando pasar la vida',rasca:'limpiándose',sacude:'sacudiéndose',juega:'jugando',mira:'atento a todo',pica:'picoteando',escarba:'revolviendo la tierra',nada:'nadando',acecha:'al acecho'};
 const anHace=q=>{const m=q.du!=null&&byId(q.du);return q.tc?'arriba de un techo':ANAC[q.ac]||(m?`con ${m.name}`:'tranquilo')};
-const anQuieto=(q,ac,t)=>{q.ac=ac;q.t=t;q.tx=q.x;q.ty=q.y;q.al=null};
-function anVa(q,x,y,al,t){q.tx=x;q.ty=y;q.al=al||null;q.ac=null;q.t=t||Math.hypot(x-q.x,y-q.y)/(AN[q.k].sp*.75)+1}
+const anQuieto=(q,ac,t,mi)=>{q.ac=ac;q.t=t;q.tx=q.x;q.ty=q.y;q.al=null;q.mi=mi};
+function anVa(q,x,y,al,t,mi){q.mi=null;q.m2=mi;q.tx=x;q.ty=y;q.al=al||null;q.ac=null;q.t=t||Math.hypot(x-q.x,y-q.y)/(AN[q.k].sp*.75)+1}
 function anRumbo(q,A,c){const k=q.k,r=rnd(),nt=Z.dark>.35,malo=Z.wx==='storm',pas=PACEN.has(k),cria=q.g!=null&&q.g<.6,come=pas?'pasta':k==='boar'||k==='pig'?'escarba':k==='chick'||k==='duck'?'pica':'mira';
  if(q.tc){const b=q.tc;q.tc=null;q.x=b.x;q.y=b.y+3}
  if(q.mom&&(!cria||q.mom.dead||!Z.an.includes(q.mom)))q.mom=null;
@@ -35,7 +35,7 @@ function anRumbo(q,A,c){const k=q.k,r=rnd(),nt=Z.dark>.35,malo=Z.wx==='storm',pa
   if(Math.hypot(m.x-q.x,m.y-q.y)>7||m.st==='walk')return anVa(q,m.x+(q.ph-2)*1.7,m.y+1.4+q.ph*.3,'mira',.45);return anQuieto(q,r<.4?'sienta':r<.6?'mira':r<.72?'rasca':r<.9?'juega':'echado',1.8+rnd()*3)}
  // el gato va a lo suyo: techos, sol y paseos de noche
  if(k==='cat'){if(r<.34){const L=Z.bld.filter(b=>b.ty==='home'&&b.prog>=1&&!b.ruin&&!(b.burn>0)&&b.e<7&&Math.hypot(b.x-q.x,b.y-q.y)<90);if(L.length){const b=pick(L);q.tb=b;return anVa(q,b.x,b.y+2,'sube')}}if(r<.62)return anVa(q,q.x+(rnd()-.5)*50,Math.max(PY-30,Math.min(PY+50,q.y+(rnd()-.5)*30)),'sienta');return anQuieto(q,r<.8&&!nt?'duerme':r<.9?'rasca':'sienta',5+rnd()*9)}
- if(q.pen){const p=q.pen,n=()=>[p.x-8+rnd()*16,p.y-11+rnd()*8];if(nt&&r<.8||malo)return anQuieto(q,'duerme',7+rnd()*8);if(r<.5){const s=n();return anVa(q,s[0],s[1],come)}return anQuieto(q,r<.72?come:r<.86?'echado':r<.92?'rasca':r<.96&&k==='horse'?'juega':'mira',4+rnd()*6)}
+ if(q.pen){const p=q.pen;if(nt&&r<.8||malo)return anQuieto(q,'duerme',7+rnd()*8);if(r<.1)return anVa(q,p.x-7.6+rnd()*3.4,p.y-7.6,'bebe',0,Math.PI);if(r<.2)return anVa(q,p.x+4.6+rnd()*2.8,p.y-6.6,come,0,Math.PI);if(r<.5)return anVa(q,p.x-7.6+rnd()*15.2,p.y-7.4+rnd()*5.8,come);return anQuieto(q,r<.72?come:r<.86?'echado':r<.92?'rasca':r<.96&&k==='horse'?'juega':'mira',4+rnd()*6)}
  if(k==='chick'||k==='duck'){if(nt&&r<.85)return anQuieto(q,'duerme',7+rnd()*7);if(k==='duck'&&r<.3&&Z.shore.length){const s=nearest(Z.shore,q);if(Math.hypot(s.x-q.x,s.y-q.y)<80)return anVa(q,s.wx+(s.wx-s.x),s.wy+(s.wy-s.y),'nada')}if(r<.62)return anVa(q,q.x+(rnd()-.5)*20,q.y+(rnd()-.5)*10,'pica');return anQuieto(q,r<.9?'pica':'mira',2+rnd()*3)}
  // salvajes: cada especie anda junta, detrás del primero
  const G=Z.an.find(o=>o.k===k&&!o.fm&&!o.dead&&!(o.g<.6))||q,noct=A.night||k==='bear'&&!nt,lej=(x,y)=>!Z.bld.some(b=>FLAT[b.ty]&&Math.abs(b.x-x)<15&&Math.abs(b.y-6-y)<13);
@@ -68,7 +68,7 @@ function animalsStep(sd,w,c){
   if(q.esq>0)q.esq-=sd;if(q.g<1&&!q.fm)q.g=Math.min(1,q.g+sd*.003);
   const ci=cellOf(q.x|0,q.y|0);if(ci>=0&&Z.fg[ci]>.2&&!A.swim){q.hp-=sd*.5;q.su=1.6;q.sux=q.x-(rnd()-.5)*8;q.suy=q.y-(rnd()-.5)*8;if(q.hp<=0){q.dead=20;q.st='dead';continue}}
   // susto: un rayo, el fuego o tu dedo. Corre para el otro lado
-  if(q.su>0){q.su-=sd;q.t=0;q.ac=q.al=null;q.tc=null;q.st='flee';const d=Math.hypot(q.x-q.sux,q.y-q.suy)||1,nx=q.x+(q.x-q.sux)/d*A.run*sd,ny=q.y+(q.y-q.suy)/d*A.run*sd;if(q.pen?Math.abs(nx-q.pen.x)<8.5&&ny>q.pen.y-11.5&&ny<q.pen.y-2.5:okPos(A,nx,ny)){q.x=nx;q.y=ny}else{q.sux=q.x-(q.suy-q.y)*.7+(rnd()-.5);q.suy=q.y+(q.sux-q.x)*.7}continue}
+  if(q.su>0){q.su-=sd;q.t=0;q.ac=q.al=null;q.tc=null;q.st='flee';const d=Math.hypot(q.x-q.sux,q.y-q.suy)||1,nx=q.x+(q.x-q.sux)/d*A.run*sd,ny=q.y+(q.y-q.suy)/d*A.run*sd;if(q.pen?Math.abs(nx-q.pen.x)<8.5&&ny>q.pen.y-8.5&&ny<q.pen.y-1.2:okPos(A,nx,ny)){q.x=nx;q.y=ny}else{q.sux=q.x-(q.suy-q.y)*.7+(rnd()-.5);q.suy=q.y+(q.sux-q.x)*.7}continue}
   // perros: defienden
   if(q.k==='wolf'&&Z.dark>.35&&q.st==='wander'&&rnd()<sd*.02){q.howl=2.5;sfx('aullido')}if(q.howl>0)q.howl-=sd;
   if(A.dog){const pr=Z.an.find(o=>AN[o.k].pred&&!o.dead&&!AN[o.k].swim&&Math.hypot(o.x-q.x,o.y-q.y)<60);if(pr){q.st='chase';q.tgt=pr;q.ac=q.al=null;q.t=0}else if(q.st==='chase'&&(!q.tgt||q.tgt.dead)){q.st='wander';q.tgt=null}}
@@ -93,8 +93,12 @@ function animalsStep(sd,w,c){
   if(q.t<=0)anRumbo(q,A,c);if(q.tc)continue;
   const dx=q.tx-q.x,dy=q.ty-q.y,d=Math.hypot(dx,dy),sp=(A.dog?Math.min(A.sp,3+d*1.1):A.sp)*sd;
   if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}
-  else if(q.al){const al=q.al;if(al==='sube'){const b=q.tb;q.tb=null;if(b&&Z.bld.includes(b)&&b.prog>=1){anQuieto(q,rnd()<.55?'duerme':'sienta',14+rnd()*16);q.tc=b;q.x=b.x+1.5;q.y=b.y-6}else q.t=0}else anQuieto(q,al,A.dog?.8:(al==='pasta'?5:3)+rnd()*5)}}
- Z.ppl.forEach(a=>{if(a.alarm&&rnd()<sd*.3)a.alarm=0})}
+  else if(q.al){const al=q.al;if(al==='sube'){const b=q.tb;q.tb=null;if(b&&Z.bld.includes(b)&&b.prog>=1){anQuieto(q,rnd()<.55?'duerme':'sienta',14+rnd()*16);q.tc=b;q.x=b.x+1.5;q.y=b.y-6}else q.t=0}else anQuieto(q,al,A.dog?.8:(al==='pasta'?5:3)+rnd()*5,q.m2)}}
+ anSepara(sd);Z.ppl.forEach(a=>{if(a.alarm&&rnd()<sd*.3)a.alarm=0})}
+// que no se encimen: cada uno corre un poco al de al lado
+const anR=q=>Math.min(1.9,.45+AN[q.k].hp*.75)*(q.g<1?.45+.55*q.g:1);
+function anSepara(sd){const L=Z.an,mv=(q,x,y)=>{if(q.pen){x=Math.max(q.pen.x-8.2,Math.min(q.pen.x+8.2,x));y=Math.max(q.pen.y-8.4,Math.min(q.pen.y-1.2,y))}else if(!okPos(AN[q.k],x,y)&&!isDom(q))return;q.x=x;q.y=y;if(q.ac){q.tx=x;q.ty=y}};
+ for(let i=L.length-1;i>0;i--){const a=L[i];if(a.dead||a.tc||a.st!=='wander')continue;for(let j=i-1;j>=0;j--){const b=L[j],dx=b.x-a.x,dy=b.y-a.y;if(dx>3.8||dx<-3.8||dy>3.8||dy<-3.8||b.dead||b.tc||b.st!=='wander')continue;const d=Math.hypot(dx,dy)||.01,R=(anR(a)+anR(b))*(a.mom===b||b.mom===a?.75:1);if(d>=R)continue;const k=Math.min(.5,sd*1.6)*(R-d)/d,wa=a.ac==='duerme'||a.ac==='echado'?.12:1,wb=b.ac==='duerme'||b.ac==='echado'?.12:1,w=wa+wb;mv(a,a.x-dx*k*wa/w,a.y-dy*k*wa/w);mv(b,b.x+dx*k*wb/w,b.y+dy*k*wb/w)}}}
 // reacción de la gente ante peligros (se llama desde think)
 function dangerReact(a,c){if(a.age<5)return false;
  const pr=Z.an.find(q=>AN[q.k].pred&&!q.dead&&!AN[q.k].swim&&(q.st==='chase'||q.st==='attack')&&Math.hypot(q.x-a.x,q.y-a.y)<55);

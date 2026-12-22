@@ -39,7 +39,7 @@ const pens=()=>Z.bld.filter(b=>b.ty==='pen'&&b.prog>=1);
 const herd=()=>Z.an.filter(q=>q.fm&&!q.dead);
 const penCap=()=>pens().length*8;
 function farmKinds(c){const L=(REGA[Z.biome]||REGA.pradera).slice(0,Z.e<2?2:3);for(const k of c.xa||[])if(!L.includes(k)&&AN[k])L.push(k);return L}
-function addFarm(k,o={}){const P=pens();if(!P.length)return null;const p=o.pen||P.slice().sort((a,b)=>Z.an.filter(q=>q.pen===a).length-Z.an.filter(q=>q.pen===b).length)[0],q=mkAnimal(k,[p.x-7+rnd()*14,p.y-11+rnd()*8]);q.fm=1;q.pen=p;q.sx=o.sx||(rnd()<.5?'f':'m');q.g=o.g==null?1:o.g;q.hp=AN[k].hp*(.4+.6*q.g);Z.an.push(q);return q}
+function addFarm(k,o={}){const P=pens();if(!P.length)return null;const p=o.pen||P.slice().sort((a,b)=>Z.an.filter(q=>q.pen===a).length-Z.an.filter(q=>q.pen===b).length)[0],q=mkAnimal(k,[p.x-7+rnd()*14,p.y-7.4+rnd()*5.6]);q.fm=1;q.pen=p;q.sx=o.sx||(rnd()<.5?'f':'m');q.g=o.g==null?1:o.g;q.hp=AN[k].hp*(.4+.6*q.g);Z.an.push(q);return q}
 // arma el rebaño: de una partida guardada o domesticando a los primeros
 function farmSync(c){const P=pens();for(const q of Z.an)if(q.pen&&!P.includes(q.pen)){if(P.length)q.pen=pick(P);else{q.pen=null}}if(!P.length)return;
  if(Z.hd0){const L=Z.hd0;Z.hd0=null;for(const[k,sx,g]of L.slice(0,26))if(AN[k])addFarm(k,{sx,g})}
