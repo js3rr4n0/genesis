@@ -6,7 +6,7 @@ const DDK={},DDOC=new Set([null,undefined,'wander','rest','chat','escuchar','che
 const ddQ=a=>Z.dR&&Z.dR.get(a.id);
 const ddApto=a=>!a.in&&!a.jail&&!a.doom&&!a.held&&!(a.fly>0)&&!a.ac&&!a.tmp&&!a.boat&&!a.rf&&!a.tc&&!a.plan&&!a.est&&!a.carry&&!(a.forceT>0)&&!Z.dR.has(a.id)&&!(Z.fun&&Z.fun.r.has(a.id))&&a.job!=='leave'&&a.job!=='llega'&&a.job!=='flee';
 // libres: los que no están haciendo nada que el pueblo necesite. Con poca comida no se distrae a los que la traen
-const ddLib=a=>a.age>=6&&ddApto(a)&&a.role!=='loco'&&!(a.prophet>0)&&a.temp>.35&&!a.sick&&!(a.hyd<.5)&&!(a.eat<.5&&Z.e<6)&&(DDOC.has(a.job)||a.st==='idle'||IGYA.has(a.job)&&!(DDPRO.has(a.job)&&Z.e<6&&Z.stock.food<Z.ppl.length*(Z.e<2?1.1:1.6)));
+const ddLib=a=>a.age>=6&&ddApto(a)&&a.role!=='loco'&&!(a.prophet>0)&&a.temp>.35&&!a.sick&&!(a.hyd<.42)&&!(a.eat<.42&&Z.e<6)&&(DDOC.has(a.job)||a.st==='idle'||(IGYA.has(a.job)||a.job==='hunt'&&a.st==='walk'&&Z.stock.food>Z.ppl.length*(Z.e<1?.6:1.3))&&!(DDPRO.has(a.job)&&Z.e<6&&Z.stock.food<Z.ppl.length*(Z.e<2?.55:1.6)));
 const ddBebe=a=>a.age<6&&ddApto(a);
 const ddCasa=a=>a.in&&!a.jail&&!a.doom&&!a.ac&&!a.sick&&!a.held&&!Z.dR.has(a.id)&&['sleep','oficina','study','hobby','shelter'].includes(a.job);
 const ddMay=a=>a.age>=18,ddViejo=a=>a.age>=Z.lifespan-14,ddD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ddY=(x,y)=>[x,y];
@@ -95,7 +95,7 @@ function ddStep(sd,w,c){if(!Z.dS){Z.dS=[];Z.dR=new Map();Z.dT=4;Z.dM=1.5;Z.dV=0}
   if(Z.hl&&Z.hl.length)Z.hl=Z.hl.filter(h=>Z.t-h.t<520&&byId(h.a)&&byId(h.b))}
  for(const s of Z.dS.slice()){if(s.falta){ddCorta(s,s.falta);continue}let f;try{f=s.paso(sd)}catch(er){f=true;if(!ddStep.er){ddStep.er=1;console.error(er)}}if(f&&!s.cor){s.cor=1;s.fin()}}
  if(bgSim||Z.dN||ddQuieto()||c.trans)return;
- const K=ddCalmo(),n=Z.ppl.length,my=Z.dS.filter(s=>!s.D.m).length,mi=Z.dS.length-my;if((Z.dT-=sd)<=0){Z.dT=2.6+rnd()*4;if(my<(K?1:n<14?1:n<32?2:3)&&!(Z.fest>0&&my))ddElige(0)}if((Z.dM-=sd)<=0){Z.dM=.7+rnd()*1.5;if(mi<(K?3:n<14?2:n<32?4:5)&&Z.dR.size<n*.5)ddElige(1)}}
+ const K=ddCalmo(),n=Z.ppl.length,my=Z.dS.filter(s=>!s.D.m).length,mi=Z.dS.length-my;if((Z.dT-=sd)<=0){Z.dT=2.6+rnd()*4;if(my<(K?1:n<14?1:n<32?2:3)&&!(Z.fest>0&&my)&&!ddElige(0))Z.dT=1.4}if((Z.dM-=sd)<=0){Z.dM=.7+rnd()*1.5;if(mi<(K?3:n<14?2:n<32?4:5)&&Z.dR.size<n*.5)ddElige(1)}}
 {const legStep4=legStep;legStep=function(sd,w,c){legStep4(sd,w,c);ddStep(sd,w,c)};const legFin4=legFin;legFin=function(a,c){if(a.job&&a.job.charCodeAt(0)===100&&a.job.charCodeAt(1)===100){a.in=0;a.st='idle';a.job=null;return true}return legFin4(a,c)}}
 // se prueban varias posibilidades en orden: primero lo que quedó pendiente, después lo que da el momento, y lo que pasó hace poco espera
 function ddElige(m){const H=Z.dH=Z.dH||{},e=Z.e,L=[];for(const k in DDK){const D=DDK[k];if((D.m?1:0)!==m||e<D.e[0]||e>D.e[1]||D.solo||!ddHora(D))continue;const h=H[k]==null?9999:Z.t-H[k],r=clamp((h-(D.cd||(m?3:70)))/(m?18:190),0,1);if(r<=0)continue;const p=(D.pe?D.pe():1)*r;if(p>0)L.push([k,-Math.log(rnd()+1e-9)/p])}L.sort((a,b)=>a[1]-b[1]);for(let i=0;i<Math.min(m?6:12,L.length);i++){const s=ddTry(L[i][0]);if(s)return s}return null}
