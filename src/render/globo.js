@@ -1,6 +1,6 @@
 // El planeta visto desde el espacio. El relieve, los colores y las nubes se cocinan una sola vez en la placa de video
 // (antes los calculaba el teléfono punto por punto); después cada cuadro solo lee esas texturas.
-//@exp GB_,gKeyX,gTerr,gbPts
+//@exp GB_,gKeyX,gTerr,gbPts,newWorld,GBU
 const GB_={k:'',n:0,tt:-9,rel:1.1,lat:.3,int:0,ti:1,sua:0,bj:null,lv:-1,rn:-1,rt:0,nl:0,to:[0,1,2].map(()=>new THREE.Vector4(0,1,0,0))};
 const gKeyX=()=>{gKey='';GB_.k=''},gTerr=w=>globeTerrain(w);
 const GBU={uT:U.uT,uNoise:U.uNoise,uSun:GU.uSun,uAt:GU.uAt,uCl:GU.uCl,uZoom:GU.uZoom,uLay:GU.uLay,uSel:GU.uSel,uId:U.uId,uTint:U.uTint,uLt:GU.uLt,tC:{value:null},tN:{value:null},tCl:{value:null},uDa:{value:null},
@@ -19,17 +19,17 @@ const gbC=(()=>{const cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),sc=new THR
  float alto(vec2 u){vec2 s=vec2(${W}.,${H}.),p=u*s-.5,i=floor(p),f=p-i,g=f*f,k=g*f,w0=(1.-3.*f+3.*g-k)/6.,w1=(4.-6.*g+3.*k)/6.,w3=k/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3;vec4 h=vec4(i+w1/a-.5,i+w3/b+1.5)/s.xyxy;
   float c=(texture(uH,h.xy).r*a.x+texture(uH,h.zy).r*b.x)*a.y+(texture(uH,h.xw).r*a.x+texture(uH,h.zw).r*b.x)*b.y;return mix(c,texture(uH,u).r,.45);}
  // x: altura sobre el mar · y: relieve para la forma · z: crestas
- vec3 suelo(vec2 u){vec3 d=dir(u);vec4 a=t4(d,d,.1),b=t4(d,d,.34),e=t4(d,d,.86);float h=alto(u)+(a.r-.5)*.016+(b.r-.5)*.024+(e.r-.5)*.014,l=mix(h-.53,(h-.3)*.75+.02,uPla),m=smoothstep(.1,.25,l),r1=1.-abs(2.*b.g-1.),r2=1.-abs(2.*e.g-1.),r=r1*r1*.7+r2*r2*.3;
-  float z=max(l,0.)*1.05+m*r*.5+smoothstep(.0,.06,l)*((b.b-.5)*.07+(e.b-.5)*.045);z+=(texture(uCr,u).r-.502)*.62*uPla;return vec3(l,z+.12*uPla,r);}
+ vec3 suelo(vec2 u){vec3 d=dir(u);vec4 a=t4(d,d,.1),b=t4(d,d,.34),e=t4(d,d,.86);float h=alto(u)+(a.r-.5)*.016+(b.r-.5)*.024+(e.r-.5)*.014,pk=min(uPla,1.),l=mix(h-.53,(h-.3)*.75+.02,pk),m=smoothstep(.1,.25,l),r1=1.-abs(2.*b.g-1.),r2=1.-abs(2.*e.g-1.),r=r1*r1*.7+r2*r2*.3;
+  float z=max(l,0.)*1.05+m*r*mix(.5,uPla>2.5?.05:uPla>1.5?.1:.045,pk)+smoothstep(.0,.06,l)*((b.b-.5)*mix(.07,.05,pk)+(e.b-.5)*mix(.045,.014,pk));z+=(texture(uCr,u).r-.502)*.78*pk;if(uPla>2.5)z-=.05*smoothstep(.9,.99,r1);return vec3(l,z+.15*pk,uPla>2.5?r1:r);}
  void main(){vec3 d=dir(v);vec2 q=1./uR;vec3 s=suelo(v),sx=suelo(v+vec2(q.x,0.)),sy=suelo(v-vec2(0.,q.y));float cl=max(.16,sqrt(max(0.,1.-d.y*d.y)));vec2 g=vec2((sx.y-s.y)/(62.83*cl*q.x),(sy.y-s.y)/(31.42*q.y));
   vec4 n=t4(d,d,.2),m=t4(d,d,.8),k=t4(d,d,2.6);
   // color de cada casilla mezclado con sus vecinas, con el borde corrido por el ruido
   vec2 p=v*vec2(${W}.,${H}.)+(n.rg-.5)*1.7+(m.rg-.5)*.9,i=floor(p),f=p-i-.5;vec3 wx=vec3(.5*(.5-f.x)*(.5-f.x),.75-f.x*f.x,.5*(.5+f.x)*(.5+f.x)),wy=vec3(.5*(.5-f.y)*(.5-f.y),.75-f.y*f.y,.5*(.5+f.y)*(.5+f.y));vec3 c=vec3(0.);float W1=0.,ve=0.;
   for(int y=0;y<3;y++)for(int x=0;x<3;x++){ivec2 j=ivec2(i)+ivec2(x-1,y-1);j.x=(j.x+${W})%${W};j.y=clamp(j.y,0,${H-1});vec4 t=texelFetch(uB,j,0);float w=wx[x]*wy[y]*(t.a>.1?1.:.004);c+=t.rgb*t.rgb*w;ve+=max(0.,t.a-.16)*1.19*w;W1+=w;}c/=W1;ve/=W1;
   c*=.62+.42*n.r+.3*m.g+.14*k.r;c=mix(c,c*vec3(1.24,1.04,.66),smoothstep(.42,.72,n.b)*.55*ve);c=mix(c,c*vec3(.66,.86,.8),smoothstep(.5,.8,m.b)*.7*ve);c*=1.-ve*.24*smoothstep(.55,.75,k.g);
-  float mo=smoothstep(.11,.21,s.x+(m.r-.5)*.05);c=mix(c,vec3(.27,.225,.195)*(.45+.95*s.z)*mix(vec3(1.),c*3.4,uPla),mo*mix(.72,.3,uPla));c*=mix(1.,.62+.6*s.z,mo);
+  float mo=smoothstep(.11,.21,s.x+(m.r-.5)*.05);c=mix(c,vec3(.27,.225,.195)*(.45+.95*s.z)*mix(vec3(1.),c*3.4,step(.5,uPla)),mo*mix(.72,.12,step(.5,uPla)));c*=mix(1.,.62+.6*s.z,mo*step(uPla,.5));
   if(uPla<.5){c=mix(c,vec3(.74,.6,.38)*(.8+.4*k.r),(1.-smoothstep(.004,.012+.03*n.g,s.x))*.85);float ni=smoothstep(.3,.38,s.x+s.z*.09+(k.r-.5)*.05);c=mix(c,vec3(.83,.89,.96),ni);ve*=1.-max(ni,mo*.7);}
-  else{float cr=texture(uCr,v).r-.502;c*=1.+clamp(cr*1.7,-.32,.55)*(1.-ve);}
+  else{float cr=texture(uCr,v).r-.502;c*=1.+clamp(cr*2.2,-.34,.75)*(1.-ve);if(uPla>2.5)c=mix(c,c*vec3(.34,.62,.86),smoothstep(.86,.98,s.z)*.85);else if(uPla>1.5)c*=mix(.62,1.18,smoothstep(.3,.62,n.a*.6+m.a*.4));else c*=mix(.5,1.12,smoothstep(.4,.58,n.a*.75+m.a*.25));}
   o0=vec4(sqrt(clamp(c,0.,1.)),uPla>.5?1.:clamp(.5+s.x*1.9,0.,1.));o1=vec4(clamp(g*.62+.5,0.,1.),clamp(s.y,0.,1.)*step(.0,s.x),clamp(ve,0.,1.));}`,{uH:{value:null},uB:{value:null},uCr:{value:null},uR:{value:new THREE.Vector2()},uPla:{value:0}});
  const cielo=mk(`out vec4 o0;uniform vec4 uCi[7];vec3 gira(vec3 p,vec3 a,float t){return p*cos(t)+cross(a,p)*sin(t)+a*dot(a,p)*(1.-cos(t));}
  void main(){vec3 d=dir(v),p=d;float ci=0.;for(int i=0;i<7;i++){float r=acos(clamp(dot(d,uCi[i].xyz),-1.,1.))/uCi[i].w;p=gira(p,uCi[i].xyz,sign(uCi[i].y)*3.4*exp(-r*r*3.));ci+=exp(-r*r*2.4)*(1.-.9*exp(-r*r*90.));}
@@ -46,8 +46,8 @@ const GBQ={baja:[1024,512],media:[1536,768],alta:[2048,1024],ultra:[2048,1024]};
 globeTerrain=function(w){const sz=GBQ[qName]||GBQ.media,k=w.seed+'_'+((w.opt&&w.opt.type)||'')+(w.ter?Math.round(w.ter*20):'')+sz[0];if(k===GB_.k)return;GB_.k=gKey=k;GB_.n=0;const P=PLA(w),ty=(w.opt&&w.opt.type)||'',C=gbC,B=new Uint8Array(N*4),h=new Uint16Array(N),a=terD(w);
  for(let i=0;i<N;i++){const t=w.terr[i];h[i]=THREE.DataUtils.toHalfFloat(w.hg[i]);let c=GBP[t],v=GBV[t];if(P){const g=t>=7&&t!==8?0:clamp((a-.32)*1.5-hsh(i,71)*.4,0,1)*.85;c=[0,1,2].map(q=>P.TC[t][q]*(1-g)+P.V[q]*g);v=g}const s=.93+hsh(i,5)*.14;for(let q=0;q<3;q++)B[i*4+q]=Math.min(255,c[q]*s);B[i*4+3]=!P&&t<2?0:41+v*214}
  const cr=P?gbCrater(w,ty):new Uint8Array(N).fill(128),T4=C.tierra.uniforms,old=[T4.uH.value,T4.uB.value,T4.uCr.value];T4.uH.value=C.tx(h,THREE.RedFormat,THREE.HalfFloatType,1);T4.uB.value=C.tx(B,THREE.RGBAFormat,THREE.UnsignedByteType);T4.uCr.value=C.tx(cr,THREE.RedFormat,THREE.UnsignedByteType,1);old.forEach(t=>t&&t.dispose());
- if(!C.a||C.a.width!==sz[0]){C.a&&C.a.dispose();C.a=C.rt(sz[0],sz[1],2)}T4.uR.value.set(...sz);T4.uPla.value=P?1:0;const r=rng(w.seed+9);T4.uSe.value.set(r(),r(),r());C.pasa(C.tierra,C.a);GBU.tC.value=C.a.textures[0];GBU.tN.value=C.a.textures[1];
- GBU.uPl.value.set(P?1:0,ty==='luna'?3:ty==='helado'?.9:ty==='rojo'?.985:ty==='hielo'?.9:.978,P?0:1,0);GBU.uAmp.value=P?.8:.85;GBU.uApa.value=0;ownT=9};
+ if(!C.a||C.a.width!==sz[0]){C.a&&C.a.dispose();C.a=C.rt(sz[0],sz[1],2)}T4.uR.value.set(...sz);T4.uPla.value=P?ty==='luna'?1:ty==='helado'?3:2:0;const r=rng(w.seed+9);T4.uSe.value.set(r(),r(),r());C.pasa(C.tierra,C.a);GBU.tC.value=C.a.textures[0];GBU.tN.value=C.a.textures[1];
+ GBU.uPl.value.set(P?1:0,ty==='luna'?3:ty==='helado'?.9:ty==='rojo'?.955:ty==='hielo'?.9:.978,P?0:1,0);GBU.uAmp.value=P?.8:.85;GBU.uApa.value=0;ownT=9};
 // las nubes, un cuadro después: así el planeta aparece antes
 function gbNubes(w){const C=gbC,sz=GBQ[qName]||GBQ.media,W1=sz[0]>1600?2048:1024;if(!C.b||C.b.width!==W1){C.b&&C.b.dispose();C.b=C.rt(W1,W1/2,1)}const r=rng(w.seed+31),u=C.cielo.uniforms;u.uSe.value.set(r(),r(),r());u.uCi.value.forEach((q,i)=>{const la=(i%2?-1:1)*(.35+r()*.6),lo=(i+r()*.7)*.9-3.1;q.set(Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo),.2+r()*.2)});C.pasa(C.cielo,C.b);GBU.tCl.value=C.b.texture}
 // cráteres con cuenco y borde alto
@@ -61,8 +61,8 @@ const gbGeo=(nx,ny)=>{const g=new THREE.BufferGeometry(),n=(nx+1)*(ny+1),P=new F
 const gbM=new THREE.ShaderMaterial({uniforms:GBU,vertexShader:`varying vec2 v;varying vec3 d,w;uniform sampler2D tN;uniform float uAmp;void main(){v=uv;d=normalize(position);w=d*(${GR}.+textureLod(tN,uv,1.).b*uAmp);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
 fragmentShader:`varying vec2 v;varying vec3 d,w;uniform sampler2D tC,tN,uId,uTint,uLt,uDa,uNoise;uniform float uT,uSel,uZoom,uLay,uCl,uWi,uAu,uDv,uBo;uniform vec3 uSun;uniform vec4 uAt,uPl;${GBH}${GBN}
  const vec2 TS=vec2(${W}.,${H}.);
- void main(){vec3 D=normalize(d),V=normalize(cameraPosition-w);vec4 te=texture2D(tC,v),no=texture2D(tN,v);float po=smoothstep(.84,.9,abs(D.y));vec4 nA=mix(texture2D(uNoise,v*vec2(26.,13.)),texture2D(uNoise,D.xz*3.3),po),nB=mix(texture2D(uNoise,v*vec2(110.,55.)),texture2D(uNoise,D.xz*14.),po);vec2 q=v*TS;float px=max(length(dFdx(q)),length(dFdy(q)));
-  float land=uPl.x>.5?1.:clamp((te.a-.5)/max(fwidth(te.a),.006)+.5,0.,1.);vec3 c=te.rgb*te.rgb;c*=1.+(nB.r-.5)*.5*uZoom;
+ void main(){vec3 D=normalize(d),V=normalize(cameraPosition-w);vec4 te=texture2D(tC,v),no=texture2D(tN,v);float po=smoothstep(.84,.9,abs(D.y));vec4 nA=mix(texture2D(uNoise,v*vec2(26.,13.)),texture2D(uNoise,D.xz*3.3),po),nB=mix(texture2D(uNoise,v*vec2(110.,55.)),texture2D(uNoise,D.xz*14.),po);vec4 nC=texture2D(uNoise,v*vec2(410.,205.)+nA.rg*.4);vec2 q=v*TS;float px=max(length(dFdx(q)),length(dFdy(q)));
+  float land=uPl.x>.5?1.:clamp((te.a-.5)/max(fwidth(te.a),.006)+.5,0.,1.);vec3 c=te.rgb*te.rgb;c*=1.+((nB.r-.5)*.5+(nC.g-.5)*.62)*uZoom;
   float cl=max(.12,sqrt(max(0.,1.-D.y*D.y)));vec3 E=vec3(D.z,0.,-D.x)/cl,Nn=vec3(-D.y*D.x/cl,cl,-D.y*D.z/cl);
   // estaciones: otoño dorado, invierno pálido y casquetes que avanzan
   c=mix(c,c*vec3(1.75,1.02,.5),no.a*uAu*.45);c=mix(c,vec3(dot(c,vec3(.4,.5,.1)))*vec3(1.05,1.,.9),no.a*uWi*.3);
@@ -71,7 +71,7 @@ fragmentShader:`varying vec2 v;varying vec3 d,w;uniform sampler2D tC,tN,uId,uTin
   // mar: hondo, claro y con espuma en la orilla
   float gd=dot(D,uSun),dl=smoothstep(-.13,.24,gd),pr=te.a*2.;vec3 mar=mix(vec3(.006,.03,.095),vec3(.012,.105,.225),smoothstep(.45,.86,pr+(nA.r-.5)*.12));mar=mix(mar,vec3(.03,.33,.38),smoothstep(.8,1.,pr)*.85);mar+=vec3(.32,.36,.34)*smoothstep(.975,.995,pr+(nB.b-.5)*.012+sin(uT*.8+nA.b*20.)*.003)*.55;
   vec2 ov=(texture2D(uNoise,v*vec2(64.,32.)+uT*vec2(.006,.003)).rg+texture2D(uNoise,v*vec2(48.,24.)-uT*vec2(.004,.005)).gb-1.);
-  vec2 sl=((no.rg-.5)/.62*1.35+(nB.rg-.5)*.42*uZoom)*(1.-hie*.8);vec3 N=normalize(D-E*sl.x*land-Nn*sl.y*land),Nw=normalize(D+(E*ov.x+Nn*ov.y)*.085);
+  vec2 sl=((no.rg-.5)/.62*1.35+((nB.rg-.5)*.6+(nC.rg-.5)*.75)*uZoom*(.35+.65*smoothstep(.1,.5,no.b)))*(1.-hie*.7);vec3 N=normalize(D-E*sl.x*land-Nn*sl.y*land),Nw=normalize(D+(E*ov.x+Nn*ov.y)*.085);
   vec3 sol=mix(vec3(2.3,.8,.28),vec3(1.62,1.5,1.31),smoothstep(-.06,.42,gd));float nl=max(dot(mix(D,N,land),uSun),0.);vec3 lu=sol*nl*dl+vec3(.2,.29,.43)*dl*.5+vec3(.05,.082,.16)*(1.-dl)*(.75+.5*max(dot(D,V),0.));
   c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.16),0.);vec3 col=mix(mar,c,land);
   // ciudades: manzanas y techos; campos: parcelas
@@ -88,9 +88,9 @@ fragmentShader:`varying vec2 v;varying vec3 d,w;uniform sampler2D tC,tN,uId,uTin
   vec3 L=col*lu;
   // sombra de las nubes y brillo del sol en el agua
   vec2 so=vec2(dot(uSun,E)/(6.2832*cl),-dot(uSun,Nn)/3.1416)*.05;float nu=nub(v+so)*uCl*(1.-uLay*.75)*(1.-uZoom*.6);L*=1.-nu*.42*dl;
-  vec3 Hh=normalize(V+uSun);float nh=max(dot(Nw,Hh),0.),fre=pow(1.-max(dot(V,D),0.),4.);L+=(sol*(pow(nh,320.)*1.1+pow(nh,34.)*.075)+vec3(.16,.26,.38)*fre)*(1.-land)*dl*(1.-nu*.8);
+  vec3 Hh=normalize(V+uSun);float nh=max(dot(Nw,Hh),0.),fre=pow(1.-max(dot(V,D),0.),4.);L+=(sol*(pow(nh,260.)*.5+pow(nh,30.)*.07)+vec3(.16,.26,.38)*fre)*(1.-land)*dl*(1.-nu*.8);
   // luces: puntitos por manzana de cerca, resplandor parejo de lejos
-  float ng=smoothstep(.16,-.1,gd);if(ng>.0&&uLay<.99){float lv=ur.r*(.45+.55*cov),lit=step(h1,cov*.98+.04)*step(.02,ur.r);vec2 l1=lf-(vec2(h3,fract(h3*17.))-.5)*.5;float pu=mix(exp(-dot(cf,cf)*13.)*(.4+1.6*h2*h2),exp(-dot(l1,l1)*22.)*(.1+2.1*h3*h3*h3)*1.25,nl2)*lit,av=pow(cov,1.25)*(.1+.95*pow(nB.b*.55+nA.b*.6,3.2)),ca=(1.-smoothstep(.015,.085,.5-max(abs(cf.x),abs(cf.y))))*cov*(.1+.2*step(.72,hs(ci.xx+5.)));vec3 lc=mix(vec3(1.,.46,.13),vec3(1.,.68,.31),smoothstep(.15,.85,ur.r));L+=lc*lv*ng*land*(1.-nu*.75)*(1.-uLay)*mix(av*1.75,(pu*1.45+ca)*(.9+.5*uZoom),ni)*(1.+.7*vj);}
+  float ng=smoothstep(.16,-.1,gd);if(ng>.0&&uLay<.99){float lv=ur.r*(.45+.55*cov),lit=step(h1,cov*.98+.04)*step(.02,ur.r);vec2 l1=lf-(vec2(h3,fract(h3*17.))-.5)*.5;float pu=mix(exp(-dot(cf,cf)*13.)*(.4+1.6*h2*h2),exp(-dot(l1,l1)*22.)*(.1+2.1*h3*h3*h3)*1.25,nl2)*lit,av=pow(cov,1.25)*(.1+.95*pow(nB.b*.55+nA.b*.6,3.2)),ca=(1.-smoothstep(.015,.085,.5-max(abs(cf.x),abs(cf.y))))*cov*(.1+.2*step(.72,hs(ci.xx+5.)));vec3 lc=mix(vec3(1.,.46,.13),vec3(1.,.63,.25),smoothstep(.15,.85,ur.r));L+=lc*lv*ng*land*(1.-nu*.75)*(1.-uLay)*mix(av*1.4,(pu*1.45+ca)*(.9+.5*uZoom),ni)*(1.+.7*vj);}
   // frentes de guerra
   vec4 da=texture2D(uDa,v+(nA.gb-.5)*1.3/TS);{float fl=.6+.4*sin(uT*5.+nB.r*30.)*sin(uT*3.1+nA.r*17.),fr=smoothstep(.12,.7,da.r);L=mix(L,L*vec3(.62,.5,.46),fr*.5);L+=vec3(1.9,.4,.09)*fr*land*fl*(smoothstep(.5,.78,nB.g*.6+nA.b*.5)*.85+ln*1.1);}
   float f1=1.-max(dot(V,D),0.);L=mix(L,uAt.rgb*(.55*dl+.02),uAt.a*(f1*f1*.42+.03)*(.2+.8*dl));L+=uAt.rgb*uAt.a*pow(f1,4.)*(dl*.9+.03);
@@ -170,7 +170,7 @@ const gbRel=p=>{for(let i=1;i<GBD.length;i++)if(p<=GBD[i][0]){const a=GBD[i-1],b
 const gbOut=k=>1-Math.pow(1-clamp(k,0,1),3);
 globeStep=function(rd,w){const ti=menuOpen==='title',u=GBU,now=performance.now();globeTerrain(w);GB_.n++;if(GB_.n===2)gbNubes(w);const nue=Math.abs(U.uT.value-GB_.tt-rd)>.02;GB_.tt=U.uT.value;
  if(nue&&!ti&&GB_.n>3&&gc.dist<=15.5){gc.dist=12.3;GB_.sua=2.6;GB_.rel=null;ownT=9} // recién salido de una ciudad: sube desde ahí
- globeOwn(w,false,rd);pflStep(rd);gc.idle+=rd;GB_.sua=Math.max(0,GB_.sua-rd);u.uPx.value=renderer.getPixelRatio();u.uRes.value.set(innerWidth,innerHeight);if(GB_.n>2)u.uApa.value=Math.min(1,u.uApa.value+rd*.9);gCloud.visible=GB_.n>1&&u.uCl.value>.01;gbAu.visible=GB_.n>4&&u.uAt.value.w>.3;
+ globeOwn(w,false,rd);pflStep(rd);gc.idle+=rd;GB_.sua=Math.max(0,GB_.sua-rd);u.uPx.value=renderer.getPixelRatio();u.uRes.value.set(innerWidth,innerHeight);if(GB_.n>2)u.uApa.value=Math.min(1,u.uApa.value+rd*.9);gCloud.visible=GB_.n>1&&u.uCl.value>.01;gbAu.visible=GB_.n>4&&u.uAt.value.w>.7;
  // el reloj del mundo sigue andando en el mapa: el día, la noche y las estaciones pasan a la vista
  if(!ti&&speed)w.clk=(w.clk||20)+rd*.6;const se=((w.clk||20)/200)%4;u.uWi.value=.5+.5*Math.cos((se-3.5)*1.5708);u.uAu.value=sst(1.7,2.4,se)*(1-sst(2.9,3.4,se));
  if(gc.fly){const k=1-Math.exp(-rd*(GB_.bj?9:4));gc.lon+=(gc.fly.lon-gc.lon)*k;gc.lat+=(gc.fly.lat-gc.lat)*k;if(Math.abs(gc.fly.lon-gc.lon)<.0015&&Math.abs(gc.fly.lat-gc.lat)<.0015)gc.fly=null}
@@ -183,7 +183,7 @@ globeStep=function(rd,w){const ti=menuOpen==='title',u=GBU,now=performance.now()
  // sol: en la portada amanece detrás del planeta y después lo ilumina de costado
  if(ti){GB_.int=Math.min(1,GB_.int+rd/7);const k=GB_.int*GB_.int*(3-2*GB_.int);GB_.rel=lerp(3.03,1.12,k);GB_.lat=lerp(-gc.lat+.135,.3,sst(0,.45,GB_.int))}
  else{const m=!['paises','alianzas'].includes(CFG.mapa)||spawnMode?.55:gbRel(((w.clk||20)%100)/100);if(GB_.rel==null)GB_.rel=m;let q=m-GB_.rel;q=Math.atan2(Math.sin(q),Math.cos(q));GB_.rel+=q*(1-Math.exp(-rd*1.5));GB_.lat+=(.3-GB_.lat)*(1-Math.exp(-rd*2))}
- const a=gc.lon+GB_.rel,cs=Math.cos(GB_.lat);u.uSun.value.set(Math.sin(a)*cs,Math.sin(GB_.lat),Math.cos(a)*cs).normalize();u.uLay.value+=((['paises','alianzas'].includes(CFG.mapa)||ti?0:1)-u.uLay.value)*Math.min(1,rd*5);u.uSel.value=sel==null||ti?-1:sel;u.uZoom.value=z*(1-kt);u.uNu.value=lerp(.68,.6,kt);u.uBo.value=1-kt;
+ const a=gc.lon+GB_.rel,cs=Math.cos(GB_.lat);u.uSun.value.set(Math.sin(a)*cs,Math.sin(GB_.lat),Math.cos(a)*cs).normalize();u.uLay.value+=((['paises','alianzas'].includes(CFG.mapa)||ti?0:1)-u.uLay.value)*Math.min(1,rd*5);u.uSel.value=sel==null||ti?-1:sel;u.uZoom.value=z*(1-kt);u.uNu.value=lerp(.65,.6,kt);u.uBo.value=1-kt;
  if(GB_.n>3){GB_.rt+=rd;if(!ti&&GB_.rt>.3){GB_.rt=0;if(GB_.n<900){fieldUse(w);roadsStep(w)}}gbCaminos(w);if(ti)gbCam.visible=false;gbTorm(w)}lazosGlobe(w);gbVida(w,rd);
  espacioStep(rd,w);gSky.position.copy(gCam.position);gbSt.position.copy(gCam.position).multiplyScalar(.8);
  // la luna acompaña arriba del borde y cruza despacio
