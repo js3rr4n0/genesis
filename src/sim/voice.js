@@ -71,13 +71,19 @@ function act(raw){
  if(m&&!isQ){S.god=raw.trim().split(/llamame|llámame|llamenme|llámenme|mi nombre es|me llamo/i).pop().trim().replace(/[.!¡]/g,'').slice(0,40)||S.god;renderTabs();renderPanel(true);save();vsay('Todos',`¡${S.god}! ¡Ese es tu nombre!`);if(Z)Z.ppl.filter(a=>!a.in).slice(0,5).forEach(a=>a.bub={t:`¡${S.god}!`,l:3});return}
  if(/ (pausa|deten(e|é)? el tiempo|congela) /.test(t)){speed=0;uiSpeed();vsay('Mundo','El tiempo se detuvo.');return}
  if(/ (mas rapido|acelera|apura) /.test(t)){speed=Math.min(3,speed+1);uiSpeed();vsay('Mundo','El tiempo corre más rápido.');return}
- if(isQ){if(!sceneOnly())return;const a=named[0]||addr;if(a){const s=firstContact(a,c)+answer(a,t,c);say(a,s);heard(c,.01);emo(a,'!')}else{const{sp,r}=townAnswer(t,c);say(sp,r)}return}
+ if(isQ){if(!sceneOnly())return;const a=named[0]||addr;if(a){const s=firstContact(a,c)+answer(a,t,c);say(a,s);heard(c,.01);emo(a,'!')}else{const am=answerMundo(t,c,w);if(am){say(townSpeaker(),am);return}const{sp,r}=townAnswer(t,c);say(sp,r)}return}
  if(!sceneOnly())return;
  heard(c,.02);
  const targets=tg||(addr?[addr]:null),all=Z.ppl.filter(a=>!a.in);
  const respond=(list,kind)=>{const sp=list[0];if(sp)say(sp,firstContact(sp,c)+reply(sp,kind))};
+ if(vozMundo(t,c,w,{named,addr,targets,all,say,respond}))return;
+ if(/(saquen|saca|echen|echa|quiten|quitale|destituy|fuera).*( rey | reina | president| gobern| jef[ea] | caci[cq]| emperador| emperatriz| dictador| consul | primer ministro| lider| poder | tirano)/.test(t)){const L=byId(Z.gov.l),q=Z.ppl.filter(a=>a!==L&&a.age>=22&&a.age<62&&!a.jail&&!a.ac).sort((a,b)=>lead(b)-lead(a))[0];if(!L){vsay('Mundo','Nadie gobierna ahora.');return}if(!q){vsay('Mundo','No hay quién lo reemplace.');return}makeLeader(w,c,q);vsay('Mundo',`Sacan del poder a ${L.name} ${L.fam}. Ahora manda ${q.name} ${q.fam}.`);return}
+ if(/(hagan|hacele|quiero|que haya).*(funeral|entierro|despedida)/.test(t)){const g=Z.graves[Z.graves.length-1];if(!g){vsay('Mundo','Todavía no murió nadie acá.');return}if(acto('funeral',{n:g.name,a:g.age,cause:g.cause,lid:0,fam:Z.ppl.filter(a=>a.par.includes(g.id)).map(a=>a.id),g})){vsay('Mundo',`Se juntan para despedir a ${g.name}.`)}else vsay('Mundo','Ahora no pueden.');return}
  if(vozVida(t,c,w,{named,addr,targets,all,say,respond}))return;
  // clima y tiempo
+ if(/(baj(e|en|a) (el agua|las aguas)|se vaya el agua|retir(a|e|en) (el agua|las aguas)|(par[ae]|basta|termin).*inunda|sequen la ciudad)/.test(t)){if(Z.fl){Z.fl.ya=1;vsay('Mundo','El agua empieza a bajar.');for(const a of Z.ppl)if(!a.in&&rnd()<.4)a.bub={t:pick([`¡Gracias, ${S.god}!`,'¡Está bajando!']),l:3}}else vsay('Mundo','No hay ninguna inundación.');return}
+ if(/(tsunami|maremoto|ola gigante)/.test(t)){if(shielded(c))return;c.harm++;if(!inunda(w,c,'mar'))vsay('Mundo',Z.fl?'La ciudad ya está bajo el agua.':'Ahora no se puede.');return}
+ if(/(inund|diluvio|desbord|crecida)/.test(t)){if(shielded(c))return;c.harm++;if(!inunda(w,c,Z.shore.length?'rio':'lluvia',3.6))vsay('Mundo',Z.fl?'La ciudad ya está bajo el agua.':'Ahora no se puede.');return}
  if(/ (para|deten|basta|que pare|dejar? de) (de )?(llover|lluvia) /.test(t)){Z.rain=null;Z.wx='clear';vsay('Mundo','Dejó de llover.');return}
  if(/ (llov|lluvia|llueva) /.test(t)||/llov|lluvia|llueva/.test(t)){Z.rain={x:PX,y:PY,t:12};Z.wx='rain';Z.wxT=40;c.bless=Math.max(c.bless,20);respond(all.filter(a=>a.age>=6),'obey');vsay('Mundo','Empieza a llover.');return}
  if(/tormenta|truenos|relampag/.test(t)){Z.wx='storm';Z.wxT=40;vsay('Mundo','Se desata una tormenta.');all.slice(0,3).forEach(a=>a.bub={t:'¡A casa, rápido!',l:3});return}
@@ -90,7 +96,7 @@ function act(raw){
  if(aw&&/(mat[ae]n|maten|elimin|extermin|acab|fulmin|mata a|mata los)/.test(t)){const k=AW[aw],L=Z.an.filter(q=>q.k===k&&!q.dead);L.forEach(q=>{Z.bolts.push({x:q.x,y:q.y-3,t:.4});q.hp=0;q.dead=20;q.st='dead'});vsay('Mundo',L.length?`${L.length} ${AN[k].n}${L.length>1?'s':''} fulminad${L.length>1?'os':'o'}.`:`No hay ${AN[k].n}s cerca.`);return}
  if(aw&&/(mand|aparezc|traig|cre[ae]|suelt|que veng|quiero|pon|agreg)/.test(t)){const k=AW[aw],A=AN[k];if(A.pred&&shielded(c))return;let n=0;for(let i=0;i<3;i++){const pt=A.dom?[PX+(rnd()-.5)*40,PY+12]:spawnPt(A);if(pt){Z.an.push(mkAnimal(k,pt));n++}}Z.extraAn=Z.extraAn||{};Z.extraAn[k]=(Z.extraAn[k]||0)+n;
   vsay('Mundo',n?`Aparecieron ${n} ${A.n}${n>1?'s':''}.`:`Aquí no puede vivir un ${A.n}.`);if(n&&A.pred)all.slice(0,3).forEach(a=>a.bub={t:`¡${A.n[0].toUpperCase()+A.n.slice(1)}s! ¡Cuidado!`,l:3});return}
- if(/(incendi|prend(an|e|anle)? fuego|que arda|quem[ae]n?|fuego en)/.test(t)){if(shielded(c))return;const bt2=findB(t),b=bt2&&Z.bld.find(q=>q.ty===bt2);if(b)b.burn=.2;else igniteAt(PX+(rnd()-.5)*120,PY+(rnd()-.5)*80,.4);c.harm++;vsay('Mundo','Empieza un incendio. El viento lo empuja.');return}
+ if(/(incendi|prend(an|e|anle)? fuego|que arda|quem[ae]n?|fuego en)/.test(t)){if(shielded(c))return;const bt2=findB(t),b=bt2&&Z.bld.find(q=>q.ty===bt2);if(b)prende(b,.09);else igniteAt(PX+(rnd()-.5)*120,PY+(rnd()-.5)*80,.2);c.harm++;vsay('Mundo','Empieza un incendio. El viento lo empuja.');return}
  if(/(congel|hiel[oa]|helad|que haga frio|invierno)/.test(t)){Z.freeze=60;Z.melt=0;vsay('Mundo','El agua empieza a congelarse.');all.slice(0,3).forEach(a=>a.bub={t:'¡Brrr! ¡Se congela todo!',l:3});return}
  if(/(derrit|deshiel|que haga calor|calor|verano)/.test(t)){Z.melt=60;Z.freeze=0;vsay('Mundo','El hielo se derrite.');return}
  // nombre de cosas que regalar / castigos grandes

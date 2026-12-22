@@ -40,8 +40,9 @@ function setTree(B,i,t,y,rise){const s=TSC[t.k||'oak']*(.72+t.s*.62)*(t.grow!=nu
 // árboles fijos de un trozo de terreno, sin los que tapan una ciudad
 let ntB=0;
 function nodeTrees(nd){let key=nd.bv+'';const zs=[];for(const z of zones.values())if(z.ox<nd.x0+nd.s&&z.ox+SW>nd.x0&&z.oy<nd.y0+nd.s&&z.oy+SH>nd.y0){zs.push(z);key+=z.live?'L'+z.ci:'D'+z.ci+'_'+z.bld.length}
+ const wu=FW.w,ub=wu.ub,nt=2<<nd.l,ux=nd.ix*nt,uy=nd.iy*nt;if(ub){let q=0;for(let j=0;j<nt;j++)for(let i=0;i<nt;i++){const X=ux+i,Y=uy+j;if(X>=0&&Y>=0&&X<W&&Y<H){const l=ub[Y*W+X];q=(q*7+(l>1?2:l))%1000003}}key+='U'+q}
  if(nd.trees&&nd.tk===key)return nd.trees;if(ntB<=0)return nd.trees;ntB-=nd.l===2?4:nd.l+1;nd.tk=key;const o={},n=1<<nd.l,keep=[1,.42,.13][nd.l]*(nd.l?1:Q.trees),sc=[1,1.35,2.1][nd.l];
- for(let j=0;j<n;j+=nd.l===2?2:1)for(let i=0;i<n;i++)for(const t of chunkTrees(nd.ix*n+i,nd.iy*n+j)){if(((t.s*31+t.x*.013)%1+1)%1>(nd.l===2?keep*2:keep))continue;if(nd.l&&(t.k==='bush'||t.k==='cactus'))continue;let bad=0;for(const z of zs){const x=t.x-z.ox,y=t.y-z.oy;if(x<0||y<0||x>SW||y>SH)continue;if(z.live&&nd.l===0){bad=1;break}for(const b of z.bld)if(Math.abs(x-b.x)<13&&y<b.y+6&&y>b.y-18){bad=1;break}if(bad)break}if(bad)continue;
+ for(let j=0;j<n;j+=nd.l===2?2:1)for(let i=0;i<n;i++)for(const t of chunkTrees(nd.ix*n+i,nd.iy*n+j)){if(((t.s*31+t.x*.013)%1+1)%1>(nd.l===2?keep*2:keep))continue;if(nd.l&&(t.k==='bush'||t.k==='cactus'))continue;let bad=0;if(ub){const q=tileAt(t.x,t.y),l=q<0?0:ub[q];if(l>1&&!inCasco(t.x,t.y)||l===1&&(t.s*53)%1>.16)continue}for(const z of zs){const x=t.x-z.ox,y=t.y-z.oy;if(x<0||y<0||x>SW||y>SH)continue;if(z.live&&nd.l===0){bad=1;break}for(const b of z.bld)if(Math.abs(x-b.x)<13&&y<b.y+6&&y>b.y-18){bad=1;break}if(bad)break}if(bad)continue;
   (o[t.k]=o[t.k]||[]).push(...treeMat(t,t.x,bil(nd,t.x,t.y),t.y,sc).elements)}
  for(const k in o)o[k]=new Float32Array(o[k]);return nd.trees=o}
 const _fr=new THREE.Frustum(),_mv=new THREE.Matrix4(),_sp=new THREE.Sphere();
@@ -120,14 +121,14 @@ function put(im,i,x,y,z,ry=0,s=1,rx=0,rz=0,sy){_e.set(rx,ry,rz,'YXZ');_q.setFrom
 const done=(im,n)=>{im.count=n;im.visible=n>0;if(n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}};
 const LAMPS=[],FIRES=[],civCol=new Map();
 const colOf=c=>{const k=c.h;let v=civCol.get(k);if(!v){v=new THREE.Color(hsl(c.h,72,50));civCol.set(k,v)}return v};
-const flagAt=(x,y,z,s,c)=>{add3('asta',x,y,z,0,s);const i=add3('tela',x,y,z,-Math.atan2(U.uWind.value.y,U.uWind.value.x)+Math.sin(U.uT.value*1.7+x)*.12,s,0,Math.sin(U.uT.value*2.3+z)*.03);if(i>=0)PI_.tela.setColorAt(i,colOf(c))};
+const flagAt=(x,y,z,s,c,solo)=>{if(!solo)add3('asta',x,y,z,0,s);const i=add3('tela',x,y,z,-Math.atan2(U.uWind.value.y,U.uWind.value.x)+Math.sin(U.uT.value*1.7+x)*.12,s,0,Math.sin(U.uT.value*2.3+z)*.03);if(i>=0){const g=PI_.tela.geometry.attributes.aSl;PI_.tela.setColorAt(i,_c.setScalar(1));g.array[i]=flagSlot(c);g.needsUpdate=true}};
 function syncProps(w){for(const k in PI_)pc[k]=0;LAMPS.length=FIRES.length=0;const t=U.uT.value;let pad=null;
  for(const z of nearZ(950)){Z=z;const c=w.M.get(z.cid);if(!c)continue;const e=Z.e,at=(k,x,y,s=1)=>add3(k,X3(x),groundH(x,y),Z3(y),0,s),dd=z.d_,liv=!z.ghost;
-  if(liv){if(has(c,0)&&e<6){at('fire',PX-10,PY+2);if(dd<520)FIRES.push(z)}else if(e>=6)at('foun',PX-6,PY+1);if(Z.stat||(!z.live&&c.faith>.45&&e>=1))at('stat',PX+17,PY+1);if(!c.trans)at('w'+(e<1?0:e<4?1:e<7?2:3),WX,WY-2);flagAt(X3(PX-21),groundH(PX-21,PY-6),Z3(PY-6),1,c)}
+  if(liv){if(has(c,0)&&e<6){at('fire',PX-10,PY+2);if(dd<520)FIRES.push(z)}else if(e>=6)at('foun',PX-6,PY+1);if(Z.stat||(!z.live&&c.faith>.45&&e>=1))at('stat',PX+17,PY+1);if(!c.trans)at('w'+(e<1?0:e<4?1:e<7?2:3),WX,WY-2);mastil(c)}
   if(e>=2&&dd<620)for(let x=20;x<SW;x+=44){const y=RY-2.4;if(x<Z.rx0+4||x>Z.rx1-4||groundH(x,y)<.2)continue;add3(e>=6?'lamp':'torch',X3(x),groundH(x,y),Z3(y));if(liv)LAMPS.push([X3(x),groundH(x,y),Z3(y),e>=6?9.4:6,e])}
-  vidaProps(z,w,c,dd,liv);if(!z.live)continue;
+  vidaProps(z,w,c,dd,liv);tecProps(z,w,c,dd,liv);if(!z.live)continue;
   if(Z.el&&Z.el.ph!=='campaña')at('urna',PX-14,PY-11.5);if(Z.el&&Z.el.ph==='campaña')at('tarima',PX+12,PY-2.6);if(Z.siege){const s=siegePt();for(let i=-1;i<2;i++)add3('barri',X3(s[0]+i*9),groundH(s[0]+i*9,s[1]),Z3(s[1])+Math.abs(i)*2,i*.2)}
-  for(const g of Z.graves){const k=g.e<2?0:g.e<6?1:2,y=groundH(g.x,g.y);add3('gr'+k,X3(g.x),y,Z3(g.y),Math.sin(g.x)*.12,.8);if(g.fl)add3('flow',X3(g.x)+.9,y,Z3(g.y)+.2)}
+  for(const g of Z.graves){if(g.fn)continue;const k=g.e<2?0:g.e<6?1:2,y=groundH(g.x,g.y);add3('gr'+k,X3(g.x),y,Z3(g.y),Math.sin(g.x)*.12,.8);if(g.fl)add3('flow',X3(g.x)+.9,y,Z3(g.y)+.2)}
   for(const f of Z.food.slice(-14))add3('food',X3(f.x),standH(f.x,f.y)+(f.h||0),Z3(f.y),f.x,.55+.05*Math.min(10,f.n));
   for(const v of Z.veh){const ry=v.v>0?0:Math.PI;let y;if(v.k==='plane'||v.k==='bird')y=v.h;else if(v.k==='fly')y=v.h+Math.sin(t*1.4+v.ph)*1.6;else y=Math.max(groundH(v.x,v.y),1.5)+.1;
    const i=v.k==='bird'?add3('bird',X3(v.x),y,Z3(v.y),ry,1.2,0,0,1.2+Math.sin(t*11+v.ph)*14):add3(v.k,X3(v.x),y,Z3(v.y),ry,(v.k==='cart'?.8:.85)*(v.k==='fly'||v.k==='plane'?1:Math.max(.02,Math.min(1,(v.x-Z.rx0-4)/16,(Z.rx1-4-v.x)/16))),0,v.k==='cart'?Math.sin(t*6+v.x)*.012:v.k==='fly'?Math.sin(t+v.ph)*.06:0);if(i>=0&&v.c&&PI_[v.k].instanceColor)PI_[v.k].setColorAt(i,_c.set(v.c))}

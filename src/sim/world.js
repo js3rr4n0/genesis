@@ -1,6 +1,6 @@
 // Mundo: generación del planeta, ajustes, guardado y carga de partidas.
 const CFG_KEY='genesis-cfg';
-const CFG={gfx:'auto',shadows:true,grass:true,dof:true,music:.5,sfx:.8,voices:.6,vibra:true,text:1,names:true,bubbles:true,borders:true,calls:true,cine:'todas',
+const CFG={gfx:'auto',shadows:true,grass:true,dof:true,music:.5,sfx:.8,voices:.6,vibra:true,text:1,names:true,bubbles:true,borders:true,calls:true,lazos:true,mapa:'paises',cine:'todas',
  pred:1,drama:1,needs:true,tut:0,autoq:0,seen:0};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}'))}catch(e){}
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG))}catch(e){}}
@@ -29,15 +29,15 @@ function newWorld(o={}){
  const w={seed:o.seed||(Math.random()*1e9|0),name:o.name||'Mundo '+num,opt:{type:o.type||'continentes'},year:0,nid:0,civs:[],own:new Int16Array(N).fill(-1),log:[],first:[],wars:{},contacts:0,M:new Map()};
  terrain(w);const spots=[],want=o.n||16;let tries=0,gap=want>14?11:15;
  while(spots.length<want&&tries++<9000){if(tries%3000===0)gap*=.6;const i=Math.random()*N|0,t=w.terr[i],ex=t===5||t===8;if((t===3||t===4||t===2||ex&&(tries>6000||spots.filter(q=>w.terr[q]===t).length<Math.max(1,want*((o.type==='desierto'&&t===5)||(o.type==='hielo'&&t===8)?.6:.13)))||tries>2500&&t===6)&&spots.every(s=>dist(s,i)>gap))spots.push(i)}
- spots.forEach(i=>spawn(w,i));wlog(w,`Nació ${w.name}. ${spots.length} pueblos despiertan sin saber nada.`);S.worlds.push(w);return w}
+ spots.forEach(i=>spawn(w,i));urbInit(w);wlog(w,`Nació ${w.name}. ${spots.length} pueblos despiertan sin saber nada.`);S.worlds.push(w);return w}
 function rle(a){const o=[];let v=a[0],n=0;for(let i=0;i<a.length;i++){if(a[i]===v)n++;else{o.push(v,n);v=a[i];n=1}}o.push(v,n);return o}
 function unrle(o){const a=new Int16Array(N);let k=0;for(let i=0;i<o.length;i+=2)for(let j=0;j<o[i+1];j++)a[k++]=o[i];return a}
-function ser(){return{v:4,cur:S.cur,god:S.god,inbox:S.inbox,sc:S.sc,goals:S.goals,dev:S.dev||0,con:S.con||0,worlds:S.worlds.map(w=>({seed:w.seed,name:w.name,opt:w.opt,year:w.year,nid:w.nid,civs:w.civs.map(c=>({...c,t:0})),ownz:rle(w.own),log:w.log,first:w.first,wars:w.wars,contacts:w.contacts,st:w.st,ed:w.ed,gu:w.gu,cols:colSave(w),tru:w.tru,trt:w.trt,tk:w.tk,ru:w.ru,clk:Math.round((w.clk||20)*10)/10}))}}
+function ser(){return{v:5,cur:S.cur,god:S.god,inbox:S.inbox,sc:S.sc,goals:S.goals,dev:S.dev||0,con:S.con||0,worlds:S.worlds.map(w=>({seed:w.seed,name:w.name,opt:w.opt,year:w.year,nid:w.nid,civs:w.civs.map(c=>({...c,t:0})),ownz:rle(w.own),ubz:w.ub?rle(w.ub):null,uez:w.ue?rle(w.ue):null,vx:w.vx,al:w.al,nal:w.nal,dom:w.dom,log:w.log,first:w.first,wars:w.wars,contacts:w.contacts,st:w.st,ed:w.ed,gu:w.gu,cols:colSave(w),tru:w.tru,trt:w.trt,tk:w.tk,ru:w.ru,clk:Math.round((w.clk||20)*10)/10}))}}
 function load(d){S={cur:Math.max(0,Math.min(d.cur|0,d.worlds.length-1)),god:d.god||'el Creador',inbox:d.inbox||[],sc:d.sc||{},goals:d.goals||{},dev:d.dev||0,con:d.con||0,worlds:d.worlds.map(s=>{
-  const w={...s,own:s.ownz?unrle(s.ownz):Int16Array.from(s.own),M:new Map(s.civs.map(c=>[c.id,c]))};delete w.ownz;
+  const w={...s,own:s.ownz?unrle(s.ownz):Int16Array.from(s.own),M:new Map(s.civs.map(c=>[c.id,c]))};delete w.ownz;if(s.ubz){w.ub=Uint8Array.from(unrle(s.ubz));w.ue=s.uez?Uint8Array.from(unrle(s.uez)):new Uint8Array(N)}delete w.ubz;delete w.uez;w.uv=1;
   if(s.ownz){w.civs.forEach(c=>c.t=[]);for(let i=0;i<N;i++){const c=w.own[i]>=0&&w.M.get(w.own[i]);if(c)c.t.push(i)}}
   w.civs.forEach(c=>{c.words=c.words||[];c.harm=c.harm||0;c.trans=c.trans||0});
-  terrain(w);trdCalc(w);return w})}}
+  terrain(w);trdCalc(w);return w})};for(const w of S.worlds)urbInit(w)}
 let saveBad=0;
 function save(){try{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);localStorage.setItem(KEY,JSON.stringify(ser()));saveBad=0;return true}
  catch(e){ // sin espacio: conservar solo la ciudad más reciente

@@ -3,6 +3,8 @@ const W=160,H=100,N=W*H,KEY='genesis-v2';
 const ERAS=['Prehistoria','Neolítico','Edad del Bronce','Antigüedad','Edad Media','Renacimiento','Era Industrial','Era de la Información','Era Espacial','Era Estelar'];
 const DT=[10,8,6,4,3,2,1,1,1,1],YDT=[3,2.5,2,1.5,1,1,.5,.3,.3,.3];
 const SPEEDS=[0,1,3,10],SMUL=[0,1,2,3];
+// durante una escena filmada con un acto de verdad, el tiempo corre normal
+const filmando=()=>typeof CINE!=='undefined'&&CINE.on&&CINE.on.act?1:0,smul=()=>filmando()||SMUL[speed];
 const T=[
 ['Fuego',0,[]],['Herramientas de piedra',0,[]],['Lenguaje',0,[]],['Caza organizada',0,[1,2]],['Ropa y abrigo',0,[1]],
 ['Cerámica',1,[0]],['Agricultura',1,[2,1]],['Domesticación',1,[3]],['Escritura',2,[6,2]],['La rueda',2,[7,1]],
@@ -54,7 +56,7 @@ const M=(c,tab)=>c.tech.reduce((p,k)=>p*(tab[k]||1),1);
 const era=c=>c.tech.reduce((m,k)=>Math.max(m,T[k][1]),0);
 const avail=(c,k)=>!has(c,k)&&T[k][2].every(p=>has(c,p));
 const cost=c=>(25+8*Math.pow(1.33,c.tech.length))*(c.goal>=35?4:1);
-const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length));
+const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length))*(c.dom?1.35+Math.min(.65,(c.conq||0)*.05):1);
 const alive=w=>w.civs.filter(c=>c.alive);
 function wlog(w,t,c){w.log.unshift({y:w.year,t,c:c?c.id:-1});if(w.log.length>80)w.log.length=80}
 function clog(w,c,t){c.log.unshift({y:w.year,t});if(c.log.length>40)c.log.length=40}
@@ -117,20 +119,15 @@ function step(w,c,dt){
    if(o<0){claim(w,c,j);maybeCity(w,c,j)}
    else{const oc=w.M.get(o);if(!oc||oc.trans)continue;contact(w,c,oc);
     if(atWar(w,c.id,o)){if(Math.random()<.12+c.tr.ag*.25&&!oc.cities.some(q=>q.i===j)){if(pow(c)*(.5+Math.random())>pow(oc)*(.5+Math.random())*1.15){claim(w,c,j);skirmish(w,c,oc,j)}else c.pop*=.992}}
-    else if(w.tk>25&&!((w.tru||{})[pk(c.id,o)]>w.tk)&&Math.random()<c.tr.ag*c.tr.ag*.02*warWill(c)*(pow(c)>pow(oc)*.7?1:.2)*(c.pop>c.cap*.8?1.5:1))declareWar(w,c,oc)}}}
+    else if((w.tk>25||c.dom)&&!((w.tru||{})[pk(c.id,o)]>w.tk)&&Math.random()<c.tr.ag*c.tr.ag*.02*warWill(c)*(pow(c)>pow(oc)*.7?1:.2)*(allied(w,c.id,o)?0:1)*(c.dom?5:1)*(c.pop>c.cap*.8?1.5:1))declareWar(w,c,oc)}}}
  c.faith=Math.max(0,c.faith-.0004*dt);
  if(!has(c,17)&&c.pop>300&&Math.random()<.0006*dt){c.pop*=.65;clog(w,c,'Una plaga mató a un tercio del pueblo');wlog(w,`Una plaga golpea a los ${c.name}`,c)}
- if(c.t.length>90&&c.cities.length>=3&&alive(w).length<60&&Math.random()<.0015*dt*(1.3-c.tr.co)){
-  const k=1+(Math.random()*(c.cities.length-1)|0);
-  const take=c.t.filter(i=>{let b=0,bd=1e9;c.cities.forEach((q,qi)=>{const d=dist(i,q.i);if(d<bd){bd=d;b=qi}});return b===k});
-  if(take.length>=6){const p0=c.pop,nc=newCiv(w,c);take.forEach(i=>claim(w,nc,i,1));nc.pop=Math.max(5,p0-c.pop);nc.cont=[c.id];c.cont.push(nc.id);
-   clog(w,nc,`Se independizaron de los ${c.name}. Hablan otra lengua y tienen otras costumbres.`);clog(w,c,`Los ${nc.name} se independizaron`);
-   wlog(w,`Nace un pueblo nuevo: los ${nc.name} se separaron de los ${c.name}`,nc)}}
+ if(c.t.length>90&&c.cities.length>=3&&alive(w).length<46&&Math.random()<.0015*dt*(1.3-c.tr.co)*(c.dom?.08:1)*(c.t.length>900?2:1)){const q=c.cities[1+(Math.random()*(c.cities.length-1)|0)];separa(w,c,q,'natural')}
  if(c.pop<2||!c.t.length){c.alive=0;c.t.forEach(i=>{if(w.own[i]===c.id)w.own[i]=-1});c.t=[];w.ru=w.ru||[];for(const q of c.cities)if(!w.ru.some(k=>k.i===q.i))w.ru.push({i:q.i,c:c.id,n:q.n});if(w.ru.length>40)w.ru.splice(0,w.ru.length-40);c.cities=[];wlog(w,`Los ${c.name} desaparecieron de la historia`,c)}}
-function tick(w){const al=alive(w);if(!al.length)return;w.tk=(w.tk||0)+1;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
+function tick(w){const al=alive(w);if(!al.length){w.tk=(w.tk||0)+1;herederos(w);return}w.tk=(w.tk||0)+1;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
  for(let i=al.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[al[i],al[j]]=[al[j],al[i]]}
  for(const c of al)if(c.alive){step(w,c,dt);if(c.alive)govTick(w,c)}
- warsStep(w);tradeTick(w)}
+ warsStep(w);tradeTick(w);urbTick(w);paisTick(w);domTick(w)}
 
 // ---------- gifts ----------
 function addFaith(w,c,v){c.faith=Math.min(1,c.faith+v);if(!c.rel&&c.faith>.25){c.rel='la fe en '+S.god;clog(w,c,`Fundaron una religión para adorarte: ${c.rel}`);wlog(w,`Los ${c.name} empezaron a adorar a ${S.god}`,c)}}

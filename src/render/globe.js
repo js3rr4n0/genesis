@@ -23,9 +23,9 @@ fragmentShader:`varying vec2 v;varying vec3 n,w,d;uniform sampler2D uTer,uId,uTi
   vec2 px=vec2(1./${W}.,1./${H}.);vec2 q=v+vec2(n2-.5,n3-.5)*px*1.5;float id=ida(q);float own=step(.5,id);vec4 ti=texture2D(uTint,q);float e=0.;vec2 o=px*mix(.24,.1,uZoom);e+=step(.5,abs(ida(q+vec2(o.x,0.))-id));e+=step(.5,abs(ida(q-vec2(o.x,0.))-id));e+=step(.5,abs(ida(q+vec2(0.,o.y))-id));e+=step(.5,abs(ida(q-vec2(0.,o.y))-id));e=min(e,1.);
   vec4 tc=texture2D(uId,q);vec3 cc=vec3(tc.b,tc.a,ti.b);float sel=own*step(abs(id-1.-uSel),.5);float oth=step(-.5,uSel)*(1.-sel);
   col=mix(col,cc*cc*(.65+.6*n1),own*land*(sel>.5?.42+.1*sin(uT*3.):mix(.3,.12,oth)));col=mix(col,cc*cc*1.35,e*land*mix(.95,.4,oth)*step(.5,id));
-  vec3 L=col*su;vec3 r=reflect(-V,No);L+=vec3(.75,.66,.52)*pow(max(dot(r,uSun),0.),90.)*(1.-land)*(1.-pole)*dl;
+  vec4 ur=texture2D(uLt,v);{float g1=smoothstep(.12,.5,ur.g+(n3-.5)*.35+(n2-.5)*.2);vec2 bl=abs(fract(v*vec2(160.,100.)*3.)-.5);float cal=smoothstep(.36,.46,max(bl.x,bl.y));vec3 uc=mix(vec3(.4,.39,.38)*(.55+n3*.9),vec3(.14,.14,.15),cal*uZoom*.8);col=mix(col,uc,g1*land*(.55+.3*uZoom));float cf=smoothstep(.2,.6,ur.b+(n3-.5)*.4)*(1.-g1);vec2 pq=floor(v*vec2(160.,100.)*4.);float ph=fract(sin(dot(pq,vec2(12.98,78.2)))*43758.5);col=mix(col,ph<.4?vec3(.5,.4,.16):ph<.75?vec3(.26,.4,.12):vec3(.33,.24,.14),cf*land*.5);}vec3 L=col*su;vec3 r=reflect(-V,No);L+=vec3(.75,.66,.52)*pow(max(dot(r,uSun),0.),90.)*(1.-land)*(1.-pole)*dl;
   // ciudades de noche
-  float lt=texture2D(uLt,v).r;float ng=smoothstep(.12,-.12,gd);float spk=smoothstep(.45,.8,tri(d*10.,2.6)*.65+tri(d*10.,5.1)*.5);L+=vec3(2.6,1.7,.75)*lt*ng*(spk*1.6+lt*.25)*land;
+  float lt=ur.r;float ng=smoothstep(.12,-.12,gd);float spk=smoothstep(.45,.8,tri(d*10.,2.6)*.65+tri(d*10.,5.1)*.5);L+=vec3(2.6,1.7,.75)*lt*ng*(spk*1.6+lt*lt*.55)*land;
   // sombra de nubes
   float cl=smoothstep(.52,.75,tri(d*10.+vec3(41.+uT*.02,23.,67.+uT*.014)+uSun*.35,.09)*.65+tri(d*10.+vec3(41.+uT*.03,23.,67.)+uSun*.35,.27)*.4);L*=1.-cl*.35*dl;
   float f=pow(1.-max(dot(V,d),0.),3.);L+=vec3(.16,.42,.95)*f*(dl*.95+.05);gl_FragColor=vec4(L,1.);${TAIL}}`});
@@ -46,9 +46,11 @@ function globeTerrain(w){const k=w.seed+'_'+((w.opt&&w.opt.type)||'');if(k===gKe
  const S4=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]];for(let y=0;y<H*4;y++)for(let x=0;x<W*4;x++){let R1=0,G1=0,B1=0;const fx=x/4+(jn(x,y)-.5)*1.6,fy=y/4+(jn2(x,y)-.5)*1.6;for(const[ox,oy]of S4){let t=w.terr[clamp((fy+oy)|0,0,H-1)*W+(((fx+ox)|0)+W)%W];if(t<2)t=2;const q=TC[t];R1+=q[0];G1+=q[1];B1+=q[2]}const o=(y*W*4+x)*4;D[o]=R1/5;D[o+1]=G1/5;D[o+2]=B1/5;const h=hs(x/4-.375,y/4-.375);D[o+3]=clamp((h-.53)*4.2+.5,0,1)*255}
  gT.ter.needsUpdate=true}
 let ownT=9;
-function globeOwn(w,force,dt){ownT+=dt;if(!force&&ownT<.5)return;ownT=0;const I=gT.id.image.data,TI=gT.tint.image.data,L=gT.lt.image.data;L.fill(0);const cols=new Map();for(const c of w.civs){const v=new THREE.Color(hsl(c.h,72,56));cols.set(c.id,[v.getHexString(THREE.SRGBColorSpace)].map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)])[0])}
+function globeOwn(w,force,dt){ownT+=dt;if(!force&&ownT<.5)return;ownT=0;const I=gT.id.image.data,TI=gT.tint.image.data,L=gT.lt.image.data;L.fill(0);const cols=new Map();for(const c of w.civs){const q=CFG.mapa==='alianzas'?alOf(w,c.id):null,v=new THREE.Color(CFG.mapa==='alianzas'?q?hsl(q.h,80,56):'#6d7276':hsl(c.h,72,56));if(PFL.has(c.id))v.lerp(new THREE.Color('#fff'),.35+.35*Math.sin(PFL.get(c.id)*7));cols.set(c.id,[v.getHexString(THREE.SRGBColorSpace)].map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)])[0])}
  for(let i=0;i<N;i++){const o=w.own[i],k=i*4;if(o<0){I[k]=I[k+1]=I[k+2]=I[k+3]=0;continue}const c=cols.get(o)||[128,128,128];I[k]=(o+1)&255;I[k+1]=(o+1)>>8;I[k+2]=c[0];I[k+3]=c[1];TI[k+2]=c[2]}
- for(const c of w.civs){if(!c.alive)continue;const e=era(c);if(e<1)continue;c.cities.forEach((q,qi)=>{const x=q.i%W,y=q.i/W|0,R1=e>=6?3:e>=4?2:1,p=[0,.12,.2,.28,.36,.44,.7,.95,1,1][e];for(let dy=-R1;dy<=R1;dy++)for(let dx=-R1;dx<=R1;dx++){const yy=y+dy;if(yy<0||yy>=H)continue;const k=(yy*W+((x+dx+W)%W))*4,v=p*Math.max(0,1-Math.hypot(dx,dy)/(R1+.8))*(qi?.8:1.15);L[k]=Math.max(L[k],Math.min(255,v*255))}})}
+ // R: luces de noche · G: cuánto hay construido · B: campos
+ if(w.ub)for(let i=0;i<N;i++){const l=w.ub[i];if(!l)continue;const k=i*4,e=w.ue[i],on=w.own[i]>=0;if(l>1){L[k]=on?Math.min(255,[0,30,44,54,64,76,120,170,205,235][e]*(.55+l*.13)):0;L[k+1]=Math.min(255,60+l*39)}else L[k+2]=190}
+ for(const c of w.civs){if(!c.alive)continue;const e=era(c);if(e<1)continue;for(const q of c.cities){const k=q.i*4;L[k]=Math.max(L[k],[0,40,60,80,100,120,190,235,250,255][e]);L[k+1]=Math.max(L[k+1],120)}}
  gT.id.needsUpdate=gT.tint.needsUpdate=gT.lt.needsUpdate=true}
 function gTouch(){gc.idle=0}
 let gM=null,gS=null,gMoved=false;
@@ -57,7 +59,7 @@ function gMove(e,dx,dy){gTouch();if(gM==='rot'){if(!gMoved&&Math.hypot(e.clientX
 function gUp(e){if(gM==='rot'&&!gMoved&&e.type==='pointerup'&&menuOpen!=='title')globeTap(e.clientX,e.clientY);if(ptr.size===1){gM='rot';gMoved=true;gS={x:0,y:0}}else if(!ptr.size)gM=null}
 function globePick(px,py){const r=rayAt(px,py,gCam),o=r.origin,d=r.direction,b=o.dot(d),c=o.dot(o)-(GR+.15)**2,q=b*b-c;if(q<0)return-1;const t=-b-Math.sqrt(q),p=_v1.copy(o).addScaledVector(d,t).normalize();const la=Math.asin(p.y),lo=Math.atan2(p.x,p.z);const x=Math.floor((lo+Math.PI)/6.2832*W)%W,y=clamp(Math.floor((.5-la/Math.PI)*H),0,H-1);return y*W+x}
 function lookTile(i,td){const lo=((i%W+.5)/W)*6.2832-Math.PI,la=(.5-((i/W|0)+.5)/H)*Math.PI;let d=lo-gc.lon;d=Math.atan2(Math.sin(d),Math.cos(d));gc.fly={lon:gc.lon+d,lat:clamp(la,-1.3,1.3)};if(td)gc.td=td;gc.idle=0}
-function globeStep(rd,w){globeTerrain(w);globeOwn(w,false,rd);gc.idle+=rd;
+function globeStep(rd,w){globeTerrain(w);globeOwn(w,false,rd);pflStep(rd);lazosGlobe(w);gc.idle+=rd;
  if(gc.fly){const k=1-Math.exp(-rd*4);gc.lon+=(gc.fly.lon-gc.lon)*k;gc.lat+=(gc.fly.lat-gc.lat)*k;if(Math.abs(gc.fly.lon-gc.lon)<.002)gc.fly=null}
  else if(!ptr.size){gc.lon+=gc.vlon*rd;gc.lat=clamp(gc.lat+gc.vlat*rd,-1.35,1.35);const f=Math.exp(-rd*3);gc.vlon*=f;gc.vlat*=f;if(gc.idle>6||menuOpen==='title')gc.lon+=rd*.045}
  gc.dist+=(gc.td-gc.dist)*(1-Math.exp(-rd*4));const asp=innerWidth/innerHeight,fit=asp<.8?lerp(1.42,1,clamp((asp-.45)/.35,0,1)):1,D=GR+(gc.dist-GR)*fit;

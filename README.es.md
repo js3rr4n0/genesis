@@ -24,13 +24,21 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
   <img src="docs/ofrendas.jpg" width="24%" alt="Ofrendas en el altar y una vecina que llama al jugador">
   <img src="docs/tractor.jpg" width="24%" alt="Un tractor siembra frente a los puestos del mercado">
 </p>
+<p>
+  <img src="docs/metropolis.jpg" width="24%" alt="Una metrópoli de la Era Estelar con 336.821 personas, vista desde arriba">
+  <img src="docs/funeral.jpg" width="24%" alt="El cortejo fúnebre de un gobernante cruza la plaza">
+  <img src="docs/incendio.jpg" width="24%" alt="Una casa en llamas mientras el viento se lleva el humo">
+  <img src="docs/inundacion.jpg" width="24%" alt="Un bote de rescate lleno de vecinos en una calle inundada">
+</p>
 
 ## Qué tiene
 
 - **Un planeta entero en 3D y un solo mapa abierto.** Bajás donde quieras y vas de una ciudad a otra sin cortes, sobre un terreno continuo con costas, bosques, montañas y caminos.
+- **Ciudades sin tope.** Crecen manzana por manzana, del caserío a los rascacielos, hasta juntarse y poder cubrir el planeta. La población que ves es la que hay: cientos de miles de personas caminan, manejan y viven en esos edificios, y podés tocar a cualquiera.
+- **Países que hacen historia.** Cada uno tiene su bandera. Se alían, se unen, se dividen en países nuevos o intentan dominar el mundo entero, y todo eso también se lo podés ordenar. Las fronteras y los lazos entre aliados y enemigos se ven en el mapa.
 - **Territorios que se pelean.** Los pueblos crecen, mandan colonos a fundar ciudades, comercian con caravanas y se declaran guerras. Los ejércitos marchan de verdad por el mapa y las fronteras cambian; si un pueblo desaparece, quedan sus ruinas.
 - **Gobiernos que evolucionan**: del jefe de aldea a caciques, reyes, emperadores, cónsules, presidentes y dictadores, con un alcalde por ciudad. Hay herencias, elecciones con campaña y conteo de votos, protestas, disturbios y golpes de Estado.
-- **Noticias filmadas** cuando pasa algo grande, con el estilo de cada época: pregonero, gaceta, noticiero en blanco y negro o televisión en vivo.
+- **Noticias filmadas** cuando pasa algo grande, con el estilo de cada época: pregonero, gaceta, noticiero en blanco y negro o televisión en vivo. Lo que dice la noticia pasa de verdad: si muere un gobernante hay funeral, si lo echan se lo llevan escoltado, y los juramentos, las firmas de paz y las banderas nuevas se hacen en la plaza.
 - **Gente con vida propia.** Cada persona tiene carácter, necesidades, oficio, amigos, enemigos, secretos y biografía. Se enamoran, pelean, inventan, se rebelan y envejecen.
 - **Campo, ganado y pesca según la región.** Cada clima tiene sus cultivos y sus animales: cacao y búfalos en la selva, dátiles y camellos en el desierto, papa y llamas en las colinas. Los rebaños se reproducen, hay muelles y botes, y con los siglos llegan el riego y el tractor.
 - **Oficios que cambian con la época.** Carpinteros, médicos, maestros, vendedores, músicos y más, con sus talleres, escuelas y hospitales. Los guerreros se vuelven soldados, espadachines, guardias y, al final, policías.
@@ -38,9 +46,11 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o tocan en la plaza.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.
 - **38 descubrimientos en 10 eras**, cada uno investigado por pasos por un inventor al que podés ver trabajar.
-- **Un entorno vivo.** El fuego se propaga, los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
+- **Tecnología a la vista.** Los postes de luz, los tranvías y las antenas de radio dan paso a los celulares, los semáforos y las pantallas de noticias, y después a robots de reparto, trenes elevados y un ascensor espacial.
+- **Desastres con su propio ritmo.** Un incendio empieza con humo y una llama chica, tarda cerca de un minuto en tomar una casa y salta a la de al lado con el viento, salvo que lo frenen la lluvia, los vecinos con baldes o los bomberos. Si llueve demasiado se inundan las calles: la gente sube a los techos y salen botes a rescatarla. Un terremoto cerca de la costa puede traer un tsunami.
+- **Un entorno vivo.** Los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
 - **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
-- **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «firmen un tratado». Se interpretan en el teléfono, sin servidores ni servicios de IA.
+- **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». Se interpretan en el teléfono, sin servidores ni servicios de IA.
 - **Sin conexión y privado.** Sin cuenta, sin internet y sin anuncios. La partida se guarda en el dispositivo y se puede exportar.
 
 ## Cómo correrlo
@@ -67,8 +77,8 @@ La primera vez se crea una clave de firma que git ignora. Guardala: Android solo
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/sim` | Civilizaciones, terreno, ciudades, personas, oficios, economía, campo, comercio, religión, política, guerras y columnas, animales, clima, fuego, poderes e intérprete de órdenes |
-| `src/render` | Dibujo con Three.js: terreno por trozos, agua, edificios, follaje, personajes, efectos, cámara, planeta y mundo abierto |
+| `src/sim` | Civilizaciones, terreno, ciudades, personas, oficios, economía, campo, comercio, religión, política, guerras y columnas, ciudades que se expanden, alianzas, ceremonias, animales, clima, fuego, inundaciones, poderes e intérprete de órdenes |
+| `src/render` | Dibujo con Three.js: terreno por trozos, agua, edificios, follaje, personajes, multitudes, efectos, cámara, planeta y mundo abierto |
 | `src/ui` | Interfaz, noticias, íconos y audio generado |
 | `web` | Manifiesto, íconos y service worker de la versión web |
 | `android` | Envoltorio de Android y compilación |

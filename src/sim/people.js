@@ -1,6 +1,6 @@
 // Personas: personalidad, familia, gobierno, crimen, amor y rutina diaria.
 const JOBS={gather:'recolectando leña',build:'construyendo',farm:'cultivando el campo',hunt:'cazando',fish:'pescando',craft:'forjando metal',study:'estudiando',pray:'rezando en el templo',factory:'trabajando en la fábrica',herd:'cuidando el rebaño',wander:'paseando',sleep:'durmiendo',fire:'conversando junto al fuego',deliver:'llevando cosas a casa',play:'jugando',toddle:'siguiendo a su mamá',rest:'descansando',water:'apagando un incendio',eat:'juntando comida',meal:'comiendo',forage:'recolectando frutos',preach:'predicando tus palabras',listen:'escuchando al profeta',trade:'en el mercado',date:'en una cita',swim:'nadando a la orilla',leave:'yéndose del pueblo',worship:'adorando tu estatua',
- invent:'trabajando en su invento',stalk:'merodeando en las sombras',fight:'peleando',rebel:'en la rebelión',defend:'defendiendo al gobernante',rave:'diciendo cosas sin sentido',help:'ayudando a los demás',art:'haciendo arte en la plaza',steal:'robando',jailed:'en la cárcel',doomed:'llevado a la plaza para ser castigado',mourn:'llorando en el cementerio',cheer:'bailando en la fiesta',shelter:'refugiándose',warm:'buscando calor',drink:'yendo a tomar agua',fightA:'enfrentando a un animal',chat:'charlando con un vecino',flee:'huyendo',vote:'votando',speech:'dando un discurso',protest:'protestando',riot:'en los disturbios'};
+ invent:'trabajando en su invento',stalk:'merodeando en las sombras',fight:'peleando',rebel:'en la rebelión',defend:'defendiendo al gobernante',rave:'diciendo cosas sin sentido',help:'ayudando a los demás',art:'haciendo arte en la plaza',steal:'robando',jailed:'en la cárcel',doomed:'llevado a la plaza para ser castigado',mourn:'llorando en el cementerio',cheer:'bailando en la fiesta',shelter:'refugiándose',warm:'buscando calor',drink:'yendo a tomar agua',fightA:'enfrentando a un animal',chat:'charlando con un vecino',flee:'huyendo',techo:'a salvo del agua',bote:'en un bote de rescate',remo:'rescatando gente en bote',vote:'votando',speech:'dando un discurso',protest:'protestando',riot:'en los disturbios'};
 const STEPS=[['juntar ramas secas y yesca','frotar dos palos sin parar','soplar la brasa con cuidado'],['buscar piedras duras','golpear piedra contra piedra','afilar el borde'],['imitar sonidos','ponerle nombre a las cosas','contar historias'],['estudiar las huellas','planear la emboscada','cazar en grupo'],['curtir pieles','coser con hueso y tendón','probarse la ropa'],
  ['buscar arcilla en el río','moldear vasijas','cocerlas en el fuego'],['juntar semillas','remover la tierra','regar y esperar la cosecha'],['dar de comer a animales salvajes','construir un corral','criar a las crías'],['dibujar símbolos en barro','acordar qué significa cada uno','escribir la primera historia'],['cortar un tronco redondo','tallar el eje','armar el primer carro'],
  ['buscar mineral verde de cobre','fundir cobre con estaño','verter en moldes'],['contar con piedritas','inventar los números','medir los campos'],['ahuecar un tronco','tejer una vela','probarlo en el agua'],['construir un horno más caliente','fundir el mineral rojo','martillar el hierro al rojo vivo'],['hacerse preguntas','discutir en la plaza','escribir las reglas del pensamiento'],
@@ -17,7 +17,9 @@ function traits(p1,p2){const r=rnd,m=(k,d)=>p1&&p2?(p1.tr[k]+p2.tr[k])/2+(r()-.5
  return{k:clamp(m('k',()=>(r()+r()+r())/1.5-1),-1,1),amb:clamp(m('amb',r),0,1),brave:clamp(m('brave',r),0,1),san:clamp(.55+r()*.45,0,1),iq:clamp(m('iq',r),0,1),tmp:clamp(m('tmp',r),0,1)}}
 function bio(a,t){a.bio.unshift({g:a.age,t});if(a.bio.length>16)a.bio.length=16}
 function emo(a,k,l){a.emo={k,l:l||2.5}}
-function evt(w,c,t,major){Z.news=Z.news||[];Z.news.unshift(t);if(Z.news.length>8)Z.news.length=8;const e={t,l:6};if(Z.banner)(Z.bq=Z.bq||[]).push(e);else Z.banner=e;clog(w,c,`En ${Z.city.n}: ${t}`);if(major)wlog(w,`En ${Z.city.n} (los ${c.name}): ${t}`,c)}
+// después de dos puntos va minúscula, salvo que empiece con un nombre propio
+function tras2p(t,w){const p=t.split(/[ ,:.]/)[0];if(!/^[A-ZÁÉÍÓÚ]/.test(p)||Z.ppl.some(a=>a.name===p||a.fam===p)||Z.city.n===p||w.civs.some(q=>q.name===p||q.cities.some(k=>k.n===p)))return t;return t[0].toLowerCase()+t.slice(1)}
+function evt(w,c,t,major){Z.news=Z.news||[];Z.news.unshift(t);if(Z.news.length>8)Z.news.length=8;const e={t,l:6};if(Z.banner)(Z.bq=Z.bq||[]).push(e);else Z.banner=e;const tm=tras2p(t,w);clog(w,c,`En ${Z.city.n}: ${tm}`);if(major)wlog(w,`En ${Z.city.n} (los ${c.name}): ${tm}`,c)}
 let roleName=roleName_;function roleName_(a){const t=title(a);if(t)return t;if(a.jail)return gx(a,'preso','presa');
  return{guardia:'guardia',inventor:gx(a,'inventor','inventora'),loco:gx(a,'loco','loca'),santo:gx(a,'santo','santa'),artista:'artista'}[a.role]||''}
 function mkP(c,o){const r=rnd,sex=o.sex||(r()<.5?'f':'m');
@@ -58,9 +60,10 @@ function die(a,cause){const i=Z.ppl.indexOf(a);if(i<0)return;Z.ppl.splice(i,1);
  const pt=partnerOf(a);if(pt){pt.partner=null;pt.bub={t:`Adiós, ${a.name}…`,l:4}}
  relatives(a).forEach(k=>{k.mourn=3;k.mood-=.6;k.tr.san-=.12;emo(k,'sad',4);if(!k.bub)k.bub={t:pick(['Te voy a extrañar','Adiós…','¿Por qué?']),l:3.5};bio(k,`perdió a ${a.name} (${cause})`)});
  Z.ppl.forEach(k=>{if(k.amig&&k.amig.includes(a.id)){k.amig=k.amig.filter(i=>i!==a.id);k.mood-=.3;emo(k,'sad',3)}});if(/rayo|meteor|fulmin|asesin|ejecut|quemad|atacad|ahogad|pelea|rebeli/.test(cause))Z.dying=(Z.dying||[]).concat({a,t:1.6});sfx('muerte');
- if(!Z.cem){const s=freeSlot('cem');Z.cem=s?{x:s.x,y:s.y}:{x:PX+60,y:PY+40};clearTrees(Z.cem.x,Z.cem.y)}
+ if(!Z.cem){const s=freeSlot('cem');Z.cem=s?{x:s.x,y:s.y}:{x:PX+60,y:PY+40};clearTrees(Z.cem.x,Z.cem.y,'cem')}
  const n=Z.graves.length%18,gx2=Z.cem.x-12+(n%6)*5,gy=Z.cem.y-13+((n/6|0))*6;
- if(a.boat)boatOff(a);inherit(a);if(Z.graves.length>=18)Z.graves.shift();Z.graves.push({x:gx2,y:gy,name:a.name+' '+a.fam,age:a.age,cause,e:Z.e,fl:Math.random()<.5,bio:a.bio.slice(0,6),id:a.id,par:a.par,pt:a.partner,a0:{...a,obj:null,bub:null,emo:null,path:null,boat:null,_r:undefined}});if(Z.graves.length>9)delete Z.graves[Z.graves.length-10].a0;
+ if(a.boat)boatOff(a);inherit(a);const lid_=!!(Z.gov&&(Z.gov.l===a.id||Z.gov.m===a.id)),fam_=relatives(a).map(k=>k.id);if(Z.graves.length>=18)Z.graves.shift();Z.graves.push({x:gx2,y:gy,name:a.name+' '+a.fam,age:a.age,cause,e:Z.e,fl:Math.random()<.5,bio:a.bio.slice(0,6),id:a.id,par:a.par,pt:a.partner,a0:{...a,obj:null,bub:null,emo:null,path:null,boat:null,_r:undefined}});if(Z.graves.length>9)delete Z.graves[Z.graves.length-10].a0;
+ {const g=Z.graves[Z.graves.length-1],viol=!/^(vejez|enfermedad)/.test(cause);if(!Z.siege&&!Z.reb&&!Z.riot&&!Z.fl&&(lid_||selP===a||['inventor','santo'].includes(a.role)||a.prophet>0||!(Z.t-(Z.acT||-99)<75)&&rnd()<(viol?.4:.16))&&!(Z.aq||[]).some(q=>q.k==='funeral')&&!actoOn('funeral')){g.fn=1;Z.dead_={n:a.name+' '+a.fam,a:a.age,cause,lid:lid_?1:0,fam:fam_,g};actoCola(Z,'funeral',Z.dead_)}else Z.dead_=null}
  if(Z.gov&&Z.gov.l===a.id){Z.gov.old={id:a.id,par:a.par,pt:a.partner,name:a.name,fam:a.fam};Z.gov.l=null;Z.gov.tyr=0;leaderDied(a,cause)}if(Z.gov&&Z.gov.m===a.id)Z.gov.m=null;if(Z.inv===a.id)Z.inv=null;
  if(selP===a){selP=null;follow=false;toast(`${a.name} ${a.fam} murió (${cause}).`)}if(held===a)held=null;if(pairA===a)pairA=null}
 function birth(c,m){const pt=partnerOf(m);const b=mkP(c,{age:0,fam:pt&&pt.sex==='m'?pt.fam:m.fam,par:[m.id,pt?pt.id:-1],p1:m,p2:pt,home:m.home,x:m.x+2,y:m.y+1});
@@ -95,13 +98,13 @@ function resolveReb(w,c){const R0=Z.reb;Z.reb=null;const reb=R0.ids.map(byId).fi
  const rp=reb.reduce((s,a)=>s+a.tr.brave+.5,0)*(.6+rnd()*.8),gp=gu.length*1.7+(L?1.2:0)+rnd()*2;
  Z.ppl.forEach(a=>{if(a.carry==='torch')a.carry=null;a.st='idle'});
  if(rp>gp){gu.forEach(g=>{if(rnd()<.35)die(g,'en la rebelión');else{g.role=null;bio(g,'se rindió ante los rebeldes')}});
-  if(L){if(rnd()<.5){bio(L,'fue derrocad'+gx(L,'o','a'));die(L,`derrocad${gx(L,'o','a')} por los rebeldes`)}else{bio(L,'fue derrocad'+gx(L,'o','a')+' y expulsad'+gx(L,'o','a'));L.job='leave';L.st='walk';go(L,exitX(L),RY+3,0)}}
-  Z.gov={l:chief?chief.id:null,m:Z.gov.m,ms:Z.gov.ms,tyr:0,un:.1,since:Z.yr};const cap=isCap(c,Z.ci);if(cap&&Z.e>=5)setGov(w,c,chief&&chief.tr.k<-.2&&chief.tr.amb>.6?'dictadura':'democracia','revolucion');if(chief){bio(chief,`lideró la rebelión y se convirtió en ${title(chief)}`);emo(chief,'!',4);if(cap)gvOf(c).l={n:chief.name,f:chief.fam,s:chief.sex,a:chief.age};if(cap&&gvOf(c).t==='dictadura')Z.gov.tyr=1}
+  if(L){if(rnd()<.5){bio(L,'fue derrocad'+gx(L,'o','a'));die(L,`derrocad${gx(L,'o','a')} por los rebeldes`)}else{actoCola(Z,'caida',{L,how:'rebelion'})}}
+  Z.gov={l:chief?chief.id:null,m:Z.gov.m,ms:Z.gov.ms,tyr:0,un:.1,since:Z.yr};const cap=isCap(c,Z.ci);if(cap&&Z.e>=5)setGov(w,c,chief&&chief.tr.k<-.2&&chief.tr.amb>.6?'dictadura':'democracia','revolucion',L);else if(L)news_('revolucion',`Cayó ${L.name} ${L.fam}`,`El pueblo de ${Z.city.n} lo sacó del poder`.replace('lo sacó',gx(L,'lo sacó','la sacó')),{w,ci:Z.ci,c,old:L});if(chief){bio(chief,`lideró la rebelión y se convirtió en ${title(chief)}`);emo(chief,'!',4);if(cap)gvOf(c).l={n:chief.name,f:chief.fam,s:chief.sex,a:chief.age};if(cap&&gvOf(c).t==='dictadura')Z.gov.tyr=1}
   reb.forEach(a=>{a.mood+=.5;emo(a,'note')});evt(w,c,`¡Los rebeldes ganaron! ${L?L.name+' cayó. ':''}${chief?chief.name+' gobierna ahora':''}`,1);c.tr.co=Math.min(1,c.tr.co+.05)}
  else{reb.slice(0,2).forEach(a=>{if(rnd()<.5)die(a,'en la rebelión')});if(chief&&Z.ppl.includes(chief))execute(w,c,chief,L||{name:'el gobierno'},'liderar la rebelión');Z.gov.un=.35;
   reb.forEach(a=>{a.mood-=.5;emo(a,'sad')});evt(w,c,`La rebelión fracasó. ${L?L.name:'El gobierno'} sigue en el poder.`,1)}}
 const DRM=()=>[0,1,1.8][CFG.drama];
-function leaderDied(a,cause){const c=curZC(),w=Z.w;if(!c)return;const g=gvOf(c);if(isCap(c,Z.ci)&&Z.e>=2)news_('luto',`Murió ${a.name} ${a.fam}`,`Gobernaba a los ${c.name}. Causa: ${cause}`,{w,ci:Z.ci,c,min:1})}
+function leaderDied(a,cause){const c=curZC(),w=Z.w;if(!c)return;const g=gvOf(c);if(isCap(c,Z.ci)&&Z.e>=2)news_('luto',`Murió ${a.name} ${a.fam}`,`Gobernaba a los ${c.name}. Causa: ${cause}`,{w,ci:Z.ci,c,dead:Z.dead_||{n:a.name+' '+a.fam,a:a.age,cause,lid:1,fam:[]}})}
 function socialYear(w,c){
  govYear(w,c);const G=Z.gov,adults=Z.ppl.filter(a=>a.age>=16&&!a.jail&&!a.doom);
  // crimen, amor, locura
@@ -117,7 +120,7 @@ function socialYear(w,c){
   if(a.aff&&pt&&rnd()<.4){const o=byId(a.aff);a.aff=null;if(o){pt.foes.push(o.id,a.id);pt.mood-=.7;emo(pt,'anger',4);pt.bub={t:pick(['¡Me engañaste!','¡Con razón llegabas tarde!','¡Fuera de mi casa!']),l:4};bio(pt,`descubrió que ${a.name} l${gx(pt,'o','a')} engañaba con ${o.name}`);pt.partner=null;a.partner=null;evt(w,c,`Escándalo: ${pt.name} descubrió que ${a.name} l${gx(pt,'o','a')} engañaba con ${o.name}`);if(!partnerOf(o)&&rnd()<.5)pairUp(a,o)}}
   a.tr.san=clamp(a.tr.san-rnd()*.012+(a.mood>.3?.01:0),0,1);a.mood*=.8;if(a.mourn>0)a.mourn--;
   if(a.tr.san<.2&&a.role!=='loco'){a.role='loco';bio(a,'perdió la razón');evt(w,c,`${a.name} ${a.fam} perdió la razón`)}
-  if(a.role==='loco'&&a.tr.k<-.1&&rnd()<.12*DRM()){const b=pick(Z.bld.filter(b=>b.prog>=.5&&!FLAT[b.ty]));if(b){b.burn=.1;a.bub={t:'¡Que arda todo!',l:3};bio(a,`le prendió fuego a ${BN[b.ty].toLowerCase()}`);evt(w,c,`${a.name}, ${gx(a,'el loco','la loca')}, incendió ${BN[b.ty].toLowerCase()==='casa'?'una casa':'un edificio'}`)}}
+  if(a.role==='loco'&&a.tr.k<-.1&&rnd()<.12*DRM()){const b=pick(Z.bld.filter(b=>b.prog>=.5&&!FLAT[b.ty]));if(b){prende(b,.05);a.bub={t:'¡Que arda todo!',l:3};bio(a,`le prendió fuego a ${BN[b.ty].toLowerCase()}`);evt(w,c,`${a.name}, ${gx(a,'el loco','la loca')}, incendió ${BN[b.ty].toLowerCase()==='casa'?'una casa':'un edificio'}`)}}
   if(!a.role&&a.tr.k>.8&&a.age>=25&&Z.ppl.filter(x=>x.role==='santo').length<2){a.role='santo';bio(a,`es conocid${gx(a,'o','a')} por su bondad`)}
   if(!a.role&&a.tr.iq>.6&&a.tr.tmp<.6&&rnd()<.03&&Z.ppl.filter(x=>x.role==='artista').length<adults.length*.06){a.role='artista';bio(a,'se dedicó al arte')}}
  if(!Z.inv||!byId(Z.inv)){const i=adults.filter(a=>a.tr.san>.3&&a.id!==G.l&&a.role!=='guardia').sort((a,b)=>b.tr.iq-a.tr.iq)[0];if(i){Z.inv=i.id;i.role='inventor';bio(i,`se volvió ${gx(i,'el inventor','la inventora')} del pueblo`)}}
@@ -181,13 +184,13 @@ function think(a,c){
  if(a.role==='guardia'&&rnd()<(Z.gov.tyr?.5:.16)){const L=byId(Z.gov.l);a.job='defend';go(a,(L?L.x:PX)+(rnd()-.5)*14,(L?L.y:PY)+(rnd()-.5)*6,3);return}
  const pr=Z.ppl.find(x=>x.prophet>0&&x.job==='preach'&&x.st==='work');
  if(pr&&rnd()<.55){const an=rnd()*6.28;a.job='listen';go(a,pr.x+Math.cos(an)*12,pr.y+Math.sin(an)*6+2,4);return}
- const burning=Z.bld.filter(o=>o.burn>0).concat(Z.trees.filter(o=>o.burn>0));
- if(burning.length&&rnd()<(a.tr.brave*.5+.4)){const well=Z.bld.find(b=>b.ty==='well'&&b.prog>=1),src=well?{x:well.x+5,y:well.y+2}:nearest(Z.shore,a);
+ const burning=Z.bld.filter(o=>o.burn>.1).concat(Z.trees.filter(o=>o.burn>.18));
+ if(burning.length&&!Z.fl&&rnd()<(a.tr.brave*.5+.4)&&Z.ppl.reduce((n,q)=>n+(q.job==='water'?1:0),0)<Math.min(18,5+burning.length*3)){const well=Z.bld.find(b=>b.ty==='well'&&b.prog>=1),src=well?{x:well.x+5,y:well.y+2}:nearest(Z.shore,a);
   if(src){a.job='water';a.obj=nearest(burning,a);a.ph=0;go(a,src.x,src.y,1);return}}
  if(Z.food.length&&rnd()<.6){const f=nearest(Z.food,a);a.job='eat';a.obj=f;go(a,f.x+(rnd()-.5)*6,f.y+2,1);return}
  if(vidaJob(a,c))return;
  const alto=e>=3&&(a.id===Z.gov.l||a.id===Z.gov.m)?.04:1,MANO={build:1,gather:1,forage:1,farm:1,herd:1,fish:1,factory:1,craft:1},opts=[],add=(j,wt)=>{if(MANO[j])wt*=alto;if(wt>0)opts.push([j,wt])}; // los que mandan casi no hacen trabajo manual
- const sites=Z.bld.filter(b=>b.prog<1),tz=Z.trees.filter(t=>t.hp>0&&t.hp<99&&!t.burn),of=ty=>Z.bld.filter(b=>b.ty===ty&&b.prog>=1);
+ const sites=Z.bld.filter(b=>b.prog<1&&!(b.burn>0)&&!(b.hu>12)),tz=Z.trees.filter(t=>t.hp>0&&t.hp<99&&!t.burn),of=ty=>Z.bld.filter(b=>b.ty===ty&&b.prog>=1);
  const hun=Z.stock.food<Z.ppl.length?2.2:Z.stock.food<Z.ppl.length*2?1.3:.7,wd=e<6&&Z.stock.wood<8;const by=Z.trees.filter(t=>t.k==='bush'&&t.hp>0);
  add('build',sites.length&&!wd?6:0);add('gather',tz.length?(wd?7:e<1?1.6:e<6?1.1:.2):0);add('forage',e<6&&by.length&&a.age>=8?1.1*hun:0);
  const hz=Z.an.filter(q=>!q.dead&&!isDom(q)&&!AN[q.k].swim&&(!AN[q.k].pred||a.tr.brave>.5)&&Math.hypot(q.x-a.x,q.y-a.y)<200);add('hunt',hz.length&&a.age>=14?(has(c,3)?2.2:.9)*hun*(1+(a.sks&&a.sks.hunt||0)*.05):0);add('farm',of('field').length?3.6*hun*(1+(a.sks&&a.sks.farm||0)*.05):0);
@@ -227,8 +230,8 @@ function finish(a,c,w){
  if(j==='fight'){if(o&&Z.ppl.includes(o)&&Math.hypot(o.x-a.x,o.y-a.y)<9)fight(w,c,a,o);a.st='idle';return}
  if(j==='steal'){const v=o;a.plan=null;a.carry='food';if(v){bio(a,`le robó a ${v.name}`);if(rnd()<.35){if(!v.foes.includes(a.id))v.foes.push(a.id);punish(w,c,a,`robarle a ${v.name}`,3);a.carry=null;return}}}
  if(j==='water'){if(a.ph===0){a.carry='water';a.ph=1;if(o)go(a,o.x+(o.ty?-8:-4),o.y+2,.7);else a.st='idle';return}
-  if(o&&o.cell!=null){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j2=o.cell+dy*GW+dx;if(j2>=0&&j2<Z.fg.length)Z.fg[j2]=Math.max(0,Z.fg[j2]-.6)}for(let i=0;i<8;i++)Z.parts.push({x:o.x,y:o.y,h:4,vx:(rnd()-.5)*20,vy:-10-rnd()*10,l:.5,c:'#8fd0ff',s:1,g:40})}
-  else if(o&&o.burn>0){o.burn=Math.max(0,o.burn-.35);for(let i=0;i<8;i++)Z.parts.push({x:o.x,y:o.y,h:6,vx:(rnd()-.5)*20,vy:-10-rnd()*10,l:.5,c:'#8fd0ff',s:1,g:40});if(o.burn<=0)Z.parts.push({x:o.x,y:o.y,h:10,vx:0,vy:-6,l:2,c:'#bbbbbb',s:2,g:0,sm:1})}
+  if(o&&o.cell!=null){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j2=o.cell+dy*GW+dx;if(j2>=0&&j2<Z.fg.length)Z.fg[j2]=Math.max(0,Z.fg[j2]-.4)}for(let i=0;i<8;i++)Z.parts.push({x:o.x,y:o.y,h:4,vx:(rnd()-.5)*20,vy:-10-rnd()*10,l:.5,c:'#8fd0ff',s:1,g:40})}
+  else if(o&&o.burn>0){o.burn=Math.max(0,o.burn-(Z.e<2?.055:Z.e<5?.07:.09)*(1.3-o.burn));for(let i=0;i<8;i++)Z.parts.push({x:o.x,y:o.y,h:6,vx:(rnd()-.5)*20,vy:-10-rnd()*10,l:.5,c:'#8fd0ff',s:1,g:40});if(o.burn<=0)Z.parts.push({x:o.x,y:o.y,h:10,vx:0,vy:-6,l:2,c:'#bbbbbb',s:2,g:0,sm:1})}
   a.carry=null;a.st='idle';return}
  if(j==='invent'){if(a.ph===0){a.carry='mat';a.ph=1;go(a,WX+5,WY+2,6);return}a.carry=null;c.rp+=cost(c)*.004;puff(WX,WY,'#fff3a0',6,8);a.st='idle';return}
  if(j==='help'&&o&&Z.ppl.includes(o)){o.mood+=.4;if(o.sick&&rnd()<.4)o.sick=0;o.bub={t:'Gracias…',l:2.5};a.bub={t:pick(['Todo va a estar bien','No estás solo','Tomá, comé algo']),l:2.5};emo(o,'heart')}
@@ -256,7 +259,7 @@ function finish(a,c,w){
 function upd(a,dt,c,w){
  if(a.fly>0)return;
  if(a.forceT>0)a.forceT-=dt;if(a.rT>0&&(a.rT-=dt)<=0)a.bub={t:a.rTxt,l:2.6};if(a.bub&&(a.bub.l-=dt)<=0)a.bub=null;if(a.emo&&(a.emo.l-=dt)<=0)a.emo=null;if(a.bless>0)a.bless-=dt;
- if(a.held)return;
+ if(a.held)return;if(a.ac){actoUpd(a,dt);return}if((Z.fl||a.rf||a.tc)&&flPers(a,dt,c,w))return;
  if(a.st==='idle')return think(a,c);
  if(a.st==='walk'){
   if((a.job==='hunt'||a.job==='fightA')&&a.obj&&Z.an.includes(a.obj)){const o=a.obj;a.tx=o.x;a.ty=o.y;if(!o.dead&&Math.hypot(o.x-a.x,o.y-a.y)<rangeOf(c)){a.st='work';a.t=.4;a.dir=o.x<a.x?-1:1;return}}

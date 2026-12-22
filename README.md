@@ -24,13 +24,21 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
   <img src="docs/ofrendas.jpg" width="24%" alt="Offerings on the altar and a neighbour calling the player">
   <img src="docs/tractor.jpg" width="24%" alt="A tractor sowing in front of the market stalls">
 </p>
+<p>
+  <img src="docs/metropolis.jpg" width="24%" alt="A star-age metropolis of 336,821 people seen from above">
+  <img src="docs/funeral.jpg" width="24%" alt="A ruler's funeral procession crossing the square">
+  <img src="docs/incendio.jpg" width="24%" alt="A house on fire while the smoke drifts with the wind">
+  <img src="docs/inundacion.jpg" width="24%" alt="A rescue boat full of neighbours in a flooded street">
+</p>
 
 ## What it does
 
 - **A whole 3D planet and one open map.** Go down anywhere and travel from city to city without loading screens, over continuous terrain with coasts, forests, mountains and roads.
+- **Cities without a limit.** They grow block by block, from hamlets to skyscrapers, until they merge and can cover the planet. The population shown is the population there is: hundreds of thousands of people walk, drive and live in those buildings, and you can tap any of them.
+- **Countries that make and break history.** Each one has its own flag. They form alliances, merge, split into new countries or try to rule the whole world, and you can order any of it. Borders and ties between allies and enemies are drawn on the map.
 - **Territories that fight.** Civilizations grow, send settlers to found cities, trade by caravan and declare war. Armies really march across the map and borders move; when a people disappears, its ruins remain.
 - **Governments that evolve**, from village chief to caciques, kings, emperors, consuls, presidents and dictators, with a mayor in every city. There are successions, elections with campaigns and vote counts, protests, riots and coups.
-- **Filmed news** when something big happens, styled for its era: town crier, gazette, black-and-white newsreel or live television.
+- **Filmed news** when something big happens, styled for its era: town crier, gazette, black-and-white newsreel or live television. What the news says really happens: a ruler's death brings a funeral, a coup takes them away under guard, and oaths, peace signings and new flags take place in the square.
 - **People with lives.** Each villager has a personality, needs, a trade, friends, enemies, secrets and a biography. They fall in love, fight, invent, rebel and grow old.
 - **Farming, livestock and fishing by region.** Every climate has its own crops and animals: cacao and buffalo in the jungle, dates and camels in the desert, potatoes and llamas in the hills. Herds breed, there are piers and boats, and over the centuries irrigation and tractors arrive.
 - **Trades that change with the era.** Carpenters, doctors, teachers, vendors, musicians and more, with their workshops, schools and hospitals. Warriors become soldiers, swordsmen, guards and, eventually, police.
@@ -38,9 +46,11 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.
-- **A living environment.** Fire spreads, lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
+- **Technology you can see.** Power lines, trams and radio masts give way to phones, traffic lights and news screens, then to delivery robots, maglev trains and a space elevator.
+- **Disasters with their own pace.** A fire starts as smoke and a small flame, takes about a minute to engulf a house and jumps to the next one with the wind, unless rain, neighbours with buckets or the fire brigade stop it. After too much rain the streets flood: people climb to the roofs and boats go out to rescue them. An earthquake near the coast can bring a tsunami.
+- **A living environment.** Lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
 - **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
-- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "firmen un tratado". They are parsed locally, with no server or AI service.
+- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "hagan una alianza", "que baje el agua". They are parsed locally, with no server or AI service.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.
@@ -69,8 +79,8 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 
 | Folder | Contents |
 | --- | --- |
-| `src/sim` | Civilizations, terrain, cities, people, trades, economy, farming, commerce, religion, politics, wars and marching columns, animals, weather, fire, powers and the command parser |
-| `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, effects, camera, planet and open world |
+| `src/sim` | Civilizations, terrain, cities, people, trades, economy, farming, commerce, religion, politics, wars and marching columns, cities that expand, alliances, ceremonies, animals, weather, fire, floods, powers and the command parser |
+| `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, crowds, effects, camera, planet and open world |
 | `src/ui` | Interface, news scenes, icons and procedural audio |
 | `web` | Manifest, icons and service worker for the web version |
 | `android` | Android wrapper and build script |

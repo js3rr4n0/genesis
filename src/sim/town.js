@@ -74,14 +74,14 @@ function applyEdit(e){const w=Z.w,rx=e.r;w.ed.push({x:Math.round(e.x+Z.ox),y:Mat
  if(e.k==='agua'){Z.bld.filter(b=>Math.hypot(b.x-e.x,b.y-7-e.y)<rx).forEach(b=>{Z.bld.splice(Z.bld.indexOf(b),1)});Z.food=Z.food.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)>rx)}
  Z.slots.forEach(s=>{if(Math.hypot(s.x-e.x,s.y-7-e.y)<rx+9&&(e.k==='agua'||e.k==='monte'))s.u=1});
  if(Z.fuel)for(let i=0;i<GW*GH;i++)Z.fuel[i]=Math.min(Z.fuel[i],FUEL[Z.cell[i]]||0)||FUEL[Z.cell[i]]||0;navBuild()}
-function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves,of:(z.of||[]).slice(-40),herd:z.an.filter(q=>q.fm&&!q.dead).map(q=>[q.k,q.sx,Math.round((q.g==null?1:q.g)*100)/100]),bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
-  ppl:z.ppl.map(a=>({...a,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,obj:null,bub:null,emo:null,held:0,fly:0,in:0,st:'idle',path:null,boat:null,yo:undefined,hd0:undefined,look:null,jl:null,clq:0,dk:0,_r:undefined,job:a.job==='leave'?'leave':null,carry:null,plan:a.plan}))};
+function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves.map(g=>({...g,fn:0})),of:(z.of||[]).slice(-40),herd:z.an.filter(q=>q.fm&&!q.dead).map(q=>[q.k,q.sx,Math.round((q.g==null?1:q.g)*100)/100]),bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
+  ppl:z.ppl.filter(a=>!a.tmp).map(a=>({...a,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,obj:null,bub:null,emo:null,held:0,fly:0,in:0,st:'idle',path:null,boat:null,yo:undefined,hd0:undefined,look:null,jl:null,clq:0,dk:0,ac:0,at:null,negro:0,cor:0,rf:null,tc:null,_r:undefined,job:a.job==='leave'?'leave':null,carry:null,plan:a.plan}))};
  const ks=Object.keys(S.sc).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(9).forEach(k=>delete S.sc[k])}
 const slotY=b=>{for(const s of Z.slots)if(s.x===b.x&&s.y===b.y)return s.hh;return Math.max(1.2,fieldH(b.x+Z.ox,b.y-6+Z.oy))};
 function freeSlot(ty){const f=Z.slots.filter(s=>!s.u);if(!f.length)return null;
  const s=ty==='pad'||ty==='cem'?f[f.length-1]:(ty==='field'||ty==='pen')?(f.find(s=>Z.slots.indexOf(s)>=6)||f[0]):f[0];s.u=1;return s}
 const YARD={temple:15,escuela:13,cuartel:14,taberna:12,hospital:9,taller:9,market:6}; // patio al frente de cada edificio
-function clearTrees(x,y,ty){const n=Z.trees.length,f=YARD[ty]||6;Z.trees=Z.trees.filter(t=>!(Math.abs(t.x-x)<13&&t.y<y+f&&t.y>y-18));if(Z.trees.length!==n)Z.treeVer++}
+function clearTrees(x,y,ty){const n=Z.trees.length,f=ty==='cem'?24:YARD[ty]||6,r=ty==='cem'?24:13,u=ty==='cem'?26:18;Z.trees=Z.trees.filter(t=>!(Math.abs(t.x-x)<r&&t.y<y+f&&t.y>y-u));if(Z.trees.length!==n)Z.treeVer++}
 function homes(){return Z.bld.filter(b=>b.ty==='home')}
 function homeOf(a){const h=homes();return h.length?h[a.home%h.length]:null}
 const byId=id=>Z.ppl.find(a=>a.id===id);

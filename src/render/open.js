@@ -9,7 +9,7 @@ function nearZ(r){if(_nk!==TR.frame){_nk=TR.frame;_nz=[...zones.values()];for(co
 function zoneAt(X,Y){for(const z of zones.values())if(z.live&&X>=z.ox&&X<=z.ox+SW&&Y>=z.oy&&Y<=z.oy+SH)return z;return null}
 function setActive(z){if(!z||z===Z)return;if(held){held.held=0;held=null}Z=z;sel=z.cid;const c=z.w.M.get(z.cid);cityIx=Math.max(0,c?c.cities.findIndex(q=>q.i===z.ci):0);
  if(selP&&!z.ppl.includes(selP))selP=null;if(selB&&!z.bld.includes(selB))selB=null;if(selA&&!z.an.includes(selA))selA=null;if(pairA&&!z.ppl.includes(pairA))pairA=null;selG=null;OP.sw=4;(OP.vis=OP.vis||new Set()).add(z.ci);if(OP.vis.size>=5)hito('camino');ringM.visible=false;lastBan=z.banner;if(!sheetK)renderSoon();else if(['ficha','tumba'].includes(sheetK)&&!selP)closeSheet(1)}
-function sleepZone(z){if(!z.live)return;z.live=false;snapZ(z);z.Zn=0}
+function sleepZone(z){if(!z.live)return;z.acto=null;z.aq=null;if(z.fl){z.fl=null;for(const a of z.ppl){a.rf=null;a.tc=null;a.in=0}for(const b of z.bld)b.rn=0}z.bomb=null;z.tsu=0;for(const g of z.graves)g.fn=0;for(const a of z.ppl){a.ac=0;a.negro=0}z.ppl=z.ppl.filter(a=>!a.tmp);z.live=false;snapZ(z);z.Zn=0}
 function dropZone(z){if(z.live||z.lived)snapZ(z);dropRoad(z);zones.delete(z.ci);if(ruinM.has(z))ruinM.delete(z)}
 function closeWorld(){for(const z of [...zones.values()])dropZone(z);zones.clear();Z=null}
 const ruinM=new Map();
@@ -64,7 +64,7 @@ function colFolk(w,q){const c=w.M.get(q.c),o=w.M.get(q.o);if(!q.ps)Object.define
  if(q.ps.length!==q.n&&c){while(q.ps.length<q.n)q.ps.push(mkSold(c,q.k==='escaramuza'?'guerra':q.k,q.ps.length,9e5+q.id*64+q.ps.length));while(q.ps.length>q.n){const a=q.ps.pop();if(q.st==='batalla')q.fa.push(a)}}
  const m=q.st==='batalla'?q.m||0:0;if(q.ds.length!==m&&o){while(q.ds.length<m)q.ds.push(mkSold(o,'guerra',q.ds.length,9e5+q.id*64+32+q.ds.length));while(q.ds.length>m){const a=q.ds.pop();if(q.st==='batalla')q.fa.push(a)}}if(q.st!=='batalla'&&q.fa.length)q.fa.length=0}
 const hWalk=(x,y)=>Math.max(gH(x,y),0);
-function drawColumns(rd,w){pegB.n=pegH.n=0;const L=[],big=1+sst(170,900,cam.dist)*3.4,sd=rd*SMUL[speed];let bud=Q.lod>100?70:Q.lod>50?46:26;
+function drawColumns(rd,w){pegB.n=pegH.n=0;const L=[],big=1+sst(170,900,cam.dist)*3.4,sd=rd*smul();let bud=Q.lod>100?70:Q.lod>50?46:26;
  for(const q of w.cols||[]){if(q.st==='choque')continue;const p=colPos(w,q);if(!p)continue;const d=Math.hypot(p.x-cam.x,p.y-cam.y);if(d>cam.dist*2+420)continue;_sp.center.set(p.x,6,p.y);_sp.radius=60;if(!_pf.intersectsSphere(_sp))continue;L.push([d,q,p])}
  L.sort((a,b)=>a[0]-b[0]);
  for(const[d,q,p]of L){const c=w.M.get(q.c),o=w.M.get(q.o);if(!c)continue;colFolk(w,q);const e=era(c),near=d<250&&cam.dist<230&&bud>0,col=colOf(c),P=q.P;q.near=near;

@@ -59,7 +59,10 @@ function siteSlots(s){if(s.slots)return s.slots;fctx(s.cx-200,s.cy-130,s.cx+200,
   L.push({x:xx,y,d:Math.hypot(xx-PX,(y-PY)*1.5)+k,hh:Math.max(1.2,fieldAt(gx,gy-6).h)})}
  CTX.k='';return s.slots=L.sort((a,b)=>a.d-b.d)}
 // ¿se puede fundar una ciudad en esta casilla?
-function siteFree(w,j){const x=j%W,y=j/W|0;for(const i of w.st||[]){if(Math.abs(i%W-x)<7&&Math.abs((i/W|0)-y)<5)return false}return true}
+const cityAt=(w,i)=>{for(const c of w.civs)if(c.alive||c.trans)for(const q of c.cities)if(q.i===i)return q;return null};
+function siteFree(w,j){const x=j%W,y=j/W|0;for(const i of w.st||[]){if(Math.abs(i%W-x)<7&&Math.abs((i/W|0)-y)<5){if(i===j&&!cityAt(w,i))continue;if(cityAt(w,i)||i!==j&&!w.st.includes(j))return false}}return true}
+// ruinas cercanas que se pueden volver a poblar
+const ruinSite=(w,j)=>{const x=j%W,y=j/W|0;for(const i of w.st||[])if(Math.abs(i%W-x)<7&&Math.abs((i/W|0)-y)<5&&!cityAt(w,i)&&siteFree(w,i))return i;return null};
 function addSite(w,i){w.st=w.st||[];if(w.st.includes(i))return;w.st.push(i);if(w._f){const q=w._f,s={i,cx:tileX(i),cy:tileY(i),lv:null,slots:null,o:q.sites.size};q.sites.set(i,s);if(FW===q){siteLevel(s);for(const o of q.sites.values())if(o!==s&&Math.abs(o.cx-s.cx)<400&&Math.abs(o.cy-s.cy)<280)o.slots=null}if(typeof dirtyRect==='function'&&w===cw())dirtyRect(s.cx-260,s.cy-190,s.cx+260,s.cy+190)}}
 
 // ---- caminos entre ciudades ----

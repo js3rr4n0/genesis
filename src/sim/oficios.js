@@ -26,7 +26,7 @@ Object.assign(BN,{taller:'Carpintería',hospital:'Hospital',escuela:'Escuela',cu
 Object.assign(BHG,{taller:10,hospital:[8,9,10,10,12,14,17,22,26,28],escuela:[8,8,9,9,12,13,15,14,14,14],cuartel:[9,9,11,13,17,17,14,15,20,22],taberna:[7,7,9,10,12,13,13,12,12,13]});
 const TEMN=['Círculo sagrado','Círculo sagrado','Zigurat','Templo','Catedral','Catedral','Basílica','Basílica','Santuario de luz','Santuario de luz'];
 function bName(b){const e=b.e;return{temple:TEMN[e],hospital:e<2?'Choza de curación':e<5?'Casa de curación':'Hospital',cuartel:e<2?'Campo de guerreros':e<6?'Cuartel':e<8?'Comisaría':'Central de seguridad',taberna:e<6?'Taberna':e<8?'Café y restaurante':'Comedor',escuela:e<6?'Escuela':e<8?'Colegio':'Aula abierta',taller:e<8?'Carpintería':'Taller de diseño'}[b.ty]||(b.ty==='home'?(e>=2?['Casa humilde','Casa','Casa rica'][b.cls==null?1:b.cls]:'Casa'):BN[b.ty])}
-const jobTxt=a=>a.jl&&a.jl[0]===a.job?a.jl[1]:JOBS[a.job];
+const jobTxt=a=>a.ac&&a.at&&a.at.l?a.at.l:a.jl&&a.jl[0]===a.job?a.jl[1]:JOBS[a.job];
 const lab=(a,j,t)=>{a.job=j;a.jl=t?[j,t]:null};
 // nombre del oficio según la época
 function profN(a){const e=Z.e,c=curZC(),f=a.sex==='f'?1:0;let n=(PROF[a.of]||{n:['','']}).n;
