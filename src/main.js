@@ -1,5 +1,5 @@
 // Ciclo principal.
-const VERSION='8.1';
+const VERSION='9.0';
 let shot=false,last=performance.now(),acc=0,uiT=0,sheetT=0,hitT=0,lastBan=null,ready=false,rdT=0;
 function applyQuality(){scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});sunL.castShadow=Q.sh>0;buildGrass();veg.cp=null;veg.sg=-1;bDirty=1;const w=cw();if(w&&view==='scene'){terrainUse(w);updateTerrain(true)}}
 // la vida de todas las ciudades despiertas
@@ -15,7 +15,7 @@ function sceneFrame(rd){const w=cw();let c=curCiv();
  simStep(rd,w);if(!Z)return;c=curZC();if(!c)return;
  ACT_=Z;miraStep(rd);R3.dt=rd*(speed?1:0);U.uT.value+=rd*(speed?1:.25);if(!cineCam(rd))camStep(rd);lighting(rd);if(cam.dist>105)globeOwn(w,false,rd*.3);
  const gf=cam.dist*.2;U.uGC.value.set(cam.x-Math.sin(cam.yaw)*gf,cam.y-Math.cos(cam.yaw)*gf,cam.dist);
- U.uFoc.value.set(cam.x,Math.max(0,gH(cam.x,cam.y))+2.4,cam.y);U.uCut.value.set(5+cam.dist*.1,cam.dist<110?.86:.5);U.uTB.value=sst(110,900,cam.dist)*(CFG.borders===false?0:1);U.uSelC.value=Z.cid;U.uLay.value+=((['paises','alianzas'].includes(CFG.mapa)?0:1)-U.uLay.value)*Math.min(1,rd*4);
+ U.uFoc.value.set(cam.x,Math.max(0,gH(cam.x,cam.y))+2.4,cam.y);U.uCut.value.set(5+cam.dist*.1,cam.dist<110?.86:.5);U.uTB.value=sst(110,900,cam.dist)*(CFG.borders===false||PLA(w)&&alive(w).length<2&&U.uLay.value<.5?0:1);U.uSelC.value=Z.cid;U.uLay.value+=((['paises','alianzas'].includes(CFG.mapa)?0:1)-U.uLay.value)*Math.min(1,rd*4);
  updateTerrain();grassStep();stateTex(rd);syncBuildings(rd);urbeSync(w,rd);crowdSync(w,rd);syncTrees();syncCrops(rd);syncProps(w);aguaProps();pantStep(w);floodSync();
  peopleBegin();animalsBegin();const lz=[...zones.values()].filter(z=>z.live&&(z===ACT_||Math.hypot(z.st.cx-cam.x,z.st.cy-cam.y)<cam.dist+520));if(cam.dist<460)for(const z of lz){Z=z;peopleZone(rd);animalsZone(rd);const q=w.M.get(z.cid);if(q)vidaZone(rd,q)}Z=ACT_;
  fxBegin();if(cam.dist<900)for(const z of lz){Z=z;const q=w.M.get(z.cid);if(q)fxZone(rd,q)}Z=ACT_;fxAct(rd);drawColumns(rd,w);if(cam.dist<900)for(const z of lz){Z=z;fxZone2(rd)}Z=ACT_;preDraw();fxEnd(rd);pflStep(rd);lazosStep(w,rd);

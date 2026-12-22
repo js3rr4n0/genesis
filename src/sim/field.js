@@ -14,7 +14,7 @@ const F={f:0,h:0,t:0,r:0,g:0,b:0,v:0};
 function fieldUse(w){if(FW&&FW.w===w&&FW.terr===w.terr)return FW;
  const q=w._f&&w._f.terr===w.terr?w._f:{w,terr:w.terr,so:(w.seed%997)*.37+11,H:new Float32Array(N),A:new Float32Array(N),R:new Float32Array(N),G:new Float32Array(N),B:new Float32Array(N),V:new Float32Array(N),sites:new Map()};
  if(w._f!==q){Object.defineProperty(w,'_f',{value:q,writable:true,configurable:true,enumerable:false});
-  for(let i=0;i<N;i++){const t=w.terr[i],lat=Math.abs((i/W|0)/(H-1)-.5)*2,c=TCOL[t];q.H[i]=HB[t];q.A[i]=AMP[t];q.R[i]=c[0];q.G[i]=c[1];q.B[i]=c[2];q.V[i]=TVEG[t];if(t===4&&lat<.42){q.R[i]=64;q.G[i]=108;q.B[i]=47}if(t===3&&lat>.58){q.R[i]=122;q.G[i]=143;q.B[i]=92}}
+  for(let i=0;i<N;i++){const t=w.terr[i],lat=Math.abs((i/W|0)/(H-1)-.5)*2,c=TCOL[t];q.H[i]=HB[t];q.A[i]=AMP[t];q.R[i]=c[0];q.G[i]=c[1];q.B[i]=c[2];q.V[i]=TVEG[t];if(t===4&&lat<.42){q.R[i]=64;q.G[i]=108;q.B[i]=47}if(t===3&&lat>.58){q.R[i]=122;q.G[i]=143;q.B[i]=92}}plColor(q,w);
   w.st=w.st||[];for(const c of w.civs)for(const k of c.cities)if(!w.st.includes(k.i))w.st.push(k.i);w.ed=w.ed||[]}
  FW=q;NS=[];NE=[];CTX.k='';for(const i of w.st)if(!q.sites.has(i))q.sites.set(i,{i,cx:tileX(i),cy:tileY(i),lv:null,slots:null,o:q.sites.size});
  for(const s of q.sites.values())if(s.lv==null)siteLevel(s);return q}
@@ -39,16 +39,18 @@ function fieldAt(x,y){const q=FW,so=q.so,w=q.w;
   if(near&&near.lv!=null&&e<2.1){const X=x-near.cx,Y=y-near.cy,pf=1-ss_(1,1.9,Math.hypot(X/25,Y/18)),rf=X>-196&&X<196?1-ss_(5.5,12,Math.abs(Y-17.5)):0,fl=pf>rf?pf:rf;L+=(near.lv-L)*fl}
   const k=D/.014,s=k>1?1:k;F.h=s*.55+s*s*(3-2*s)*L+bump}
  else{const k=-D/.012,s=k>1?1:k;F.h=-s*1.5-s*s*(3-2*s)*1.2-Math.min(1,Math.max(0,-D-.012)/.05)*7}
- for(const E of NE)if(E.k==='crater'){const k=Math.hypot(x-E.x,y-E.y)/E.r;if(k<1.6)F.h+=(k<1?-(1-k*k)*3.4:0)+Math.exp(-((k-1.05)**2)*22)*1.1}
+ for(const E of NE)if(E.k==='crater'){const k=Math.hypot(x-E.x,y-E.y)/E.r;if(k<1.6)F.h+=((k<1?-(1-k*k)*3.4:0)+Math.exp(-((k-1.05)**2)*22)*1.1)*(E.d||1)}
+ F.cs=1;if(q.cg&&D>=0)F.h=Math.max(F.h,.7);if(q.cg&&D>=0&&e>1.3){const g=q.cg,cx=Math.floor(x/g),cy=Math.floor(y/g),z=e>1.8?1:(e-1.3)*2;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=cx+i,b=cy+j,r1=LAT[((b*7&255)<<8)+(a*13+b&255)];if(r1<q.ct)continue;const r2=LAT[((b&255)<<8)+(a&255)],r3=LAT[((a*3+b&255)<<8)+(b*5&255)],R0=g*(.09+.27*r2*r2),k=Math.hypot(x-(a+.25+.5*r3)*g,y-(b+.25+.5*r2)*g)/R0;if(k>1.7)continue;const d=R0*.17*z;F.h+=(k<1?-(1-k*k)*d:0)+Math.exp(-((k-1.05)**2)*20)*d*.42;F.cs*=1+(k<.9?-.2:k<1.15?.13:.05*(1.7-k))*z}F.h=Math.max(F.h,.7)}
  return F}
+const SA0=[214,193,144],RO0=[131,123,112],CR0=[62,52,46];
 function fieldRGB(x,y){const q=FW;// color y vegetación en el último punto pedido a fieldAt
  const so=q.so,n3=vn(x*.047+so,y*.047+9.1),n4=vn(x*.047+41.7,y*.047-so);let e=9;for(const s of NS){const d=Math.hypot((x-s.cx)/104,(y-s.cy)/76);if(d<e)e=d}const wk=.25+.75*ss_(.5,1.5,e);
  let u=(x-WX0)/CS-.5+((vn(x*.013+so,y*.013)-.5)*1.15+(n3-.5)*.5)*wk,v=(y-WY0)/CS-.5+((vn(x*.013-so,y*.013+77.3)-.5)*1.15+(n4-.5)*.5)*wk;
  u=u<0?0:u>W-1.001?W-1.001:u;v=v<0?0:v>H-1.001?H-1.001:v;const ix=u|0,iy=v|0,sx=ss_(.2,.8,u-ix),sy=ss_(.2,.8,v-iy),i0=iy*W+ix,i1=i0+1,i2=i0+W,i3=i2+1,a=(1-sx)*(1-sy),b=sx*(1-sy),c=(1-sx)*sy,d=sx*sy;
  let r=q.R[i0]*a+q.R[i1]*b+q.R[i2]*c+q.R[i3]*d,g=q.G[i0]*a+q.G[i1]*b+q.G[i2]*c+q.G[i3]*d,bl=q.B[i0]*a+q.B[i1]*b+q.B[i2]*c+q.B[i3]*d,ve=q.V[i0]*a+q.V[i1]*b+q.V[i2]*c+q.V[i3]*d;
- const D=F.f-.53,k=ss_(.003,.012,D);r=214+(r-214)*k;g=193+(g-193)*k;bl=144+(bl-144)*k;ve*=k;if(F.t===7){r+=(131-r)*.7;g+=(123-g)*.7;bl+=(112-bl)*.7;ve*=.2}
- for(const E of NE)if(E.k==='crater'){const z=Math.hypot(x-E.x,y-E.y)/E.r;if(z<1.6){const m=(1-ss_(.7,1.6,z))*.85;r+=(62-r)*m;g+=(52-g)*m;bl+=(46-bl)*m;ve*=1-m}}
- F.r=r;F.g=g;F.b=bl;F.v=ve;return F}
+ const D=F.f-.53,k=ss_(.003,.012,D);const SA=q.SA||SA0,RO=q.RO||RO0,CR=q.CR||CR0;r=SA[0]+(r-SA[0])*k;g=SA[1]+(g-SA[1])*k;bl=SA[2]+(bl-SA[2])*k;ve*=k;if(F.t===7){r+=(RO[0]-r)*.7;g+=(RO[1]-g)*.7;bl+=(RO[2]-bl)*.7;ve*=.2}
+ for(const E of NE)if(E.k==='crater'){const z=Math.hypot(x-E.x,y-E.y)/E.r;if(z<1.6){const m=(1-ss_(.7,1.6,z))*.85;r+=(CR[0]-r)*m;g+=(CR[1]-g)*m;bl+=(CR[2]-bl)*m;ve*=1-m}}
+ if(q.cg){const c=F.cs;r=Math.min(255,r*c);g=Math.min(255,g*c);bl=Math.min(255,bl*c)}F.r=r;F.g=g;F.b=bl;F.v=ve;return F}
 const fieldH=(x,y)=>{fpt(x,y);return fieldAt(x,y).h};
 function siteLevel(s){s.lv=null;fctx(s.cx-1,s.cy-1,s.cx+1,s.cy+1);let m=0;for(const[a,b]of[[0,0],[40,0],[-40,0],[0,30],[0,-30]])m+=fieldAt(s.cx+a,s.cy+b).h;s.lv=Math.max(1.9,Math.min(7,m/5));CTX.k=''}
 // terrenos para construir, ordenados del centro hacia afuera

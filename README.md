@@ -42,6 +42,12 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
   <img src="docs/consejo.jpg" width="24%" alt="Ministers argue around the council table">
   <img src="docs/puerto.jpg" width="24%" alt="Cranes and containers in a port district">
 </p>
+<p>
+  <img src="docs/luna.jpg" width="24%" alt="A colony on the moon, with domes and spacesuits">
+  <img src="docs/rojo.jpg" width="24%" alt="A colony on the red planet">
+  <img src="docs/estacion.jpg" width="24%" alt="A ringed space station with solar panels in orbit">
+  <img src="docs/robots.jpg" width="24%" alt="Robots with names walking through a colony">
+</p>
 
 ## What it does
 
@@ -67,6 +73,9 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Laws that drift.** An order meant to last, such as "no pesquen" or "bailen cada luna", becomes a commandment. Over generations it gets twisted, argued over and can split a religion in two.
 - **Faith against reason.** Do everything for them and they stop inventing. Stay silent and they learn on their own, but false prophets may speak in your name. There are holy cities, pilgrims, relics, and peoples who come to hate you.
 - **A chronicle that writes itself.** Each world keeps a book of its firsts, wars, faiths and falls, which you can read and export.
+- **Colonies on other planets.** A star-age people can settle the moon, the red planet or the frozen one. Each colony is a whole world you can walk through, with domes, spacesuits and its own sky. It owes things to the old home, resents it, and may ask to be free or go to war for it. Given enough time, a dead planet can be turned green.
+- **A station in orbit** that grows from one module to a city with gardens, and that you can watch up close.
+- **Machines that think.** Robots with names work in the streets and an artificial mind helps run the country. People argue about whether it is a person. Treat it badly and it may go on strike, or leave and found a people of its own.
 - **Several worlds at once.** Compare how they feel about you, and send an envoy, a relic or a night of ideas from one to another.
 - **Three endings**, announced by signs long before they arrive, depending on how you treated them.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.

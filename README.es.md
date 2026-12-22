@@ -42,6 +42,12 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
   <img src="docs/consejo.jpg" width="24%" alt="Los ministros discuten alrededor de la mesa del consejo">
   <img src="docs/puerto.jpg" width="24%" alt="Grúas y contenedores en el barrio del puerto">
 </p>
+<p>
+  <img src="docs/luna.jpg" width="24%" alt="Una colonia en la luna, con cúpulas y trajes">
+  <img src="docs/rojo.jpg" width="24%" alt="Una colonia en el planeta rojo">
+  <img src="docs/estacion.jpg" width="24%" alt="Una estación espacial con anillos y paneles solares en órbita">
+  <img src="docs/robots.jpg" width="24%" alt="Robots con nombre caminando por una colonia">
+</p>
 
 ## Qué tiene
 
@@ -67,6 +73,9 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Leyes que se deforman.** Una orden pensada para durar, como «no pesquen» o «bailen cada luna», se vuelve mandamiento. Con las generaciones la cambian, la discuten y puede partir una religión en dos.
 - **Fe contra razón.** Si hacés todo por ellos, dejan de inventar. Si callás, aprenden solos, pero pueden aparecer falsos profetas que hablan en tu nombre. Hay ciudades santas, peregrinos, reliquias y pueblos que llegan a odiarte.
 - **Una crónica que se escribe sola.** Cada mundo guarda un libro con sus primeras veces, sus guerras, sus creencias y sus caídas, que podés leer y exportar.
+- **Colonias en otros planetas.** Un pueblo de la Era Estelar puede ir a vivir a la luna, al planeta rojo o al mundo helado. Cada colonia es un mundo entero que podés recorrer, con cúpulas, trajes y su propio cielo. Le debe cosas a la vieja casa, le guarda rencor, y puede pedir ser libre o pelear por eso. Con tiempo, un planeta muerto se vuelve verde.
+- **Una estación en órbita** que crece de un módulo a una ciudad con jardines, y que podés mirar de cerca.
+- **Máquinas que piensan.** Hay robots con nombre en la calle y una inteligencia artificial que ayuda a gobernar. La gente discute si es una persona. Si la tratan mal, puede parar, o irse y fundar su propio pueblo.
 - **Varios mundos a la vez.** Compará lo que sienten por vos y mandá un emisario, una reliquia o una noche de ideas de uno a otro.
 - **Tres finales**, anunciados por señales mucho antes de llegar, según cómo los trataste.
 - **38 descubrimientos en 10 eras**, cada uno investigado por pasos por un inventor al que podés ver trabajar.
@@ -84,7 +93,7 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 npm install
 npm run build   # genera dist/index.html, un solo archivo con todo adentro
 npm test        # simula varios pueblos sin gráficos
-npm run test:todo   # suma partidas largas, lenguaje y guardado
+npm run test:todo   # suma partidas largas, lenguaje, planetas y guardado
 ```
 
 Abrí `dist/index.html` en cualquier navegador con WebGL 2.
@@ -108,6 +117,6 @@ La primera vez se crea una clave de firma que git ignora. Guardala: Android solo
 | `src/ui` | Interfaz, noticias, íconos y audio generado |
 | `web` | Manifiesto, íconos y service worker de la versión web |
 | `android` | Envoltorio de Android y compilación |
-| `test` | Pruebas sin gráficos: simulación, partidas largas, lenguaje y guardado |
+| `test` | Pruebas sin gráficos: simulación, partidas largas, lenguaje, planetas y guardado |
 
 Toda la geometría, las texturas, los sonidos y la música se generan por código; lo único incluido son dos tipografías (Marcellus e Inter, ambas con licencia SIL Open Font). Hecho con [three.js](https://threejs.org) y [esbuild](https://esbuild.github.io).

@@ -19,11 +19,11 @@ const noiseTex=(()=>{const n=256,d=new Uint8Array(n*n*4),r=rng(77);
 // uniformes globales
 const U={uT:{value:0},uNoise:{value:noiseTex},uSnow:{value:0},uWet:{value:0},uAut:{value:0},uLeaf:{value:1},uDry:{value:0},uNight:{value:0},uWind:{value:new THREE.Vector2(1,.2)},uWindP:{value:1},
  uSunD:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uSkyC:{value:new THREE.Color(.4,.6,.9)},uHorC:{value:new THREE.Color(.7,.8,.9)},
- uLay:{value:0},uHT:{value:null},uCol:{value:null},uSt:{value:null},uStC:{value:new THREE.Vector2()},uPl:{value:Array.from({length:6},()=>new THREE.Vector3(1e6,1e6,0))},uId:{value:null},uTint:{value:null},uTB:{value:0},uSelC:{value:-1},uEra:{value:0},uIce:{value:0},uRain:{value:0},uCloud:{value:.5},uGC:{value:new THREE.Vector3()},uFlash:{value:0},uFoc:{value:new THREE.Vector3()},uCut:{value:new THREE.Vector2(8,.84)},uUb:{value:null},uCT:{value:0},uOut:{value:.5},uBig:{value:1},uFA:{value:new THREE.Vector4(0,0,-99,300)},uFB:{value:new THREE.Vector4(1,0,0,10)},uFC:{value:0}};
+ uLay:{value:0},uHT:{value:null},uCol:{value:null},uSt:{value:null},uStC:{value:new THREE.Vector2()},uPl:{value:Array.from({length:6},()=>new THREE.Vector3(1e6,1e6,0))},uId:{value:null},uTint:{value:null},uTB:{value:0},uSelC:{value:-1},uEra:{value:0},uIce:{value:0},uRain:{value:0},uCloud:{value:.5},uGC:{value:new THREE.Vector3()},uFlash:{value:0},uFoc:{value:new THREE.Vector3()},uCut:{value:new THREE.Vector2(8,.84)},uUb:{value:null},uCT:{value:0},uOut:{value:.5},uBig:{value:1},uFA:{value:new THREE.Vector4(0,0,-99,300)},uFB:{value:new THREE.Vector4(1,0,0,10)},uFC:{value:0},uPT:{value:new THREE.Vector4(1,1,1,0)},uPS:{value:new THREE.Vector4(0,0,0,0)},uEst:{value:new THREE.Vector4(0,1,0,0)},uTr:{value:0}};
 // nivel del agua de una inundación en cada punto del mundo
 const FL_G=`uniform vec4 uFA,uFB;uniform float uFC;float flL(vec2 g){if(uFA.z<-50.)return -9.;vec2 q=g-uFA.xy;float d=length(q),s=dot(q,uFB.xy),b=(s-uFB.z+uFB.w*.9)/9.;return uFA.z-9.*smoothstep(uFA.w*.72,uFA.w,d)-9.*smoothstep(uFB.z-uFB.w,uFB.z+uFB.w,s)+uFC*exp(-b*b);}`;
 const GLSL_COMMON=`
-uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;
+uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;uniform vec4 uPT,uPS;
 `;
 const cloudShade=`
 float cloudAt(vec2 p){float a=texture2D(uNoise,p*.0011+uT*vec2(.0016,.0007)).r;float b=texture2D(uNoise,p*.0031-uT*vec2(.0011,.0004)).g;return smoothstep(.62-.34*uCloud,.86-.2*uCloud,a*.7+b*.4);}

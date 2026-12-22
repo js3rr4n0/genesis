@@ -42,11 +42,11 @@ const cellFill=()=>{for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)Z.cell[gy*GW
 // prepara el terreno de la zona por partes, para que despertarla no trabe el juego. Devuelve true cuando está lista
 function prepZone(z){const P0=Z,w=z.w;Z=z;z.stp=z.stp||0;
  if(z.stp===0){z.TP=new Uint8Array(SW*SH);z.DP=new Uint8Array(SW*SH);z.cell=new Uint8Array(GW*GH);tpFill(0,0,SW,SH);
-  if(z.biome==='desierto'){let wc=0;for(let i=0;i<z.TP.length;i+=7)if(z.TP[i]<2)wc++;if(wc<80&&!w.ed.some(e=>e.k==='agua'&&Math.hypot(e.x-z.ox-PX,e.y-z.oy-PY)<110)){w.ed.push({x:Math.round(PX+66+z.ox),y:Math.round(PY-44+z.oy),r:17,k:'agua'});if(typeof dirtyRect==='function')dirtyRect(PX+40+z.ox,PY-70+z.oy,PX+92+z.ox,PY-18+z.oy);tpFill(0,0,SW,SH);z.slots.forEach(s=>{if(Math.hypot(s.x-PX-66,s.y-7-PY+44)<27)s.u=1})}}cellFill();z.stp=1}
+  if(z.biome==='desierto'&&(!PLA(w)||terE(w)>=2)){let wc=0;for(let i=0;i<z.TP.length;i+=7)if(z.TP[i]<2)wc++;if(wc<80&&!w.ed.some(e=>e.k==='agua'&&Math.hypot(e.x-z.ox-PX,e.y-z.oy-PY)<110)){w.ed.push({x:Math.round(PX+66+z.ox),y:Math.round(PY-44+z.oy),r:17,k:'agua'});if(typeof dirtyRect==='function')dirtyRect(PX+40+z.ox,PY-70+z.oy,PX+92+z.ox,PY-18+z.oy);tpFill(0,0,SW,SH);z.slots.forEach(s=>{if(Math.hypot(s.x-PX-66,s.y-7-PY+44)<27)s.u=1})}}cellFill();z.stp=1}
  else if(z.stp===1){coastData();z.stp=2}
  else if(z.stp===2){const seen=[];
   for(let cy=Math.floor((z.oy-WY0)/128);cy<=Math.floor((z.oy+SH-WY0)/128);cy++)for(let cx=Math.floor((z.ox-WX0)/128);cx<=Math.floor((z.ox+SW-WX0)/128);cx++)for(const t of chunkTrees(cx,cy)){const x=t.x-z.ox,y=t.y-z.oy;if(x>0&&y>0&&x<SW&&y<SH&&z.TP[(y|0)*SW+(x|0)]>=2)seen.push(mkTree(t.k,x,y,t.s))}
-  z.trees=seen;if(z.biome==='desierto'){const r=rng(z.ci);for(let i=0;i<11;i++){const an=i/11*6.28,x=PX+66+Math.cos(an)*24,y=PY-44+Math.sin(an)*20;if(z.TP[(y|0)*SW+(x|0)]>=2)z.trees.push(mkTree('palm',x,y,r()))}}
+  z.trees=seen;if(z.biome==='desierto'&&(!PLA(w)||conAire(w))){const r=rng(z.ci);for(let i=0;i<11;i++){const an=i/11*6.28,x=PX+66+Math.cos(an)*24,y=PY-44+Math.sin(an)*20;if(z.TP[(y|0)*SW+(x|0)]>=2)z.trees.push(mkTree('palm',x,y,r()))}}
   z.stp=3}
  Z=P0;return z.stp>=3}
 function goLive(w,c){const z=Z,sn=z.sn;while(!prepZone(z));z.live=true;z.lived=true;z.t=w.clk||20;

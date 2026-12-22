@@ -58,7 +58,7 @@ function fusiona(w,A,B,how){if(A===B||!A.alive||!B.alive||!A.cities.length||!B.c
 
 // ---- dominio del mundo ----
 const parte=(w,c)=>{let n=0;for(const o of w.civs)if(o.alive)n+=o.t.length;return n?c.t.length/n:0};
-function domina(w){const al=alive(w).filter(c=>c.cities.length);if(!al.length)return;const c=al.sort((a,b)=>b.t.length-a.t.length)[0],p=parte(w,c),l=al.length===1?3:p>.75?2:p>.5?1:0,D=w.dom||(w.dom={id:-1,l:0});if(D.id===c.id&&l<=D.l){D.l=l;return}if(l<1){D.id=c.id;D.l=0;return}
+function domina(w){const al=alive(w).filter(c=>c.cities.length);if(!al.length||PLA(w))return;const c=al.sort((a,b)=>b.t.length-a.t.length)[0],p=parte(w,c),l=al.length===1?3:p>.75?2:p>.5?1:0,D=w.dom||(w.dom={id:-1,l:0});if(D.id===c.id&&l<=D.l){D.l=l;return}if(l<1){D.id=c.id;D.l=0;return}
  const e=era(c);D.id=c.id;D.l=l;const N=l===3?`Los ${c.name} gobiernan el mundo entero`:l===2?`Los ${c.name} dominan tres cuartas partes del mundo`:`Los ${c.name} dominan la mitad del mundo`;wlog(w,N,c);clog(w,c,N);news_('dominio',l===3?'Un solo país en todo el mundo':`Los ${c.name}, dueños de medio mundo`,l===3?`${N}. Ya no quedan fronteras`:`${N}${e>=5?'. Los demás países se preguntan quién sigue':''}`,{w,ci:c.cities[0].i,c});if(l===3){hito('mundo');c.dom=0}
  // los que quedan se asustan y se unen
  if(l<3&&e>=2){const L=al.slice(1).filter(o=>!allied(w,o.id,c.id)&&era(o)>=1).sort((a,b)=>b.pop-a.pop).slice(0,3);if(L.length>1&&Math.random()<.7)for(const o of L.slice(1))sealAlly(w,L[0],o,`contra los ${c.name}`)}}
