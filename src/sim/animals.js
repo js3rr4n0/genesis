@@ -92,9 +92,11 @@ function animalsStep(sd,w,c){
   q.st='wander';if(q.cria>0)q.cria-=sd;
   if(q.t<=0)anRumbo(q,A,c);if(q.tc)continue;
   const dx=q.tx-q.x,dy=q.ty-q.y,d=Math.hypot(dx,dy),sp=(A.dog?Math.min(A.sp,3+d*1.1):A.sp)*sd;
-  if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}
+  if(d>sp){let nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(!q.pen&&!A.swim){const b=anMuro(nx,ny);if(b&&!anMuro(q.x,q.y)){nx=q.x+(q.x<b.x?-1:1)*sp;ny=q.y;if(anMuro(nx,ny)){nx=q.x;ny=q.y+(dy<0?-1:1)*sp}}}if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}
   else if(q.al){const al=q.al;if(al==='sube'){const b=q.tb;q.tb=null;if(b&&Z.bld.includes(b)&&b.prog>=1){anQuieto(q,rnd()<.55?'duerme':'sienta',14+rnd()*16);q.tc=b;q.x=b.x+1.5;q.y=b.y-6}else q.t=0}else anQuieto(q,al,A.dog?.8:(al==='pasta'?5:3)+rnd()*5,q.m2)}}
  anSepara(sd);Z.ppl.forEach(a=>{if(a.alarm&&rnd()<sd*.3)a.alarm=0})}
+// los que andan sueltos rodean las casas en vez de atravesarlas
+const anMuro=(x,y)=>Z.bld.find(b=>!FLAT[b.ty]&&b.prog>.2&&x>b.x-7&&x<b.x+7&&y<b.y-.8&&y>b.y-11.5);
 // que no se encimen: cada uno corre un poco al de al lado
 const anR=q=>Math.min(1.9,.45+AN[q.k].hp*.75)*(q.g<1?.45+.55*q.g:1);
 function anSepara(sd){const L=Z.an,mv=(q,x,y)=>{if(q.pen){x=Math.max(q.pen.x-8.2,Math.min(q.pen.x+8.2,x));y=Math.max(q.pen.y-8.4,Math.min(q.pen.y-1.2,y))}else if(!okPos(AN[q.k],x,y)&&!isDom(q))return;q.x=x;q.y=y;if(q.ac){q.tx=x;q.ty=y}};
