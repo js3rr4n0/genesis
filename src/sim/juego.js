@@ -51,3 +51,6 @@ function jqVuelve(ms,mx=70){const w=cw(),J=jqE();if(!w||!(ms>9e4)||!(w.year>0))r
  const i0=w.log.indexOf(l0),N=(w.cr||[]).slice(c0).map(q=>({t:q.t,c:q.c,y:q.y,p:7.5})).concat(w.log.slice(0,i0<0?6:i0).map(q=>({t:q.t,c:q.c,y:q.y,p:(JQN.find(r=>r[0].test(q.t))||[0,2])[1]}))).sort((a,b)=>b.p-a.p),M=[];for(const q of N){if(M.length>1)break;if(!M.some(x=>x.c===q.c||x.t.slice(0,18)===q.t.slice(0,18)))M.push(q)}
  const an=Math.round(w.year-y0),c=M[0]&&w.M.get(M[0].c),ci=c&&c.alive&&c.cities[0]?c.cities[0].i:null;return{an,L:M.map(q=>q.t),f:pick(JQF),ci,c:c?c.id:null,p:J.p&&J.p.ws===w.seed?J.p:null}}
 //@exp jqE,jqP,jqQuiere,jqInteres,jqVuelve,JQV
+// los pueblos que ya no están guardan solo lo que sirve para recordarlos: así la partida no engorda con los siglos
+function aligera(w){for(const c of w.civs){if(c.alive||c.trans)continue;if(c.log&&c.log.length>8)c.log.length=8;if(c.gab)delete c.gab;if(c.gv&&c.gv.h&&c.gv.h.length>4)c.gv.h=c.gv.h.slice(-4)}}
+{const tk0=tick;tick=function(w){const r=tk0(w);if(w.tk%60===0)aligera(w);return r}}
