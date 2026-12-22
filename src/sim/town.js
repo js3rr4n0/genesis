@@ -89,7 +89,7 @@ function homes(){return Z.bld.filter(b=>b.ty==='home')}
 function homeOf(a){const h=homes();return h.length?h[a.home%h.length]:null}
 const byId=id=>Z.ppl.find(a=>a.id===id);
 const partnerOf=a=>a.partner!=null?byId(a.partner):null;
-const isFam=(a,b)=>a.par.includes(b.id)||b.par.includes(a.id)||a.par.some(x=>x>=0&&b.par.includes(x));
+const isFam=(a,b)=>a.ln!=null&&a.ln===b.ln||a.par.includes(b.id)||b.par.includes(a.id)||a.par.some(x=>x>=0&&b.par.includes(x));
 const BHG={home:[13,12,9,13,14,18,20,30,42,48],temple:18,library:15,forge:10,factory:20,pad:34,well:9,market:9,jail:11,store:11};
 function hgt(b){const h=BHG[b.ty];return Array.isArray(h)?h[b.e]:h||4}
 function newBld(ty,s,e,o){return{ty,x:s.x,y:s.y,e,prog:.02,g:Math.random(),v:Math.random(),lit:Math.random(),rk:Math.random()*20,burn:0,ruin:0,...o}}

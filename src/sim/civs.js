@@ -57,6 +57,7 @@ const era=c=>c.tech.reduce((m,k)=>Math.max(m,T[k][1]),0);
 const avail=(c,k)=>!has(c,k)&&T[k][2].every(p=>has(c,p));
 const cost=c=>(25+8*Math.pow(1.33,c.tech.length))*(c.goal>=37?11:c.goal>=35?6:1);
 const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length))*(1+(c.esF?c.esF[2]:0))*gabMul(c,'guerra')*(c.dom?1.35+Math.min(.65,(c.conq||0)*.05):1);
+const baraja=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
 const alive=w=>w.civs.filter(c=>c.alive);
 function wlog(w,t,c){w.log.unshift({y:w.year,t,c:c?c.id:-1});if(w.log.length>80)w.log.length=80}
 function clog(w,c,t){c.log.unshift({y:w.year,t});if(c.log.length>40)c.log.length=40}

@@ -53,7 +53,7 @@ const gente=n=>n===1?'1 habitante':nf_(n)+' habitantes';
 // tamaño de una ciudad en palabras
 const urbWord=n=>n<40?'aldea':n<250?'pueblo':n<1500?'ciudad':n<8000?'gran ciudad':n<30000?'metrópoli':'megalópolis';
 // el jugador hace crecer una ciudad de golpe
-function urbBoost(w,c,at,n){urbInit(w);const e=Math.max(era(c),0),U=w.ub;let k=0;const Q1=[at],seen=new Set(Q1),got=[];while(Q1.length&&k<n){const i=Q1.shift();if(w.own[i]<0&&canUrb(w,i))claim(w,c,i,1);if(w.own[i]===c.id&&canUrb(w,i)){if(U[i]<2){U[i]=2;w.ue[i]=e;k++;got.push(i)}else if(U[i]<URBL[e]&&Math.random()<.35){U[i]++;w.ue[i]=e;k++;got.push(i)}}const ns=nb(i).sort(()=>Math.random()-.5);for(const j of ns)if(!seen.has(j)&&canUrb(w,j)&&(w.own[j]===c.id||w.own[j]<0)&&dist(j,at)<34){seen.add(j);Q1.push(j)}}
+function urbBoost(w,c,at,n){urbInit(w);const e=Math.max(era(c),0),U=w.ub;let k=0;const Q1=[at],seen=new Set(Q1),got=[];while(Q1.length&&k<n){const i=Q1.shift();if(w.own[i]<0&&canUrb(w,i))claim(w,c,i,1);if(w.own[i]===c.id&&canUrb(w,i)){if(U[i]<2){U[i]=2;w.ue[i]=e;k++;got.push(i)}else if(U[i]<URBL[e]&&Math.random()<.35){U[i]++;w.ue[i]=e;k++;got.push(i)}}const ns=baraja(nb(i).slice());for(const j of ns)if(!seen.has(j)&&canUrb(w,j)&&(w.own[j]===c.id||w.own[j]<0)&&dist(j,at)<34){seen.add(j);Q1.push(j)}}
  c.ux=Math.min(1,Math.max(c.ux||0,(got.length+0)/Math.max(20,c.t.length))+.02);w.uv++;w._hb=null;if(typeof ownT!=='undefined')ownT=9;return got}
 
 // ---------- la gente de los barrios: cada una tiene nombre, casa y oficio, siempre los mismos ----------

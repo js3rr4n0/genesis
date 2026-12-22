@@ -75,7 +75,7 @@ function flPers(a,dt,c,w){const F=Z.fl;if(!F){if(a.rf||a.tc)sueltaRef(a);return 
  let p=null;if(d>14){if((a.pT=(a.pT||0)-dt)<=0||a.path===undefined){a.path=route(a.x,a.y,r.x,r.y,1);a.pT=2}while(a.path&&a.path.length&&Math.hypot(a.path[0][0]-a.x,a.path[0][1]-a.y)<2.4)a.path.shift();p=a.path&&a.path[0]}
  const tx_=p?p[0]:r.x,ty_=p?p[1]:r.y,m=Math.hypot(tx_-a.x,ty_-a.y)||1;a.x+=(tx_-a.x)/m*sp*dt;a.y+=(ty_-a.y)/m*sp*dt;a.st='walk';a.job='flee';a.run=D<.3;if(Math.abs(tx_-a.x)>.4)a.dir=tx_<a.x?-1:1;
  if(D>.8){a.x+=F.u[0]*dt*Math.min(3,D*.7);a.y+=F.u[1]*dt*Math.min(3,D*.7);a.wet=1}
- if(D>alt){a.fw=(a.fw||0)+dt;if(!a.bub&&rnd()<dt*.4)a.bub={f:1,t:pick(['¡Me lleva el agua!','¡Ayuda!','¡No hago pie!']),l:2};if(a.fw>(a.swim?16:6)&&rnd()<dt*(a.swim?.02:.075)*(F.k==='mar'?1.5:1)){F.dead++;die(a,'por la inundación')}}else a.fw=Math.max(0,(a.fw||0)-dt);return true}
+ if(D>alt){a.fw=(a.fw||0)+dt;if(!a.bub&&rnd()<dt*.4)a.bub={f:1,t:pick(['¡Me lleva el agua!','¡Ayuda!','¡No hago pie!']),l:2};if(a.fw>(a.swim?16:6)/(F.k==='mar'?1+Math.max(0,(F.km||1)-.9)*1.6:1)&&rnd()<dt*(a.swim?.02:.075)*(F.k==='mar'?1.5+Math.max(0,(F.km||1)-.9)*4.5:1)){F.dead++;die(a,'por la inundación')}}else a.fw=Math.max(0,(a.fw||0)-dt);return true}
 function floodStep(sd,w,c){if(Z.tsu>0&&(Z.tsu-=sd)<=0){Z.tsu=0;inunda(w,c,'mar')}
  const F=Z.fl;if(!F)return;F.t+=sd;const mar=F.k==='mar';
  if(F.ph===0){if(mar){F.fr+=sd*34;F.ola=4.2*(1-sua_(120,260,F.fr));if(F.fr>FLR+30){F.ph=1;F.t=0;F.ola=0}}else{F.fr=Math.min(FLR+90,F.fr+sd*26);F.lv+=sd*(F.top-F.base+2.6)/30;if(F.lv>=F.top){F.lv=F.top;F.ph=1;F.t=0}}}

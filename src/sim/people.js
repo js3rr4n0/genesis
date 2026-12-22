@@ -11,7 +11,7 @@ const STEPS=[['juntar ramas secas y yesca','frotar dos palos sin parar','soplar 
  ['notar errores en la física','medir los límites del mundo','sospechar de un creador'],['buscar la firma del creador','enviar un mensaje hacia afuera','recibir una respuesta'],['copiar sus mentes','abrir una puerta hacia afuera','salir de la simulación']];
 const MAT={0:'wood',9:'wood',12:'wood',26:'wood',1:'stone',10:'stone',13:'stone',16:'stone',19:'stone',23:'stone',5:'water',15:'water',22:'water',6:'plant',7:'plant',17:'plant'};
 const WX=PX-30,WY=PY+12;
-const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gx=(a,m,f)=>a.sex==='f'?f:m;
+const rnd=()=>Math.random(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gx=(a,m,f)=>a.sex==='f'?f:m;
 const RAVE=['¡Los árboles me hablan!','¡El verdadero dios es una rana gigante!',()=>`¡${S.god} no existe!`,'¡Mañana se cae el cielo!','Las piedras me miran…','¡Soy el rey de las nubes!','¿Quién me robó la sombra?','¡Todos ustedes son sueños míos!'];
 function traits(p1,p2){const r=rnd,m=(k,d)=>p1&&p2?(p1.tr[k]+p2.tr[k])/2+(r()-.5)*.6:d();
  return{k:clamp(m('k',()=>(r()+r()+r())/1.5-1),-1,1),amb:clamp(m('amb',r),0,1),brave:clamp(m('brave',r),0,1),san:clamp(.55+r()*.45,0,1),iq:clamp(m('iq',r),0,1),tmp:clamp(m('tmp',r),0,1)}}

@@ -92,7 +92,7 @@ function fxStep(dt,c){
  if(g.f==='met'){if(FX.tx==null){const b=Z.bld.length?pick(Z.bld):{x:PX,y:PY};FX.tx=b.x;FX.ty=b.y-6}
   if(t>=1.5&&once()){const{tx,ty}=FX;sfx('impacto');buzz(300);Z.shake=2;Z.flash=.35;puff(tx,ty,'#ff9b2e',60,3);puff(tx,ty,'#554a40',40,3);applyEdit({x:tx,y:ty,r:11,k:'crater'});tizna(tx,ty,26);for(let i=0;i<4;i++){const a=i*1.57+rnd();marca('rayo',tx+Math.cos(a)*17,ty+Math.sin(a)*13,.9)}
    Z.bld.forEach(b=>{if(Math.hypot(b.x-tx,b.y-6-ty)<30){b.prog=Math.min(b.prog,.05);b.ruin=1;if(rnd()<.6)prende(b,.3)}});for(let i=0;i<8;i++)igniteAt(tx+(rnd()-.5)*40,ty+(rnd()-.5)*40,.3);
-   Z.ppl.slice().forEach(a=>{const d=Math.hypot(a.x-tx,a.y-ty);if(d<12&&a!==held)die(a,'por un meteorito');else if(!a.in){if(d<45){a.hp=(a.hp||1)-.3;a.job='flee';const q=landPt();go(a,q[0],q[1],.5)}a.bub={t:pick(['¡Aaah!','¡Fuego del cielo!','¡Corran!']),l:2.5}}})}
+   Z.ppl.slice().forEach(a=>{const d=Math.hypot(a.x-tx,a.y-ty);if(a!==held&&(d<15||d<36&&rnd()<(a.in?.72:.5)))die(a,'por un meteorito');else if(!a.in){if(d<45){a.hp=(a.hp||1)-.3;a.job='flee';const q=landPt();go(a,q[0],q[1],.5)}a.bub={t:pick(['¡Aaah!','¡Fuego del cielo!','¡Corran!']),l:2.5}}})}
   return end(5)}
  if(g.f==='plague'){if(once()){Z.ppl.forEach(a=>{if(rnd()<.5)a.sick=1});say(Z.ppl.filter(a=>a.sick).slice(0,5),'cof, cof…',3)}if(t<6)Z.ppl.forEach(a=>{if(a.sick&&!a.in&&rnd()<dt*2)Z.parts.push({x:a.x,y:a.y,h:7,vx:0,vy:-4,l:1.4,c:'#8fdf6a',s:1,g:0})});return end(6)}
  if(g.f==='rain'){if(once()){Z.rain={x:PX,y:PY,t:10};say(Z.ppl.slice(0,4),'¡Lluvia!',3)}return end(1)}

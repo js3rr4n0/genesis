@@ -1,5 +1,5 @@
 // Ciclo principal.
-const VERSION='10.0';
+const VERSION='11.0';
 let shot=false,last=performance.now(),acc=0,uiT=0,sheetT=0,hitT=0,lastBan=null,ready=false,rdT=0;
 function applyQuality(){scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});sunL.castShadow=Q.sh>0;buildGrass();veg.cp=null;veg.sg=-1;bDirty=1;const w=cw();if(w&&view==='scene'){terrainUse(w);updateTerrain(true)}}
 // la vida de todas las ciudades despiertas
