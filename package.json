@@ -1,6 +1,6 @@
 {
   "name": "genesis",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "description": "Simulador de Dios: pueblos que evolucionan desde cero, en 3D y sin conexión.",
   "scripts": {
     "build": "node build.mjs",
