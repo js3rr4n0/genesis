@@ -215,6 +215,7 @@ function drawPerson(a,rd,dead){
  if(dead){const f=clamp((1.6-dead)*2.2,0,1);mX(m,-f*1.5);m[10]+=.3-clamp((.5-dead)*3,0,1.6)}
  R0.sy=y;R0.top=y+(7.2+hs*.2)*sc;
  const drop=p[15];mT(m,0,legL-drop+p[17],0);if(p[16]){mT(m,0,1,0);mX(m,p[16]);mT(m,0,-1,0)}if(p[2])mZ(m,p[2]);
+ if(GT_.on){gteBody(a,rd,dead,R0,p,m,sc,hs,walk,wet,e,kid,old,drop);return}
  // piernas
  const robe=bio==='desierto'&&e<6&&!kid?'robe':a.sex==='f'&&e<7?(e<1?'skirtS':'skirtL'):e<4?'skirtS':null,bare=e<4&&bio!=='tundra',legc=e<4?(bare?skin:pa):a.sex==='f'&&e<7?skin:pa,shoe=e<1?skin:e===7?SHOE7:SHOE,kl=kid?.8:1;
  for(let s=0;s<2;s++){const g=mCp(M1,m);mT(g,s?-.36:.36,.05,0);mX(g,-p[s?13:11]);pPut('thigh',g,1,kl,1,legc);mT(g,0,-1.5*kl,0);mX(g,p[s?14:12]);pPut('shin',g,1,kl,1,e<4&&!bare?SHOE:legc);mT(g,0,-1.36*kl,0);mX(g,p[s?13:11]-p[s?14:12]);pPut('foot',g,1,1,1,shoe)}
