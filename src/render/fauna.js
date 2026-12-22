@@ -60,7 +60,7 @@ const FAPE=`
 const faSh=(s,sombra)=>{s.vertexShader=s.vertexShader.replace('void main() {',`${sombra?'uniform float uT;':'varying vec2 vFa;'}${FAGL}void main() {`);if(sombra){s.uniforms.uT=U.uT;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position,faN=normal;fauna(transformed,faN);')}};
 const faDep=(()=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.onBeforeCompile=s=>faSh(s,1);m.customProgramCacheKey=()=>'faunaS';return m})();
 // uFa: altura del lomo, escala de manchas, escala del dibujo, hasta dónde baja · uFc: color del dibujo
-const faMat=(v,c)=>{const a={value:new THREE.Vector4(...v)},b={value:new THREE.Color(...LC(c))};return mkMat({nosnow:1,rim:.34,key:'fauna',patch:s=>{s.uniforms.uFa=a;s.uniforms.uFc=b;faSh(s);
+const fauMat=(v,c)=>{const a={value:new THREE.Vector4(...v)},b={value:new THREE.Color(...LC(c))};return mkMat({nosnow:1,rim:.34,key:'fauna',patch:s=>{s.uniforms.uFa=a;s.uniforms.uFc=b;faSh(s);
  s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color*mix(vec3(1.),instanceColor.xyz,clamp(-aFx.x,0.,1.));vFa=vec2(iD.x,floor(iD.y/64.+.01));').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal);vec3 faP=position;fauna(faP,objectNormal);').replace('vec3 transformed=vec3(position);','vec3 transformed=faP;');
  s.fragmentShader=s.fragmentShader.replace('void main() {','varying vec2 vFa;uniform vec4 uFa;uniform vec3 uFc;\nvoid main() {').replace('#include <color_fragment>','#include <color_fragment>'+FAPE)}})};
 
@@ -272,7 +272,7 @@ function collar(S,[y,z],w,h,a){const b=S.bn(.55,4),P=[],n=S.lo?6:12;for(let i=0;
 // se modela la primera vez que hace falta, de a una por cuadro para que no se trabe
 let faBuilt=0;const faLibre=()=>{faBuilt=0};
 function faGet(k,lo){const D=FAD[k];if(!D)return null;const F=FA[k]||(FA[k]={k,D,g:[null,null],n:[0,0]});if(F.g[lo])return F.g[lo];if(faBuilt)return null;faBuilt=1;const S=new Bicho(lo,D.h,D.k);D.arma(S);const geo=S.geo(),n=D.cap||24;
- if(!F.m){F.m=faMat([D.yt||1,D.man||1,D.dib||1,D.baj||1],D.pc||'#2a1e18');F.S={n:S.n,a:S.a,b:S.b};F.boca=[S.n[0],S.n[1]];if(S.L.length&&D.l){let y=1e9,z=0;for(const p of S.L)if(p.g===H_){const r=p.t?p.rb:Math.min(p.ry,p.rz),yy=p.y+(p.dy||0)-r*.55,zz=p.z+(p.dz||0)+r*.5;if(zz>z){z=zz;y=yy}}F.boca=[y,z]}faPasto(F)}
+ if(!F.m){F.m=fauMat([D.yt||1,D.man||1,D.dib||1,D.baj||1],D.pc||'#2a1e18');F.S={n:S.n,a:S.a,b:S.b};F.boca=[S.n[0],S.n[1]];if(S.L.length&&D.l){let y=1e9,z=0;for(const p of S.L)if(p.g===H_){const r=p.t?p.rb:Math.min(p.ry,p.rz),yy=p.y+(p.dy||0)-r*.55,zz=p.z+(p.dz||0)+r*.5;if(zz>z){z=zz;y=yy}}F.boca=[y,z]}faPasto(F)}
  for(const a of['iA','iB','iC','iD'])geo.setAttribute(a,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));
  const im=inst(geo,F.m,n,{color:1,cast:!['ave','pez','mariposa'].includes(k)});im.customDepthMaterial=faDep;im.name='fauna '+k;im.count=0;im.visible=false;F.g[lo]=im;return im}
 // cuánto hay que bajar el cuello para que la boca llegue al pasto (y si hace falta estirarlo un poco)
