@@ -13,8 +13,8 @@ const igX=c=>c.ing||(c.ing={n:0,lg:c.id*7+3,O:[],Q:[],H:[]});
 // n nombre · f femenino · e desde qué época · v viaja · i ícono · pl plural
 const IGK={can:{n:'canción',pl:'Canciones',f:1,e:0,v:1,i:'note'},cue:{n:'cuento',pl:'Cuentos',e:0,v:1,i:'talk'},tea:{n:'obra de teatro',pl:'Teatro',f:1,e:2,v:1,i:'people'},poe:{n:'poema',pl:'Poemas',e:1,v:1,i:'book'},pin:{n:'pintura',pl:'Pinturas',f:1,e:0,i:'eye'},esc:{n:'escultura',pl:'Esculturas',f:1,e:0,i:'peak'},
  com:{n:'comida',pl:'Comidas',f:1,e:0,v:1,i:'food'},jue:{n:'juego',pl:'Juegos',e:0,v:1,i:'act'},bai:{n:'baile',pl:'Bailes',e:0,v:1,i:'heart'},ins:{n:'instrumento',pl:'Instrumentos',e:0,v:1,i:'note'},fie:{n:'fiesta',pl:'Fiestas',f:1,e:0,v:1,i:'star'},pal:{n:'palabra',pl:'Palabras',f:1,e:0,v:1,i:'talk'},dic:{n:'dicho',pl:'Dichos',e:0,v:1,i:'talk'},chi:{n:'chiste',pl:'Chistes',e:0,v:1,i:'talk'},pei:{n:'peinado',pl:'Peinados',e:0,v:1,i:'people'},apa:{n:'aparato',pl:'Aparatos',e:0,i:'gear'}};
-const igG=(k,t)=>{const f=IGK[k].f;return t.replace(/\{la\}/g,f?'la':'lo').replace(/\{La\}/g,f?'La':'Lo').replace(/\{a\}/g,f?'a':'o')};
-const igDe=o=>/^el /.test(o)?'del '+o.slice(3):'de '+o,igAl=o=>/^el /.test(o)?'al '+o.slice(3):'a '+o,igArt=p=>(/a$/.test(p)?'la ':'el ')+p;
+const igG=(k,t)=>{const f=IGK[k].f;if(EN)return t.replace(/\{la\} ?/g,'').replace(/\{La\} ?/g,'').replace(/\{[ao]\}/g,'');return t.replace(/\{la\}/g,f?'la':'lo').replace(/\{La\}/g,f?'La':'Lo').replace(/\{a\}/g,f?'a':'o')};
+const igDe=o=>EN?'of '+o:/^el /.test(o)?'del '+o.slice(3):'de '+o,igAl=o=>EN?'to '+o:/^el /.test(o)?'al '+o.slice(3):'a '+o,igArt=p=>EN?'the '+p:(/a$/.test(p)?'la ':'el ')+p;
 // cada lengua usa pocas sílabas, así las palabras de un pueblo se parecen entre sí
 const igSil=(w,c)=>{const f=igF(w.seed%9973*31+igX(c).lg*977),L=SY.slice();for(let i=L.length-1;i>0;i--){const j=f()*(i+1)|0,q=L[i];L[i]=L[j];L[j]=q}return L.slice(0,11)};
 const igMala=/kaka|marika|moko|culo|puta|puto|teta|pito|kaga|meo|kako|mikado|sake|kimono|yoga|nazi|karate|zorra|toto|negr|tonto|kotex|nori|miso|tofu/i;

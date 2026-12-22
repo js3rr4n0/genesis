@@ -72,12 +72,12 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Worlds by seed.** Every world has a short code. The same code gives the same planet, the same peoples and, if nobody steps in, the same history.
 - **A living environment.** Lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
 - **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. When something important happens, the two or three actions that make sense there are one tap away. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
-- **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "hagan una alianza", "que baje el agua". They are parsed locally, with no server or AI service.
+- **Plain-language commands** in English and Spanish: "who's in charge?", "research the wheel", "Kalu, go fishing", "hold elections", "make an alliance", "drain the water". They are parsed locally, with no server or AI service.
 - **A world that looks and sounds its age.** Streets, lamps, light and music change with each era, and what you hear depends on how high the camera is. There are eight map layers and a photo mode with focus, time of day and film looks.
 - **Made for one thumb.** Notices come one at a time, the eye button takes you to whatever is happening right now, and you can follow one person and then their children.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
-The game's interface is in Spanish.
+The whole game is available in English and Spanish. It follows your device's language, and you can switch from the title screen or in Options.
 
 ## Run it
 
@@ -107,6 +107,7 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 | `src/sim` | Civilizations, terrain, cities, people, trades, economy, farming, commerce, religion, politics, wars and marching columns, cities that expand, alliances, ceremonies, animals, weather, fire, floods, powers and the command parser |
 | `src/render` | Three.js renderer: chunked terrain, water, buildings, foliage, characters, crowds, effects, camera, planet and open world |
 | `src/ui` | Interface, news scenes, icons and procedural audio |
+| `src/en`, `tools` | The English texts and the script that pairs each one with its Spanish original at build time |
 | `web` | Manifest, icons and service worker for the web version |
 | `android` | Android wrapper and build script |
 | `test` | Headless tests: simulation, long runs, language understanding and saved games |

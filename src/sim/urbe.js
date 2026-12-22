@@ -48,7 +48,7 @@ function cascoN(w,c,q){const z=zones.get(q.i);if(z&&z.w===w&&z.lived&&!z.ghost)r
 const habQ=(w,c,q)=>(urbCount(w).q.get(q.i)||0)+cascoN(w,c,q);
 const habC=(w,c)=>c.alive?(urbCount(w).c.get(c.id)||0)+c.cities.reduce((s,q)=>s+cascoN(w,c,q),0):0;
 const habW=w=>alive(w).reduce((s,c)=>s+habC(w,c),0);
-const nf_=n=>Math.round(n).toLocaleString('es').replace(/^(\d)(\d{3})$/,'$1.$2');
+const nf_=n=>Math.round(n).toLocaleString(LOC_).replace(/^(\d)(\d{3})$/,'$1.$2');
 const gente=n=>n===1?'1 habitante':nf_(n)+' habitantes';
 // tamaño de una ciudad en palabras
 const urbWord=n=>n<40?'aldea':n<250?'pueblo':n<1500?'ciudad':n<8000?'gran ciudad':n<30000?'metrópoli':'megalópolis';

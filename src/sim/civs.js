@@ -1,5 +1,7 @@
 // Civilizaciones: descubrimientos, expansión, guerras, trascendencia y regalos.
 const W=160,H=100,N=W*H,KEY='genesis-v2';
+// idioma: el que eligió, o el del teléfono. Quien ya venía jugando sigue en castellano hasta que lo cambie
+const EN=(()=>{try{const g=k=>{try{return typeof localStorage!=='undefined'?localStorage.getItem(k):null}catch(e){return null}},q=JSON.parse(g('genesis-cfg')||'{}').lang;if(q)return q==='en';if(g(KEY))return false;return typeof navigator!=='undefined'&&!!navigator.language&&!/^(es|ca|gl|eu|pt|it)/i.test(navigator.language)}catch(e){return false}})(),LOC_=EN?'en-US':'es';
 const ERAS=['Prehistoria','Neolítico','Edad del Bronce','Antigüedad','Edad Media','Renacimiento','Era Industrial','Era de la Información','Era Espacial','Era Estelar'];
 const DT=[10,8,6,4,3,2,1,1,1,1],YDT=[3,2.5,2,1.5,1,1,.5,.3,.3,.3];
 const SPEEDS=[0,1,3,10],SMUL=[0,1,2,3];
@@ -38,7 +40,7 @@ function tx(s){s=String(s);const g=S.god;if(s===g)return s;if(s.includes(' de el
  return s.replace(txR[0],', '+v).replace(txR[1],(m,a)=>a+v+', ').replace(txR[2],(m,a)=>a+g[0].toUpperCase()+g.slice(1))}
 const esc=s=>tx(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>n<1000?Math.round(n)+'':n<1e6?(n/1000).toFixed(1).replace('.0','')+' mil':(n/1e6).toFixed(1)+' M';
-const yr=y=>'Año '+Math.round(y).toLocaleString('es');
+const yr=y=>'Año '+Math.round(y).toLocaleString(LOC_);
 const dist=(a,b)=>Math.hypot(a%W-b%W,(a/W|0)-(b/W|0));
 const nb=i=>{const x=i%W,y=i/W|0,r=[];if(x>0)r.push(i-1);if(x<W-1)r.push(i+1);if(y>0)r.push(i-W);if(y<H-1)r.push(i+W);return r};
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

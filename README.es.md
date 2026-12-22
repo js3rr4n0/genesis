@@ -72,10 +72,12 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Mundos por semilla.** Cada mundo tiene un código corto. El mismo código da el mismo planeta, los mismos pueblos y, si nadie interviene, la misma historia.
 - **Un entorno vivo.** Los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
 - **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. Cuando pasa algo importante, tenés a un toque las dos o tres acciones que sirven en ese momento. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
-- **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». Se interpretan en el teléfono, sin servidores ni servicios de IA.
+- **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». También en inglés. Se interpretan en el teléfono, sin servidores ni servicios de IA.
 - **Un mundo que se ve y suena según su época.** Las calles, los faroles, la luz y la música cambian con cada era, y lo que escuchás depende de la altura de la cámara. Hay ocho capas de mapa y un modo foto con desenfoque, hora del día y estilos de película.
 - **Pensado para una mano.** Los avisos salen de a uno, el botón del ojo te lleva a lo que está pasando ahora, y podés seguir a una persona y después a sus hijos.
 - **Sin conexión y privado.** Sin cuenta, sin internet y sin anuncios. La partida se guarda en el dispositivo y se puede exportar.
+
+El juego completo está en español y en inglés. Toma el idioma del dispositivo, y se puede cambiar en la portada o en Opciones.
 
 ## Cómo correrlo
 
@@ -105,6 +107,7 @@ La primera vez se crea una clave de firma que git ignora. Guardala: Android solo
 | `src/sim` | Civilizaciones, terreno, ciudades, personas, oficios, economía, campo, comercio, religión, política, guerras y columnas, ciudades que se expanden, alianzas, ceremonias, animales, clima, fuego, inundaciones, poderes e intérprete de órdenes |
 | `src/render` | Dibujo con Three.js: terreno por trozos, agua, edificios, follaje, personajes, multitudes, efectos, cámara, planeta y mundo abierto |
 | `src/ui` | Interfaz, noticias, íconos y audio generado |
+| `src/en`, `tools` | Los textos en inglés y el script que, al armar, pone cada uno al lado de su original en español |
 | `web` | Manifiesto, íconos y service worker de la versión web |
 | `android` | Envoltorio de Android y compilación |
 | `test` | Pruebas sin gráficos: simulación, partidas largas, lenguaje, planetas y guardado |

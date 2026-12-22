@@ -82,7 +82,7 @@ const SIT={
 // cada saber con su artículo: «la pólvora», «el hierro»
 const TAR=['el','las','el','la','la','la','la','la','la','','el','las','los','el','la','la','la','la','la','la','la','el','la','la','la','la','el','la','la','','la','el','la','las','el','la','el','la'];
 const tArt=k=>`${TAR[k]} ${T[k][0].toLowerCase()}`.trim();
-const nf0=n=>Math.max(1,Math.round(n)).toLocaleString('es');
+const nf0=n=>Math.max(1,Math.round(n)).toLocaleString(LOC_);
 const sitHab=(c,n)=>{const w=cw(),h=w&&w.M.get(c.id)===c?habC(w,c):c.pop;return Math.max(3,n/Math.max(1,c.pop)*h)};
 function sitCarav(w,a,b,g){if(!curW(w)||!a.cities[0]||!b.cities[0])return;for(let i=0;i<2;i++){const p=a.cities[i]||a.cities[0],q=addCol(w,{k:'caravana',c:a.id,o:b.id,a:p.i,b:b.cities[0].i,n:5,sea:has(a,12)?1:0,ga:g});if(p.i===b.cities[0].i||!colPath(w,q))w.cols.pop();if(!a.cities[1])break}}
 // qué pasa con los que llegan: 0 afuera, 1 adentro, 2 con tierra propia
