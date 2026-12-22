@@ -6,7 +6,7 @@ const DDK={},DDOC=new Set([null,undefined,'wander','rest','chat','escuchar','che
 const ddQ=a=>Z.dR&&Z.dR.get(a.id);
 const ddApto=a=>!a.in&&!a.jail&&!a.doom&&!a.held&&!(a.fly>0)&&!a.ac&&!a.tmp&&!a.boat&&!a.rf&&!a.tc&&!a.plan&&!a.est&&!a.carry&&!(a.forceT>0)&&!Z.dR.has(a.id)&&!(Z.fun&&Z.fun.r.has(a.id))&&a.job!=='leave'&&a.job!=='llega'&&a.job!=='flee';
 // libres: los que no están haciendo nada que el pueblo necesite. Con poca comida no se distrae a los que la traen
-const ddLib=a=>a.age>=6&&ddApto(a)&&a.role!=='loco'&&!(a.prophet>0)&&a.temp>.35&&!a.sick&&(DDOC.has(a.job)||a.st==='idle'||IGYA.has(a.job)&&!(DDPRO.has(a.job)&&Z.e<6&&Z.stock.food<Z.ppl.length*(Z.e<2?1.1:1.6)));
+const ddLib=a=>a.age>=6&&ddApto(a)&&a.role!=='loco'&&!(a.prophet>0)&&a.temp>.35&&!a.sick&&!(a.hyd<.5)&&!(a.eat<.5&&Z.e<6)&&(DDOC.has(a.job)||a.st==='idle'||IGYA.has(a.job)&&!(DDPRO.has(a.job)&&Z.e<6&&Z.stock.food<Z.ppl.length*(Z.e<2?1.1:1.6)));
 const ddBebe=a=>a.age<6&&ddApto(a);
 const ddCasa=a=>a.in&&!a.jail&&!a.doom&&!a.ac&&!a.sick&&!a.held&&!Z.dR.has(a.id)&&['sleep','oficina','study','hobby','shelter'].includes(a.job);
 const ddMay=a=>a.age>=18,ddViejo=a=>a.age>=Z.lifespan-14,ddD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ddY=(x,y)=>[x,y];
@@ -30,10 +30,12 @@ const ddHay=(k,m=14)=>{for(const h of Z.hl||[]){if(h.k!==k||Z.t-h.t<m)continue;c
 const ddCorta_=h=>{const i=(Z.hl||[]).indexOf(h);if(i>=0)Z.hl.splice(i,1)};
 const ddArt=q=>{const n=AN[q.k].n;return(/a$/.test(n)||/^(llama|vaca|oveja|cabra)$/.test(n)?'la ':'el ')+n};
 
+Object.assign(JOBS,{ddpar:'en medio de algo',ddesc:'escuchando',ddhab:'charlando',dddis:'discutiendo',ddrie:'a las carcajadas',ddsir:'a las carcajadas',ddllo:'llorando',ddche:'festejando',ddapl:'aplaudiendo',ddasu:'con la boca abierta',ddbus:'buscando',ddsen:'señalando',ddbrz:'dando un abrazo',ddman:'dando la mano',ddcin:'chocando los cinco',ddcon:'consolando',ddbri:'brindando',ddmea:'comiendo',ddsit:'descansando en el piso',ddsih:'contando algo',ddban:'en un banco',ddfil:'haciendo la fila',ddpro:'con una rodilla en el piso',ddsue:'durmiendo la siesta',ddpie:'durmiendo de pie',ddtro:'en el piso',ddcae:'en el piso',ddsop:'soplando',ddtir:'tirando algo',ddbos:'bostezando',ddest:'estornudando',ddpul:'haciendo fuerza',ddval:'bailando',ddmir:'mirando para arriba',ddgol:'tocando la puerta',ddtre:'trepando',ddmar:'arreglando el techo',ddsos:'sosteniendo la escalera',ddupa:'a upa',ddbeb:'en brazos',ddemj:'empujando',ddemp:'empujando el carro',ddtij:'tirando de la soga',ddtap:'contando con los ojos cerrados',ddsec:'contando un secreto',ddaga:'en puntas de pie',ddcan:'recuperando el aire',ddcan2:'cantando',ddpat:'saltando en una pata',ddata:'cerrando el paso',ddaba:'dando aire',ddlee:'leyendo',ddfro:'frotando dos palos',ddgri:'a los gritos',ddjmp:'saltando',ddcor:'corriendo',ddagc:'en cuclillas',ddagb:'con los brazos abiertos',ddenj:'con los brazos en jarra',ddsal:'saludando',ddser:'sirviendo la comida',ddvde:'atendiendo',ddfot:'sacando una foto',ddpnt:'pintando',ddpgu:'con el paraguas',ddtem:'temblando de frío',ddman2:'escapando',ddbam:'aprendiendo a caminar'});
+
 // ================= un suceso en marcha =================
 class DdE{
  constructor(k,A,d){this.k=k;this.D=DDK[k];this.A=A;this.d=d||{};this.t=0;this.w=0;this.f=null;this.o=[];this.r=[];this.q=this.D.q?this.D.q(A,this.d):'';this.x=this.d.x!=null?this.d.x:A[0].x;this.y=this.d.y!=null?this.d.y:A[0].y;for(const a of A)this.mete(a);this.g=this.D.g(this,A,Z.e)}
- mete(a,l){if(!a||Z.dR.has(a.id))return;a.in=0;a.gi=0;a.dk=0;a.obj=null;a.path=undefined;a.look=null;a.jl=null;a.par2=0;a.cst=0;a.hdm=0;a.run=0;Z.dR.set(a.id,{s:this,x:a.x,y:a.y,v:12,j:'ddpar',l:l||'',jb:'ddpar',lk:[a.x,a.y],hx:0,hy:1,ok:1});a.job='ddpar';a.st='work';this.r.push(a)}
+ mete(a,l){if(!a||Z.dR.has(a.id))return;a.in=0;a.gi=0;a.dk=0;a.obj=null;a.path=undefined;a.look=null;a.jl=null;a.par2=0;a.cst=0;a.hdm=0;a.run=0;Z.dR.set(a.id,{s:this,x:a.x,y:a.y,v:12,j:'ddpar',l:l||'',jb:'ddpar',lk:[a.x,a.y],hx:0,hy:1,ok:1,t0:this.t});a.job='ddpar';a.st='work';this.r.push(a)}
  // caminar hasta un lugar y quedarse en una postura. o: j postura, v velocidad, look a quién mira, m gesto de las manos (o: con quién, p: hacia qué punto)
  va(a,x,y,o={}){const q=ddQ(a);if(!q||q.s!==this)return;const p=o.tal?[x,y]:ddPt(x,y);q.x=p[0];q.y=p[1];q.f=null;q.v=o.v||(a.age<14?11:ddViejo(a)?7.5:12.5);q.j=o.j||'ddpar';q.w=o.w||null;q.look=o.look||null;q.m=o.m||null;q.o=o.o||null;q.p=o.p||null;q.h=o.h||0;q.tl=o.tl;q.fj=o.fj||0;q.oc=0;q.ok=0;q.tj=this.t;if(o.l!=null)q.l=o.l;a.path=undefined}
  po(a,j,o={}){const q=ddQ(a);if(!q||q.s!==this)return;const x=q.fj?q.x:a.x,y=q.fj?q.y:a.y,l=q.look,f=q.fj;this.va(a,x,y,{j,look:l,tal:1,fj:f,h:q.h,...o});q.ok=1;a.st='work'}
@@ -49,7 +51,8 @@ class DdE{
  *fr(a,b,j,d=2.6,o={}){let mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(ddD(a,b)>26||o.en){const c=o.en||b;mx=c.x+(a.x<c.x?-d/2:d/2);my=c.y}const p=ddPt(mx,my),s=a.x<=b.x?-1:1;for(const[z,k,t]of[[a,s,b],[b,-s,a]])this.va(z,p[0]+k*d/2,p[1],{tal:1,fj:1,j:'ddpar',look:t,v:o.v});if(!(yield*this.ll([a,b],o.t||12)))return false;for(const[z,t]of[[a,b],[b,a]])this.po(z,Array.isArray(j)?j[z===a?0:1]:j,{look:t,m:o.m,o:t});return true}
  // gente que se arrima a mirar, en semicírculo
  pub(n,r=6,j='ddesc',f,l='mirando qué pasa'){const L=Z.ppl.filter(a=>ddLib(a)&&(!f||f(a))&&Math.hypot(a.x-this.x,a.y-this.y)<62).sort((a,b)=>Math.hypot(a.x-this.x,a.y-this.y)-Math.hypot(b.x-this.x,b.y-this.y)).slice(0,n),P=[];L.forEach((a,i)=>{const g=3.1416+((i%2?1:-1)*((i>>1)+.5)*(n>6?.42:.5)),R=r,x=this.x+Math.sin(g)*R*1.1,y=this.y+Math.cos(g)*R*.9;if(!land(x,y)||solAt(x,y))return;this.mete(a,l);this.va(a,x,y,{j,look:[this.x,this.y]});P.push(a)});return P}
- sale(a){const q=ddQ(a);if(q&&q.s===this){Z.dR.delete(a.id);if(a.st!=='idle'&&(a.job===q.jb||q.oc)){a.st='idle';a.job=null}a.look=null;a.jl=null;a.path=undefined;a.run=0;a.in=q.oc&&a.in?1:0;if(q.oc&&a.in){a.in=0}if(a.carry)a.carry=null;const i=this.r.indexOf(a);if(i>=0)this.r.splice(i,1)}}
+ // el rato que pasó acá no lo pierde el pueblo: vuelve con lo que hubiera juntado
+ sale(a){const q=ddQ(a);if(q&&q.s===this){if(Z.e<6&&a.age>13&&Z.dark<.3&&q.t0!=null)Z.stock.food=Math.min(Math.max(Z.stock.food,60+Z.ppl.length*6),Z.stock.food+(this.t-q.t0)*.014);Z.dR.delete(a.id);if(a.st!=='idle'&&(a.job===q.jb||q.oc)){a.st='idle';a.job=null}a.look=null;a.jl=null;a.path=undefined;a.run=0;a.in=q.oc&&a.in?1:0;if(q.oc&&a.in){a.in=0}if(a.carry)a.carry=null;const i=this.r.indexOf(a);if(i>=0)this.r.splice(i,1)}}
  // mover un animal a mano: devuelve true cuando llegó
  ani(q,x,y,v){this.an={q,x,y,v}}
  fin(){for(const a of this.r.slice())this.sale(a);if(this.D.fin)this.D.fin(this);this.o.length=0;const i=Z.dS.indexOf(this);if(i>=0)Z.dS.splice(i,1)}
@@ -86,7 +89,7 @@ const ddAlto=()=>Z.siege||Z.riot||Z.reb||Z.fl||Z.tor||Z.asc||Z.fireN>7||Z.cat||Z
 // una ceremonia o una votación mandan: mientras duran, lo chico pasa lejos y de a poco
 const ddQuieto=()=>Z.gather>0?1:0,ddCalmo=()=>Z.acto||(Z.aq||[]).length||Z.el&&Z.el.ph==='votación'?1:0;
 function ddStep(sd,w,c){if(!Z.dS){Z.dS=[];Z.dR=new Map();Z.dT=4;Z.dM=1.5;Z.dV=0}
- if((Z.dV-=sd)<=0){Z.dV=.5;let h=0;for(const a of Z.ppl)if(a.job==='flee'||a.job==='shelter'&&Z.wx!=='storm')h++;Z.dN=ddAlto()||h>4?1:0;if(Z.dS.length){if(Z.dN)ddTodo();for(const s of Z.dS.slice())if(s.r.some(a=>!Z.ppl.includes(a)||Z.an.some(q=>q.tgt===a&&q.st==='chase')))ddCorta(s)}
+ if((Z.dV-=sd)<=0){Z.dV=.5;let h=0;for(const a of Z.ppl)if(a.job==='flee'||a.job==='shelter'&&Z.wx!=='storm')h++;Z.dN=ddAlto()||h>4?1:0;if(Z.dS.length){if(Z.dN)ddTodo();for(const s of Z.dS.slice()){if(Z.an.some(q=>AN[q.k].pred&&!q.dead&&!AN[q.k].swim&&(q.st==='chase'||q.st==='attack')&&(Math.hypot(q.x-s.x,q.y-s.y)<55||s.r.includes(q.tgt)))||s.r.some(a=>!Z.ppl.includes(a)))ddCorta(s);else for(const a of s.r.slice())if(a.age>3&&(a.hyd<.3||a.eat<.3&&Z.e<6)){if(s.A.includes(a))ddCorta(s);else s.sale(a)}}}
   if(Z.hl&&Z.hl.length)Z.hl=Z.hl.filter(h=>Z.t-h.t<520&&byId(h.a)&&byId(h.b))}
  for(const s of Z.dS.slice()){if(s.falta){ddCorta(s,s.falta);continue}let f;try{f=s.paso(sd)}catch(er){f=true;if(!ddStep.er){ddStep.er=1;console.error(er)}}if(f&&!s.cor){s.cor=1;s.fin()}}
  if(bgSim||Z.dN||ddQuieto()||c.trans)return;
