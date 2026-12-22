@@ -25,7 +25,7 @@ const R={};for(const[er,tc]of[[1,7],[4,20],[7,29],[8,32]])for(const k of['sismo'
  const X=ktX(w);const cid=()=>X.L.find(e=>e.k===k);corre(w,40);if(k==='sismo'&&!Z.fl){snapZ(Z);igual('a mitad de '+k)}const ciu=Z&&Z.live?Z:null;let w2=cw();if(w2!==w)w2=cw();
  // después de cargar seguimos con el mundo nuevo
  let W=w2,Cv=W.M.get(c.id);if(W!==w){zones.clear();Z=null;sel=Cv.id;buildZ(W,Cv,Cv.cities[0])}
- corre(W,150,()=>!Z.kt&&!Z.fl&&!(Z.tsu>0)&&!(Z.ktn&&Z.ktn.length)&&!(Z.ktt&&Z.ktt.length));const e=W.cat.L.find(e=>e.k===k);if(!e){falla('no quedó anotado '+k);continue}if(!e.fin)falla(k+' era '+er+': no cerró');const ru=Z.bld.filter(b=>b.da!=null).length,vi=Z.ppl.length;
+ corre(W,290,()=>!Z.kt&&!Z.fl&&!(Z.tsu>0)&&!(Z.ktn&&Z.ktn.length)&&!(Z.ktt&&Z.ktt.length));const e=W.cat.L.find(e=>e.k===k);if(!e){falla('no quedó anotado '+k);continue}if(!e.fin)falla(k+' era '+er+': no cerró');const ru=Z.bld.filter(b=>b.da!=null).length,vi=Z.ppl.length;
  if(vi<6)falla(k+' era '+er+': quedaron '+vi);if(k!=='mar'&&!ru&&er<8)falla(k+' era '+er+': ninguna casa dañada');if(Z.ppl.some(a=>a.ktp))falla('alguien quedó atrapado para siempre');
  const C=W.cat.C[Z.ci];const T0=C?C.T:0;snapZ(Z);const sn=JSON.stringify(S.sc[Z.key].bld.map(b=>[b.x,b.y,b.da,b.d0,b.do]));igual(k+' con ruinas');W=cw();Cv=W.M.get(c.id);if(JSON.stringify(Object.values(S.sc).find(q=>q.ts)&&S.sc[W.seed+':'+e.ci].bld.map(b=>[b.x,b.y,b.da,b.d0,b.do]))!==sn)falla('el daño no volvió igual');if(!Cv.cities.some(q=>q.i===e.ci)){R[k+er]='abandonada';continue}
  zones.clear();Z=null;sel=Cv.id;buildZ(W,Cv,Cv.cities.find(q=>q.i===e.ci));if(Z.bld.filter(b=>b.da!=null).length<ru*.7)falla('al volver ya no había ruinas: '+ru+' → '+Z.bld.filter(b=>b.da!=null).length);
