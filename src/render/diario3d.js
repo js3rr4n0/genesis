@@ -90,12 +90,15 @@ function ddMano(a,R0,p,X,q,w,G,L,t){const o=q.o,ax=X3(a.x),az=Z3(a.y),hd=R0.hd,f
  else if(m==='soga'){const T_=o||q.p,X_=X3(T_.x!=null?T_.x:T_[0])-ax,Z_=Z3(T_.y!=null?T_.y:T_[1])-az,d=Math.hypot(X_,Z_)||1,j=a.job==='ddtij'?ddS(U.uT.value*3.1)*.12:0,h=(T_.x!=null?2.1:T_[2])+standH(a.x,a.y);for(let s=0;s<2;s++){const r=(s?.78:1.18)+j,k=r/d;I(s,ax+X_*k,lerp(sy-.85,h,k),az+Z_*k)}R0.sog=[X_/d,Z_/d,d,h]}
  else if(m==='pul'){const P=q.p;I(1,X3(P[0]),standH(a.x,a.y)+P[2],Z3(P[1]),w*sst(0,.4,x))}
  else if(m==='val'){const c=a.id<o.id?1:-1,dx=(X3(o.x)-ax)*c,dz=(Z3(o.y)-az)*c,d=Math.hypot(dx,dz)||1,px=-dz/d,pz=dx/d,cx=(ax+X3(o.x))/2,cz=(az+Z3(o.y))/2,s=lado(ax+px,az+pz);I(s,cx+px*1.15,Math.min(sy,o._r.dhy||sy)-.18,cz+pz*1.15);const e=s?0:1;I(e,X3(o.x)-px*.42+(X3(o.x)-ax)*.12,(o._r.dhy||sy)-(a.id<o.id?.75:.12),Z3(o.y)-pz*.42+(Z3(o.y)-az)*.12)}}
+// un paso: el pie de apoyo va parejo hacia atrás (queda clavado en el suelo) y el otro vuelve con un arco
+function ddPaso(f){f=((f-Math.PI/2)%6.2832+6.2832)%6.2832;return f<Math.PI?1-2*f/Math.PI:-Math.cos(f-Math.PI)}
 // el paso acompaña a la velocidad y al largo de pierna de cada uno: así los pies no patinan
 {const gtPose0=gtPose;gtPose=function(a,R0,p,t,walk,wet,dead,kid,old,rd,L){const ag=a.age,sc=(ag<4?.42+ag*.035:ag<14?.55+(ag-4)*.026:ag<18?.82+(ag-14)*.045:1)*(1+(a.ht?.07:0)-(a.sex==='f'?.035:0))*PS,kl=kid?lerp(.74,.95,clamp((ag-3)/11,0,1)):1+L.alt;
   if(walk&&!dead&&R0.wq!=null){const md=clamp((R0.wp-R0.wq)/1.02,0,5),lg=2.7*kl*sc,v=md/Math.max(rd,.004);if(md>0){R0.vs=R0.vs==null?v:R0.vs+(v-R0.vs)*Math.min(1,rd*7);const r=R0.wr||0,s=clamp(R0.vs*Math.PI/(2*lg*lerp(12.5,15,r)),.3,lerp(.72,.86,r));R0.zA=Math.asin(s);R0.wp=R0.wq+Math.min(md*Math.PI/(2*s*lg)*.97,rd*21)}}R0.wq=R0.wp;
   const q=Z.dR&&Z.dR.size?Z.dR.get(a.id):null,j=a.job,bb=a.bub;if(q&&!dead){if(DDSO.has(j))a.bub=null;else if(DDQU.has(j)&&!q.m)a.job='listen'}const X=gtPose0(a,R0,p,t,walk,wet,dead,kid,old,rd,L);a.job=j;a.bub=bb;
   R0.dsc=sc;R0.dkl=kl;const w0=R0.dkw||0;if(!q&&!w0){R0.dhy=null;return X}
   if(q&&(j==='ddenj'||j==='ddsen'||j==='ddmir'&&a.id%3===1)&&a.st==='work'&&!a.carry){X[16]=lerp(X[16],1.15,Math.min(1,rd*8));if(j!=='ddsen')X[17]=lerp(X[17],1.15,Math.min(1,rd*8))}
+  if(q&&q.tl==='parag'){p[8]=.72;p[10]=.78;p[9]=-.06}
   const m=q&&q.m&&!wet&&!a.held&&!dead?q.m:null,w=R0.dkw=clamp(w0+(m&&(q.ok||m==='mano'||m==='car'||m==='coco'||m==='upa'||m==='bebe'||m==='soga')?rd*5.5:-rd*7),0,1);R0.sog=null;
   // cuerpo hasta el hombro, igual que al dibujarlo
   const G=R0.dG||(R0.dG={m:mNew()}),M=G.m,ky=kid?.9:1+L.alt*.5,drop=p[15];G.kid=kid;G.ky=ky;G.kl=kl;G.sc=sc;M.fill(0);M[0]=M[4]=M[8]=1;let hip;if(p[16])hip=2.9-drop+(kl-1)*2.7;else{const h1=1.44*ddC(p[11])+1.26*ddC(p[11]-p[12]),h2=1.44*ddC(p[13])+1.26*ddC(p[13]-p[14]);hip=lerp(.2+(2.7-drop)*kl,.2+Math.max(h1,h2)*kl,1-clamp(drop*2.5,0,1))}M[9]=X3(a.x);M[10]=R0.sy+(hip+p[17])*sc;M[11]=Z3(a.y);mY(M,R0.hd);if(p[2])mZ(M,p[2]);if(X[2])mT(M,X[2]*.6*sc,0,0);mX(M,p[0]*.55);mY(M,p[1]);mX(M,p[0]*.45);if(X[1])mZ(M,-X[1]*.6);R0.dhy=M[10]+M[4]*(SHY+X[8])*ky*sc;
