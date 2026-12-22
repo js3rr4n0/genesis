@@ -8,7 +8,7 @@ function setBiome(w,city,base){const lat=Math.abs((city.i/W|0)/(H-1)-.5)*2;
  let near=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=city.i%W+dx,y=(city.i/W|0)+dy;if(x>=0&&y>=0&&x<W&&y<H&&w.terr[y*W+x]<2)near++}
  return base===8||base===9?'tundra':base===5?'desierto':base===4?(lat<.42?'selva':'bosque'):base===6?'colinas':(base===2||near>12)?'costa':'pradera'}
 function carveOasis(TP,cx,cy,rx,ry){for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++){if(x<0||y<0||x>=SW||y>=SH)continue;const d=((x-cx)/rx)**2+((y-cy)/ry)**2+(Math.sin(x*.7+y)*.08);if(d<1)TP[y*SW+x]=d<.5?0:1}}
-function initEnv(){Z.fg=new Float32Array(GW*GH);Z.fuel=new Float32Array(GW*GH);Z.burnt=new Float32Array(GW*GH);for(let i=0;i<GW*GH;i++)Z.fuel[i]=FUEL[Z.cell[i]]*(Z.biome==='selva'?1.2:1);
+function initEnv(){Z.fg=new Float32Array(GW*GH);Z.fuel=new Float32Array(GW*GH);Z.burnt=new Float32Array(GW*GH);for(let i=0;i<GW*GH;i++)Z.fuel[i]=FUEL[Z.cell[i]]*(Z.biome==='selva'?1.2:1);{const b=Z.sn&&Z.sn.bn;if(b)for(let i=0;i<b.length;i+=2)Z.burnt[b[i]]=b[i+1]/100}
  Z.iceAmt=0;Z.wind={x:rnd()<.5?1:-1,y:(rnd()-.5)*.6};}
 const onWater=a=>Z&&!a.boat&&!a.tc&&(wat(a.x,a.y)&&(Z.iceAmt||0)<.6||!!Z.fl&&!a.in&&floodD(a.x,a.y)>(a.age<13?1.9:2.9));
 const deepAt=(x,y)=>{x|=0;y|=0;return x>=0&&y>=0&&x<SW&&y<SH&&Z.DP[y*SW+x]>=2};

@@ -97,12 +97,12 @@ function transcend(w,c){c.trans=1;c.alive=0;
 function goal(c,w){const a=T.map((_,k)=>k).filter(k=>avail(c,k));if(!a.length)return null;
  const cst=c.t.some(i=>w.coast[i]);let s=0;const ws=a.map(k=>{const v=(k===12&&cst?3:1)/(1+T[k][1]);s+=v;return v});let r=Math.random()*s;for(let i=0;i<a.length;i++){r-=ws[i];if(r<=0)return a[i]}return a[0]}
 function step(w,c,dt){
- let food=0;const ropa=has(c,4),boat=has(c,12);
- for(const i of c.t){const tt=w.terr[i];let f=FOOD[tt];if(tt===8&&!ropa)f=.15;if(w.coast[i])f+=boat?1:.5;food+=f}
+ let food=0;const ropa=has(c,4),boat=has(c,12),pes=dgNo(null,c,'fish')?.4:1;
+ for(const i of c.t){const tt=w.terr[i];let f=FOOD[tt];if(tt===8&&!ropa)f=.15;if(w.coast[i])f+=(boat?1:.5)*pes;food+=f}
  const cap=Math.max(5,food*6*M(c,CAPM)*M(c,FOODM)*(c.bless>0?1.3:1)*(1+Math.min(.36,(c.trn||0)*.07)));c.cap=cap;faithTick(w,c,dt);if(c.bless>0)c.bless-=dt;
  const r=.012*(has(c,17)?1.6:1)*(has(c,6)?1.2:1);
  if(c.pop<cap)c.pop+=c.pop*Math.min(.5,r*dt)*(1-c.pop/cap);else c.pop+=(cap-c.pop)*Math.min(1,.05*dt);
- c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*(1+Math.min(.3,(c.trn||0)*.05))*dt;
+ c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*(1+Math.min(.3,(c.trn||0)*.05))*resMul(c)*dt;
  for(const k of c.relics.slice())if(avail(c,k)&&Math.random()<.3)learn(w,c,k,'r');
  let g=0;while(g++<3&&c.alive){if(c.goal==null||!avail(c,c.goal))c.goal=goal(c,w);if(c.goal==null)break;const cs=cost(c);if(c.rp<cs)break;c.rp-=cs;learn(w,c,c.goal,'');c.goal=null}
  if(!c.alive)return;
@@ -126,8 +126,8 @@ function step(w,c,dt){
  if(c.pop<2||!c.t.length){c.alive=0;c.t.forEach(i=>{if(w.own[i]===c.id)w.own[i]=-1});c.t=[];w.ru=w.ru||[];for(const q of c.cities)if(!w.ru.some(k=>k.i===q.i))w.ru.push({i:q.i,c:c.id,n:q.n});if(w.ru.length>40)w.ru.splice(0,w.ru.length-40);c.cities=[];wlog(w,`Los ${c.name} desaparecieron de la historia`,c)}}
 function tick(w){const al=alive(w);if(!al.length){w.tk=(w.tk||0)+1;herederos(w);return}w.tk=(w.tk||0)+1;const le=Math.max(...al.map(era)),dt=DT[le];w.year+=YDT[le];
  for(let i=al.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[al[i],al[j]]=[al[j],al[i]]}
- for(const c of al)if(c.alive){step(w,c,dt);if(c.alive)govTick(w,c)}
- warsStep(w);tradeTick(w);urbTick(w);paisTick(w);domTick(w)}
+ for(const c of al)if(c.alive){step(w,c,dt);if(c.alive)govTick(w,c);if(c.alive){legTick(w,c);finTick(w,c)}}
+ warsStep(w);tradeTick(w);urbTick(w);paisTick(w);domTick(w);mundosTick(w)}
 
 // ---------- gifts ----------
 function addFaith(w,c,v){c.faith=Math.min(1,c.faith+v);if(!c.rel&&c.faith>.25){c.rel='la fe en '+S.god;clog(w,c,`Fundaron una religión para adorarte: ${c.rel}`);wlog(w,`Los ${c.name} empezaron a adorar a ${S.god}`,c)}}

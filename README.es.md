@@ -30,6 +30,12 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
   <img src="docs/incendio.jpg" width="24%" alt="Una casa en llamas mientras el viento se lleva el humo">
   <img src="docs/inundacion.jpg" width="24%" alt="Un bote de rescate lleno de vecinos en una calle inundada">
 </p>
+<p>
+  <img src="docs/cronica.jpg" width="24%" alt="La Crónica, el libro que cada mundo escribe sobre sí mismo">
+  <img src="docs/cisma.jpg" width="24%" alt="Dos grupos se separan por una discusión religiosa en la plaza">
+  <img src="docs/peregrinos.jpg" width="24%" alt="Peregrinos caminan hacia una ciudad santa">
+  <img src="docs/mundito.jpg" width="24%" alt="Un mundo simulado flota sobre una ciudad del futuro">
+</p>
 
 ## Qué tiene
 
@@ -45,12 +51,19 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Ricos, clase media y pobres.** Cada familia gana, gasta y hereda; se nota en su casa, en su ropa y en lo que te pide. Los pueblos firman tratados comerciales para conseguir lo que su tierra no da.
 - **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o tocan en la plaza.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.
+- **Se acuerdan de lo que hiciste.** Cada regalo, castigo u orden deja una marca que pasa de padres a hijos. Donde aparece una mano podés ver qué causaste, a veces siglos después.
+- **Leyes que se deforman.** Una orden pensada para durar, como «no pesquen» o «bailen cada luna», se vuelve mandamiento. Con las generaciones la cambian, la discuten y puede partir una religión en dos.
+- **Fe contra razón.** Si hacés todo por ellos, dejan de inventar. Si callás, aprenden solos, pero pueden aparecer falsos profetas que hablan en tu nombre. Hay ciudades santas, peregrinos, reliquias y pueblos que llegan a odiarte.
+- **Una crónica que se escribe sola.** Cada mundo guarda un libro con sus primeras veces, sus guerras, sus creencias y sus caídas, que podés leer y exportar.
+- **Varios mundos a la vez.** Compará lo que sienten por vos y mandá un emisario, una reliquia o una noche de ideas de uno a otro.
+- **Tres finales**, anunciados por señales mucho antes de llegar, según cómo los trataste.
 - **38 descubrimientos en 10 eras**, cada uno investigado por pasos por un inventor al que podés ver trabajar.
 - **Tecnología a la vista.** Los postes de luz, los tranvías y las antenas de radio dan paso a los celulares, los semáforos y las pantallas de noticias, y después a robots de reparto, trenes elevados y un ascensor espacial.
 - **Desastres con su propio ritmo.** Un incendio empieza con humo y una llama chica, tarda cerca de un minuto en tomar una casa y salta a la de al lado con el viento, salvo que lo frenen la lluvia, los vecinos con baldes o los bomberos. Si llueve demasiado se inundan las calles: la gente sube a los techos y salen botes a rescatarla. Un terremoto cerca de la costa puede traer un tsunami.
 - **Un entorno vivo.** Los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
-- **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
+- **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. Cuando pasa algo importante, tenés a un toque las dos o tres acciones que sirven en ese momento. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
 - **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». Se interpretan en el teléfono, sin servidores ni servicios de IA.
+- **Un mundo que se ve y suena según su época.** Las calles, los faroles, la luz y la música cambian con cada era, y lo que escuchás depende de la altura de la cámara. Hay siete capas de mapa y un modo foto con desenfoque, hora del día y estilos de película.
 - **Sin conexión y privado.** Sin cuenta, sin internet y sin anuncios. La partida se guarda en el dispositivo y se puede exportar.
 
 ## Cómo correrlo
@@ -59,6 +72,7 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 npm install
 npm run build   # genera dist/index.html, un solo archivo con todo adentro
 npm test        # simula varios pueblos sin gráficos
+npm run test:todo   # suma partidas largas, lenguaje y guardado
 ```
 
 Abrí `dist/index.html` en cualquier navegador con WebGL 2.
@@ -82,6 +96,6 @@ La primera vez se crea una clave de firma que git ignora. Guardala: Android solo
 | `src/ui` | Interfaz, noticias, íconos y audio generado |
 | `web` | Manifiesto, íconos y service worker de la versión web |
 | `android` | Envoltorio de Android y compilación |
-| `test` | Prueba de la simulación sin gráficos |
+| `test` | Pruebas sin gráficos: simulación, partidas largas, lenguaje y guardado |
 
 Toda la geometría, las texturas, los sonidos y la música se generan por código; lo único incluido son dos tipografías (Marcellus e Inter, ambas con licencia SIL Open Font). Hecho con [three.js](https://threejs.org) y [esbuild](https://esbuild.github.io).

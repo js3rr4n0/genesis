@@ -1,12 +1,16 @@
 {
   "name": "genesis",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Simulador de Dios: pueblos que evolucionan desde cero, en 3D y sin conexión.",
   "scripts": {
     "build": "node build.mjs",
     "web": "node build.mjs --web",
     "test": "node test/sim.mjs",
-    "apk": "npm run build && sh android/build.sh"
+    "apk": "npm run build && sh android/build.sh",
+    "test:largo": "node test/largo.mjs",
+    "test:voz": "node test/lenguaje.mjs",
+    "test:guardado": "node test/guardado.mjs",
+    "test:todo": "npm test && npm run test:voz && npm run test:guardado && npm run test:largo"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

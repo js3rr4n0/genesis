@@ -5,6 +5,10 @@ const UBN=['tierra libre','campos','caserío','barrio','centro','torres'];
 const URBF=[0,.006,.02,.04,.07,.11,.24,.5,.82,1],CAMF=[0,.05,.11,.17,.22,.24,.24,.16,.08,0]; // parte del territorio edificada y cultivada, por época
 const URBL=[2,2,3,3,3,4,4,5,5,5];
 const URBP=[0,2,18,46,130,260];
+// qué tan adentro de su época está un pueblo (0 a 1) y qué época le toca a cada rincón: lo nuevo llega de a poco
+const ERN=T.reduce((m,t)=>{m[t[1]]=(m[t[1]]||0)+1;return m},{});
+const evoF=c=>{const e=era(c);let n=0;for(const k of c.tech)if(T[k][1]===e)n++;return n/(ERN[e]||1)};
+const eraLoc=(c,s)=>{const e=era(c);return e>0&&hsh(s,31)>evoF(c)*1.35+.12?e-1:e};
 const hsh=(i,k=0)=>{let h=Math.imul(i+1,374761393)+Math.imul(k+7,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 // casillas especiales: parques, estadios, energía
 const cellK=(w,i)=>{const l=w.ub[i],e=w.ue[i],h=hsh(i,21);if(l>=3&&h<.055)return'pk';if(l>=4&&e>=6&&h<.075)return'est';if(l===2&&e>=7&&h<.06)return h<.03?'eol':'sol';return''};

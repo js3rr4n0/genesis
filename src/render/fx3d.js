@@ -49,20 +49,20 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(1400,32,20),new THREE.ShaderMa
  gl_FragColor=vec4(c,1.);${TAIL}}`}));sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 const sunL=new THREE.DirectionalLight('#fff',3),hemi=new THREE.HemisphereLight('#bcd8f0','#6b5a40',1);scene.add(sunL,sunL.target,hemi);sunL.castShadow=true;sunL.shadow.bias=-.0006;sunL.shadow.normalBias=.35;scene.fog=new THREE.Fog('#bcd',200,900);
 const LK={ // colores por hora: cénit, horizonte, luz, intensidad, ambiente
- day:['#2f74c4','#b9d8ea','#fff0d4',3.5,1.15],gold:['#4f78b4','#f3c08a','#ffb56a',3.0,.95],dusk:['#3b4a86','#f08a5a','#ff7f42',2.0,.75],night:['#0b1636','#233a68','#8fadf0',1.35,.95],gray:['#6f7f8c','#a9b4ba','#d5dde2',1.35,1.05]};
+ day:['#2f74c4','#b9d8ea','#fff0d4',3.5,1.15],gold:['#4f7fc0','#f6cf9c','#ffc885',3.1,1.02],dusk:['#5566ab','#f7a578','#ffa36b',2.35,1.12],tarde:['#33407c','#b9789a','#c78fb0',1.35,1.02],night:['#0b1636','#233a68','#8fadf0',1.35,.95],gray:['#6f7f8c','#a9b4ba','#d5dde2',1.35,1.05]};
 for(const k in LK)LK[k]=LK[k].map(v=>typeof v==='string'?col3(v):v);
 const ST={z:col3('#000'),h:col3('#000'),l:col3('#000'),li:1,am:1};
 function mixL(a,b,t){ST.z.lerpColors(a[0],b[0],t);ST.h.lerpColors(a[1],b[1],t);ST.l.lerpColors(a[2],b[2],t);ST.li=lerp(a[3],b[3],t);ST.am=lerp(a[4],b[4],t)}
 const grade={};
 function lighting(rd){
- const s=Z.sun,ph=Z.ph,X=Z.wxs;if(s>=.3)mixL(LK.gold,LK.day,sst(.3,.6,s));else if(s>=.08)mixL(LK.dusk,LK.gold,sst(.08,.3,s));else if(s>=-.25)mixL(LK.night,LK.dusk,sst(-.25,.08,s));else mixL(LK.night,LK.night,0);
+ const fo=PHO.luz>=0&&phoOn(),ph=fo?PHO.luz:Z.ph,s=fo?Math.sin(ph*6.2832):Z.sun,X=Z.wxs;if(s>=.3)mixL(LK.gold,LK.day,sst(.3,.6,s));else if(s>=.08)mixL(LK.dusk,LK.gold,sst(.08,.3,s));else if(s>=-.08)mixL(LK.tarde,LK.dusk,sst(-.08,.08,s));else if(s>=-.3)mixL(LK.night,LK.tarde,sst(-.3,-.08,s));else mixL(LK.night,LK.night,0);
  const night=1-sst(-.3,.05,s),g=X.gray*(1-night*.55);const G=LK.gray;ST.z.lerp(night>.5?col3('#16203a'):G[0],g*.85);ST.h.lerp(night>.5?col3('#2a3a58'):G[1],g*.8);ST.l.lerp(G[2],g*.6);ST.li=lerp(ST.li,ST.li*lerp(.38,.6,night),g);ST.am=lerp(ST.am,ST.am*1.05,g);
  if(Z.biome==='desierto'&&night<.5){ST.h.lerp(col3('#ecd3a2'),.35)}
  const an=ph*6.2832,nt=s<-.06,a2=nt?an+Math.PI:an;U.uSunD.value.set(Math.cos(a2)*.95,Math.max(.16,Math.abs(Math.sin(an))*.95+.05),.5).normalize();
  const dimp=sst(0,.08,Math.abs(s+.06));U.uSunC.value.copy(ST.l).multiplyScalar(ST.li*(.25+.75*dimp));U.uSkyC.value.copy(ST.z);U.uHorC.value.copy(ST.h);U.uNight.value=night;U.uCloud.value=lerp(.32,1,X.gray);const sk=OP.sw>0?Math.min(1,rd*1.6):1,sm=(u,v)=>{u.value+=(v-u.value)*sk};if(OP.sw>0)OP.sw-=rd;sm(U.uSnow,Z.snowAmt);sm(U.uWet,Z.wet);sm(U.uRain,X.rain);sm(U.uIce,Z.iceAmt||0);U.uEra.value=Z.e;
  const yp=(Z.t/200)%4,sea=Z.warm||Z.biome==='tundra'?0:1;const aut=sea*(sst(1.85,2.15,yp)-sst(2.95,3.2,yp)),win=sea*(sst(2.95,3.2,yp)-sst(3.9,4,yp));sm(U.uAut,aut);sm(U.uLeaf,Z.biome==='selva'||!sea?1:1-win*.98);sm(U.uDry,Z.biome==='desierto'?.8:sea*sst(1,1.3,yp)*(1-sst(1.8,2,yp))*.45+win*.5);
  U.uWind.value.set(Z.wind.x,Z.wind.y);U.uWindP.value=lerp(U.uWindP.value,Z.tor?4:Z.wx==='storm'?2.8:Z.wx==='rain'?1.5:.85,rd);
- sunL.color.copy(ST.l);sunL.intensity=ST.li*1.14*(.25+.75*dimp);hemi.color.copy(ST.z).lerp(ST.h,.45).lerp(col3('#ffffff'),.18);hemi.groundColor.set(Z.biome==='tundra'||Z.snowAmt>.4?'#8a94a4':'#5e5036').lerp(ST.h,.2);hemi.intensity=ST.am*lerp(1.24,1.75,night);
+ sunL.color.copy(ST.l);sunL.intensity=ST.li*1.14*(.25+.75*dimp);hemi.color.copy(ST.z).lerp(ST.h,.32).lerp(col3('#ffffff'),.24);hemi.groundColor.set(Z.biome==='tundra'||Z.snowAmt>.4?'#8a94a4':'#5e5036').lerp(ST.h,.2);hemi.intensity=ST.am*lerp(1.24,1.75,night);
  const fl=Z.flash>0?Z.flash*2.2:0;if(fl){hemi.intensity+=fl*5}
  scene.fog.color.copy(ST.h).lerp(ST.z,.18);const fk=X.fog,d=cam.dist,wk=1-sst(260,900,d);scene.fog.near=lerp(d*1.15+230,d*.55,Math.max(fk,X.rain*.35)*wk);scene.fog.far=lerp(d*2.3+1500,d+150,Math.max(fk,X.rain*.4)*wk);const wu=water.m.uniforms;wu.fogC.value.copy(scene.fog.color);wu.fogN.value=scene.fog.near;wu.fogF.value=scene.fog.far;
  grade.flash=fl*.25;grade.sat=lerp(1.08,.92,X.gray*.8)-night*.06;grade.bloom=lerp(.42,.95,night)+(X.fog*.2);grade.vig=.42+night*.25;grade.exp=lerp(1.02,1.42,night);const go=(1-night)*(1-sst(.2,.6,s));grade.lift=[.012+go*.018,.012+go*.004,.03+night*.03];grade.gain=[1+go*.03,1,1-go*.05+night*.02];
@@ -72,7 +72,7 @@ function lighting(rd){
 const LS=[];const lsrc=(x,y,z,i,c,r=60)=>LS.push({x,y,z,i,c,r});
 function fxBegin(){flN=0;LS.length=0;fxN=0;const t=U.uT.value,night=U.uNight.value;
  for(const q of TORCH){flame(q[0],q[1]-.1,q[2],1.15,q[0],1.2);lsrc(q[0],q[1]+.6,q[2],60,'#ff9a4a',34)}
- for(const L of LAMPS){if(L[4]<6){if(night>.25){flame(L[0],L[1]+5.6,L[2],1.4,L[0],1.1);lsrc(L[0],L[1]+7,L[2],70*night,'#ff9a4a',40)}}else if(night>.2)lsrc(L[0],L[1]+8.6,L[2]+2.4,95*night,'#ffe2a8',46)}
+ for(const L of LAMPS){const q=L[4];if(q<3){if(night>.25){flame(L[0],L[1]+5.6,L[2],1.4,L[0],1.1);lsrc(L[0],L[1]+7,L[2],70*night,'#ff9a4a',40)}}else if(night<=.2)continue;else if(q<6)lsrc(L[0],L[1]+6.4,L[2]+.6,72*night*(.94+.06*Math.sin(t*9+L[0])),'#ffb05a',42);else if(q<8)lsrc(L[0],L[1]+8.6,L[2]+2.4,(q<7?88:104)*night,q<7?'#ffdc96':'#f4f2ff',48);else lsrc(L[0],L[1]+7,L[2]+1,104*night,L[5]%88<44?'#5fe8ff':'#e08aff',50)}
  for(const z of FIRES)if(!z.live){const x=PX-10+z.ox,y=PY+2+z.oy,h=gH(x,y);for(let i=0;i<3;i++)flame(x+Math.cos(i*2.1)*.55,h+.2,y+Math.sin(i*2.1)*.55,3-i*.25,i*.37,1.15);if(night>.2)lsrc(x,h+3.4,y,200*night,'#ff9a4a',70)}}
 // efectos de una ciudad viva (Z)
 let fxN=0;

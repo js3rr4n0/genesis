@@ -63,7 +63,7 @@ function die(a,cause){const i=Z.ppl.indexOf(a);if(i<0)return;Z.ppl.splice(i,1);
  if(!Z.cem){const s=freeSlot('cem');Z.cem=s?{x:s.x,y:s.y}:{x:PX+60,y:PY+40};clearTrees(Z.cem.x,Z.cem.y,'cem')}
  const n=Z.graves.length%18,gx2=Z.cem.x-12+(n%6)*5,gy=Z.cem.y-13+((n/6|0))*6;
  if(a.boat)boatOff(a);inherit(a);const lid_=!!(Z.gov&&(Z.gov.l===a.id||Z.gov.m===a.id)),fam_=relatives(a).map(k=>k.id);if(Z.graves.length>=18)Z.graves.shift();Z.graves.push({x:gx2,y:gy,name:a.name+' '+a.fam,age:a.age,cause,e:Z.e,fl:Math.random()<.5,bio:a.bio.slice(0,6),id:a.id,par:a.par,pt:a.partner,a0:{...a,obj:null,bub:null,emo:null,path:null,boat:null,_r:undefined}});if(Z.graves.length>9)delete Z.graves[Z.graves.length-10].a0;
- {const g=Z.graves[Z.graves.length-1],viol=!/^(vejez|enfermedad)/.test(cause);if(!Z.siege&&!Z.reb&&!Z.riot&&!Z.fl&&(lid_||selP===a||['inventor','santo'].includes(a.role)||a.prophet>0||!(Z.t-(Z.acT||-99)<75)&&rnd()<(viol?.4:.16))&&!(Z.aq||[]).some(q=>q.k==='funeral')&&!actoOn('funeral')){g.fn=1;Z.dead_={n:a.name+' '+a.fam,a:a.age,cause,lid:lid_?1:0,fam:fam_,g};actoCola(Z,'funeral',Z.dead_)}else Z.dead_=null}
+ {const g=Z.graves[Z.graves.length-1],viol=!/^(vejez|enfermedad)/.test(cause);if(!Z.siege&&!Z.reb&&!Z.riot&&!Z.fl&&(lid_||selP===a||['inventor','santo'].includes(a.role)||a.prophet>0||!(Z.t-(Z.acT||-99)<75)&&rnd()<(viol?.4:.16))&&!(Z.aq||[]).some(q=>q.k==='funeral')&&!actoOn('funeral')){g.fn=1;Z.dead_={...(a.eco?{eco:a.eco,s:a.sex}:{}),n:a.name+' '+a.fam,a:a.age,cause,lid:lid_?1:0,fam:fam_,g};actoCola(Z,'funeral',Z.dead_)}else Z.dead_=null}
  if(Z.gov&&Z.gov.l===a.id){Z.gov.old={id:a.id,par:a.par,pt:a.partner,name:a.name,fam:a.fam};Z.gov.l=null;Z.gov.tyr=0;leaderDied(a,cause)}if(Z.gov&&Z.gov.m===a.id)Z.gov.m=null;if(Z.inv===a.id)Z.inv=null;
  if(selP===a){selP=null;follow=false;toast(`${a.name} ${a.fam} murió (${cause}).`)}if(held===a)held=null;if(pairA===a)pairA=null}
 function birth(c,m){const pt=partnerOf(m);const b=mkP(c,{age:0,fam:pt&&pt.sex==='m'?pt.fam:m.fam,par:[m.id,pt?pt.id:-1],p1:m,p2:pt,home:m.home,x:m.x+2,y:m.y+1});
@@ -140,7 +140,7 @@ function lifeYear(w,c){
   const a=mkP(c,{sex:'m',fam,age:22+(Math.random()*15|0),x,y}),b=mkP(c,{sex:'f',fam:nm(2),age:20+(Math.random()*15|0),x,y:y+2});
   a.home=b.home=Math.random()*99|0;Z.ppl.push(a,b);pairUp(a,b);a.bub={t:'¡Llegamos a vivir aquí!',l:3.5};bio(a,`llegó a ${Z.city.n} desde lejos`);bio(b,`llegó a ${Z.city.n} desde lejos`)}
  if(Z.ppl.length>Z.target+8){const a=pick(Z.ppl.filter(x=>x.age>=16&&x!==selP&&!x.jail));if(a){a.job='leave';a.bub={t:'Me voy a buscar suerte lejos',l:3};go(a,exitX(a),RY+3,0)}}
- socialYear(w,c);profYear(w,c);econYear(w,c);farmYear(w,c);faithYear(w,c)}
+ socialYear(w,c);profYear(w,c);econYear(w,c);farmYear(w,c);faithYear(w,c);legYear(w,c)}
 // ---- comportamiento ----
 function think(a,c){
  if(a.held||a.job==='leave')return;if(a.boat)boatOff(a);a.gi=0;a.dk=0;a.jl=null;a.look=null;a.hdm=0;a.par2=0;
@@ -151,7 +151,7 @@ function think(a,c){
  if(Z.reb&&(a.role==='guardia'||a.id===Z.gov.l)){a.job='defend';go(a,PX+(rnd()-.5)*12,PY-2+(rnd()-.5)*6,2);return}
  if(dangerReact(a,c))return;
  if(a.clq&&clamJob(a,c))return;
- if(civicJob(a,c))return;
+ if(civicJob(a,c))return;if(legJob(a,c))return;
  if(a.temp<.4&&coldNow()>.4&&a.age>=2){const fire=has(c,0)&&Z.e<6,h=homeOf(a);a.job='warm';if(fire&&(!h||rnd()<.6))go(a,PX-10+(rnd()-.5)*16,PY+2+(rnd()-.5)*8,5);else go(a,h?h.x:PX,h?h.y+1:PY+4,5);if(!a.bub)a.bub={t:'¡Qué frío! Necesito calentarme.',l:2.5};return}
  if(a.hyd<.35&&a.age>=4){const well=Z.bld.find(b=>b.ty==='well'&&b.prog>=1),src=well?{x:well.x+5,y:well.y+2}:nearest(Z.shore,a);if(src){a.job='drink';go(a,src.x,src.y,1.2);if(!a.bub)a.bub={t:'Tengo mucha sed…',l:2.5};return}}
  if(a.eat!=null&&a.eat<.4&&a.age>=3&&Z.e<6){if(Z.stock.food>=1){const st=Z.bld.find(b=>b.ty==='store'&&b.prog>=1)||homeOf(a);a.job='meal';go(a,st?st.x+(rnd()-.5)*6:PX,st?st.y+2:PY+4,2.2);return}
@@ -189,7 +189,7 @@ function think(a,c){
   if(src){a.job='water';a.obj=nearest(burning,a);a.ph=0;go(a,src.x,src.y,1);return}}
  if(Z.food.length&&rnd()<.6){const f=nearest(Z.food,a);a.job='eat';a.obj=f;go(a,f.x+(rnd()-.5)*6,f.y+2,1);return}
  if(vidaJob(a,c))return;
- const alto=e>=3&&(a.id===Z.gov.l||a.id===Z.gov.m)?.04:1,MANO={build:1,gather:1,forage:1,farm:1,herd:1,fish:1,factory:1,craft:1},opts=[],add=(j,wt)=>{if(MANO[j])wt*=alto;if(wt>0)opts.push([j,wt])}; // los que mandan casi no hacen trabajo manual
+ const alto=e>=3&&(a.id===Z.gov.l||a.id===Z.gov.m)?.04:1,MANO={build:1,gather:1,forage:1,farm:1,herd:1,fish:1,factory:1,craft:1},opts=[],add=(j,wt)=>{if(MANO[j])wt*=alto;if(wt>0&&c.dg){const d=dgNo(a,c,j);if(d&&dgCree(a,d))wt*=j==='gather'||e<1?.12:0}if(wt>0)opts.push([j,wt])}; // los que mandan casi no hacen trabajo manual
  const sites=Z.bld.filter(b=>b.prog<1&&!(b.burn>0)&&!(b.hu>12)),tz=Z.trees.filter(t=>t.hp>0&&t.hp<99&&!t.burn),of=ty=>Z.bld.filter(b=>b.ty===ty&&b.prog>=1);
  const hun=Z.stock.food<Z.ppl.length?2.2:Z.stock.food<Z.ppl.length*2?1.3:.7,wd=e<6&&Z.stock.wood<8;const by=Z.trees.filter(t=>t.k==='bush'&&t.hp>0);
  add('build',sites.length&&!wd?6:0);add('gather',tz.length?(wd?7:e<1?1.6:e<6?1.1:.2):0);add('forage',e<6&&by.length&&a.age>=8?1.1*hun:0);
@@ -222,7 +222,7 @@ function finish(a,c,w){
  const j=a.job,o=a.obj;a.in=0;
  if(j==='leave'){const i=Z.ppl.indexOf(a);if(i>=0)Z.ppl.splice(i,1);if(selP===a)selP=null;if(Z.gov&&Z.gov.l===a.id)Z.gov.l=null;return}
  if(j==='doomed'){die(a,a.doom);return}
- if(civicFinish(a,c,w))return;
+ if(civicFinish(a,c,w))return;if(legFin(a,c))return;
  if(vidaFin(a,c,w))return;
  if(j==='jailed'){a.in=1;a.t=999;return}
  if(j==='deliver'){const FV={food:6,meat:7,fish:4,berry:3,leche:4,huevos:3}[a.carry];if(FV){const so=Z.stock.food>Z.ppl.length*3.6;if(so)a.w=(a.w||0)+.12;Z.stock.food=Math.min(60+Z.ppl.length*6,Z.stock.food+FV*(a.fy||1)*(so?.3:.9))}a.fy=0;if(a.carry==='wood')Z.stock.wood=Math.min(120,Z.stock.wood+4);if(a.carry==='tool')Z.stock.wood=Math.min(120,Z.stock.wood+1);a.carry=null;Z.parts.push({x:a.x,y:a.y,h:12,vx:0,vy:-12,l:.8,c:'#fff3a0',s:1,g:0,plus:1});a.st='idle';return}
@@ -277,7 +277,7 @@ function upd(a,dt,c,w){
  if(a.job==='cheer'){a.fr^=(rnd()<dt*6?1:0);if(rnd()<dt*1.5)Z.parts.push({x:a.x,y:a.y,h:14,vx:(rnd()-.5)*6,vy:-8,l:1,c:'#ffd76a',s:1,g:0,note:1});if(!a.bub&&rnd()<dt*.2)a.bub={t:pick(['¡Viva!','♪ ¡A bailar! ♪',`¡Gloria a ${S.god}!`,'¡Qué fiesta!']),l:2}}
  if(Z.dark>.3&&!['deliver','water','preach','steal','rebel','defend','doomed','rave','protest','riot','vote','flee','fightA','warm','hunt','swim','clamar','ofrenda','avatar'].includes(a.job)){if(a.boat)boatOff(a);a.in=0;a.obj=null;if(a.carry!=='torch')a.carry=null;a.st='idle';return}
  a.t-=dt;if(a.boat){const b=a.boat;a.x=b.x;a.y=b.y;a.yo=1.15;a.hd0=(b.hd||0)+1.57}
- vidaTalk(a,dt);faithTalk(a,dt);
+ vidaTalk(a,dt);faithTalk(a,dt);fpHabla(a,dt);
  if(a.job==='fight'){a.fr^=1;if(rnd()<dt*8)Z.parts.push({x:a.x+a.dir*3,y:a.y,h:7,vx:(rnd()-.5)*20,vy:-rnd()*15,l:.3,c:'#fff',s:1,g:20})}
  if(a.job==='gather'&&a.obj){a.obj.sh=.15;if(rnd()<dt*1.6)sfx('hacha',near01(a))}
  if(a.job==='build'&&rnd()<dt*1.8)sfx('martillo',near01(a));if(a.job==='craft'&&rnd()<dt*1.6)sfx('yunque',near01(a));

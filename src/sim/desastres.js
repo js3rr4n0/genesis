@@ -10,8 +10,8 @@ function prende(o,v){if(!o||o.ty&&(FLAT[o.ty]||o.prog<.3)||!o.ty&&!(o.hp>0&&o.hp
 // una casa o un árbol en llamas. De la chispa al incendio completo pasa cerca de un minuto; después se consume y puede contagiar
 function burnStep(o,sd){const dr=secoF(),f=flam(o),moja=Z.wx==='rain'||Z.wx==='storm';o.bt=(o.bt||0)+sd;
  if(!moja)o.burn=Math.min(1,o.burn+sd*(.007+.032*o.burn)*(.5+.5*f)*(.55+.45*dr)*(o.ty?1:1.35));
- if(o.ty){if(o.burn>.5){o.prog=Math.max(.02,o.prog-sd*.021*(o.burn-.3));o.ch=Math.min(1,(o.ch||0)+sd*.03)}if(o.prog<=.02){o.burn=0;o.ruin=1;o.hu=26;puff(o.x,o.y-6,'#555555',20,3);if(Z.fev)Z.fev.r++}}
- else if(o.burn>=1&&(o.bq=(o.bq||0)+sd)>16){o.hp=0;o.rg=110;o.burn=0;o.fall=0;o.char=1;o.bq=0}
+ if(o.ty){if(o.burn>.5){o.prog=Math.max(.02,o.prog-sd*.021*(o.burn-.3));o.ch=Math.min(1,(o.ch||0)+sd*.03)}if(o.prog<=.02){o.burn=0;o.ruin=1;o.hu=26;puff(o.x,o.y-6,'#555555',20,3);marca('ruinas',o.x,o.y-1,.8);tizna(o.x,o.y-4,13);if(Z.fev)Z.fev.r++}}
+ else if(o.burn>=1&&(o.bq=(o.bq||0)+sd)>16){o.hp=0;o.rg=110;o.burn=0;o.fall=0;o.char=1;o.bq=0;if((Z.mk||[]).filter(m=>m.k==='tronco').length<14)marca('tronco',o.x,o.y,.85);tizna(o.x,o.y,8)}
  // el viento lleva brasas a lo que está cerca
  if(o.burn>.5&&!moja&&Math.random()<sd*.052*(o.burn-.15)*dr){const R=o.ty?30:15,wd=Z.wind;let tot=0;const L=[];for(const t of Z.bld.concat(Z.trees)){if(t===o||t.burn>0||(t.ty?t.prog<.3||FLAT[t.ty]:!(t.hp>0&&t.hp<99)))continue;const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d>R)continue;const q=flam(t)*(1+1.8*Math.max(0,(dx*wd.x+dy*wd.y)/(d||1)))/(1+d*.05);tot+=q;L.push([t,q])}
   if(L.length){let r=Math.random()*tot,t=L[0][0];for(const q of L){r-=q[1];if(r<=0){t=q[0];break}}if(Math.random()<.25+.75*flam(t))prende(t,.03)}}
@@ -19,7 +19,7 @@ function burnStep(o,sd){const dr=secoF(),f=flam(o),moja=Z.wx==='rain'||Z.wx==='s
  if(o.burn>.08&&rnd()<sd*.5)Z.ppl.forEach(a=>{if(!a.in&&!a.bub&&!a.ac&&Math.hypot(a.x-o.x,a.y-o.y)<18&&Math.random()<.35)a.bub={t:pick(o.burn<.25?['¿Sienten ese olor?','¡Sale humo de ahí!','¡Fuego! ¡Todavía es chico!']:['¡Fuego!','¡Traigan agua!','¡Se quema!','¡Va a pasar a la otra casa!']),l:2.2}})}
 // pasto y arbustos: la llama crece, se consume y pasa despacio a lo que tiene al lado, sobre todo a favor del viento
 function pastoStep(sd){const dr=secoF(),wd=Z.wind;let nb=0;
- for(let i=0;i<GW*GH;i++){const v=Z.fg[i];if(v<=0){if(Z.burnt[i]>0){Z.burnt[i]=Math.max(0,Z.burnt[i]-sd*.006);Z.fuel[i]=Math.min(FUEL[Z.cell[i]],Z.fuel[i]+sd*.004)}continue}nb++;
+ for(let i=0;i<GW*GH;i++){const v=Z.fg[i];if(v<=0){if(Z.burnt[i]>0){Z.burnt[i]=Math.max(0,Z.burnt[i]-sd*.0021);Z.fuel[i]=Math.min(FUEL[Z.cell[i]],Z.fuel[i]+sd*.004)}continue}nb++;
   Z.fg[i]=Math.min(1,v+sd*(v<.25?.028:.055)*(.5+.5*dr));Z.fuel[i]-=sd*(.004+.024*v);if(dr<.2)Z.fg[i]-=sd*.12;else if(v<.22&&rnd()<sd*.03/dr)Z.fg[i]=0;
   if(Z.fuel[i]<=0||Z.fg[i]<=0){if(v>.3)Z.burnt[i]=1;Z.fg[i]=0;if(v>.3)Z.fuel[i]=0;continue}
   const x=i%GW,y=i/GW|0;if(v>.4)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const j=ny*GW+nx;if(Z.fg[j]>0||Z.fuel[j]<.12)continue;

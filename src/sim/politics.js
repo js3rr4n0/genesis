@@ -36,22 +36,22 @@ function govTick(w,c){const g=gvOf(c);g.n++;const cz=c.cities[0]&&zones.get(c.ci
  if(g.n>8&&w.tk%6===c.id%6){const t=wantGov(c);if(t){const rev=['feudal','absoluta','imperio','teocracia'].includes(g.t)&&['democracia','dictadura'].includes(t)&&Math.random()<.6,sale=live?cz.ppl.find(a=>a.id===cz.gov.l):g.l&&{...g.l};setGov(w,c,t,rev?'revolucion':['cacicazgo','consejo','monarquia'].includes(t)?'natural':'reforma',rev?sale:null);if(live){const p=Z;Z=cz;if(ELIGE[t])Z.gov.since=-99;if(rev){Z.gov.un=.2;const L=byId(Z.gov.l);if(L){bio(L,'perdió el poder en la revolución');Z.gov.l=null;actoCola(Z,'caida',{L,how:'revolucion'})}}Z=p}else g.l=null}}
  if(live)return;
  // capital lejana: los gobernantes envejecen, heredan o ganan elecciones igual
- if(!g.l)g.l=abstractL(c);const L=g.l;L.a+=.125;if(L.a>58&&Math.random()<(L.a-55)/2600||Math.random()<.0004){const o=L,j=JEFE[g.t];g.l=abstractL(c);if(HERED[g.t]){g.l.f=o.f;g.l.a=16+Math.random()*26|0}clog(w,c,`Murió ${gTit(j,o.s)} ${o.n} ${o.f}. ${HERED[g.t]?'Hereda':'Asume'} ${g.l.n} ${g.l.f}`);if(era(c)>=2&&c.cities[0])news_('luto',`Murió ${gTit(j,o.s)} ${o.n} ${o.f}`,`Gobernaba a los ${c.name}. ${HERED[g.t]?'Hereda':'Asume'} ${g.l.n} ${g.l.f}`,{w,ci:c.cities[0].i,c,dead:{n:o.n+' '+o.f,a:o.a|0,cause:'vejez',lid:1,fam:[]}})}
+ if(!g.l)g.l=abstractL(c);const L=g.l;L.a+=.125;if(L.a>58&&Math.random()<(L.a-55)/2600||Math.random()<.0004){const o=L,j=JEFE[g.t];g.l=abstractL(c);if(HERED[g.t]){g.l.f=o.f;lHereda(g.l,o);g.l.a=16+Math.random()*26|0}clog(w,c,`Murió ${gTit(j,o.s)} ${o.n} ${o.f}. ${HERED[g.t]?'Hereda':'Asume'} ${g.l.n} ${g.l.f}`);if(era(c)>=2&&c.cities[0])news_('luto',`Murió ${gTit(j,o.s)} ${o.n} ${o.f}`,`Gobernaba a los ${c.name}. ${HERED[g.t]?'Hereda':'Asume'} ${g.l.n} ${g.l.f}`,{w,ci:c.cities[0].i,c,dead:{n:o.n+' '+o.f,a:o.a|0,cause:'vejez',lid:1,fam:[],...(o.eco?{eco:o.eco,s:o.s}:{})}})}
  else if(ELIGE[g.t]&&g.n%90===0){const re=Math.random()<.45,o=L;if(!re)g.l=abstractL(c);const j=JEFE[g.t];clog(w,c,re?`Elecciones: ${o.n} ${o.f} fue reelect${o.s==='f'?'a':'o'}`:`Elecciones: ${g.l.n} ${g.l.f} es ${g.l.s==='f'?'la nueva':'el nuevo'} ${j[g.l.s==='f'?1:0]}`)}}
 const gTit=(j,s)=>(s==='f'?'la ':'el ')+j[s==='f'?1:0];
 
 // ---- dentro de una ciudad viva ----
 // al entrar, el gobernante del que hablan las noticias existe como persona
 function govEnter(w,c){const g=gvOf(c),G=Z.gov;if(!byId(G.l))G.l=null;if(!byId(G.m))G.m=null;if(isCap(c,Z.ci)&&g.l&&G.l!=null&&byId(G.l).name!==g.l.n){const o=byId(G.l);bio(o,'dejó el poder');const n=Z.ppl.find(a=>a.name===g.l.n&&a.fam===g.l.f);G.l=n?n.id:null}const ad=Z.ppl.filter(a=>a.age>=22&&a.tr.san>.25&&!a.jail);if(!ad.length)return;
- if(isCap(c,Z.ci)&&g.l&&G.l==null){const L=g.l,a=ad.filter(a=>a.sex===L.s).sort((p,q)=>Math.abs(p.age-L.a)-Math.abs(q.age-L.a))[0]||ad[0];a.name=L.n;if(a.sex===L.s){const of=a.fam;a.fam=L.f;Z.ppl.forEach(k=>{if(k.par.includes(a.id)&&k.fam===of)k.fam=L.f})}G.l=a.id;G.since=Z.yr-(Math.random()*6|0);if(g.t==='dictadura')G.tyr=1}
+ if(isCap(c,Z.ci)&&g.l&&G.l==null){const L=g.l,a=ad.filter(a=>a.sex===L.s).sort((p,q)=>Math.abs(p.age-L.a)-Math.abs(q.age-L.a))[0]||ad[0];a.name=L.n;if(a.sex===L.s){const of=a.fam;a.fam=L.f;Z.ppl.forEach(k=>{if(k.par.includes(a.id)&&k.fam===of)k.fam=L.f})}if(L.eco)a.eco=L.eco;if(L.od)a.od=L.od;G.l=a.id;G.since=Z.yr-(Math.random()*6|0);if(g.t==='dictadura')G.tyr=1}
  else if(G.l==null){const a=chooseL(c,ad);if(a){G.l=a.id;G.since=Z.yr-(Math.random()*6|0);if(g.t==='dictadura'&&isCap(c,Z.ci))G.tyr=1}}
- if(isCap(c,Z.ci)){const L=byId(G.l);if(L)g.l={n:L.name,f:L.fam,s:L.sex,a:L.age};if(stage()>=2&&G.m==null){const m=ad.filter(a=>a.id!==G.l).sort((a,b)=>lead(b)-lead(a))[0];if(m){G.m=m.id;G.ms=Z.yr-(Math.random()*5|0)}}}else G.m=null}
+ if(isCap(c,Z.ci)){const L=byId(G.l);if(L)g.l=lDe(L);if(stage()>=2&&G.m==null){const m=ad.filter(a=>a.id!==G.l).sort((a,b)=>lead(b)-lead(a))[0];if(m){G.m=m.id;G.ms=Z.yr-(Math.random()*5|0)}}}else G.m=null}
 const lead=a=>a.tr.amb+a.tr.iq*.5+a.tr.brave*.3+(a.amig?a.amig.length*.05:0);
 function chooseL(c,ad,old){const t=gvOf(c).t,cap=isCap(c,Z.ci);const by=f=>ad.slice().sort((a,b)=>f(b)-f(a))[0];
  if(cap&&HERED[t]&&old){const ch=Z.ppl.filter(k=>k.par.includes(old.id)&&!k.jail).sort((a,b)=>b.age-a.age)[0];if(ch){if(ch.age<14){Z.gov.reg=ch.id}else return ch}const sib=ad.find(k=>k.par.some(p=>p>=0&&old.par.includes(p)));if(sib)return sib;const pt=old.pt!=null&&byId(old.pt);if(pt)return pt;Z.gov.newDyn=1}
  if(cap&&t==='consejo')return by(a=>a.age/50+a.tr.k*.4+a.tr.iq*.4);if(cap&&t==='teocracia')return by(a=>(a.role==='santo'?1:0)+(a.word?.8:0)+(a.sks&&a.sks.pray||0)*.05+a.tr.iq*.4+a.age/120);
  if(cap&&t==='dictadura')return by(a=>(a.role==='guardia'?.6:0)+a.tr.amb-a.tr.k*.5+a.tr.brave*.4);if(t==='tribu')return by(a=>a.tr.brave*.6+a.tr.amb*.5+Math.min(a.age,48)/90+(a.sks&&a.sks.hunt||0)*.03);return by(a=>lead(a)+a.age/150)}
-function crown(w,c,L,how){const G=Z.gov,t=gvOf(c).t,cap=isCap(c,Z.ci);G.l=L.id;G.since=Z.yr;if(G.m===L.id)G.m=null;G.tyr=cap&&t==='dictadura'?1:0;if(L.role==='guardia'||L.role==='inventor')L.role=null;const T1=title(L);if(cap)gvOf(c).l={n:L.name,f:L.fam,s:L.sex,a:L.age};
+function crown(w,c,L,how){const G=Z.gov,t=gvOf(c).t,cap=isCap(c,Z.ci);G.l=L.id;G.since=Z.yr;if(G.m===L.id)G.m=null;G.tyr=cap&&t==='dictadura'?1:0;if(L.role==='guardia'||L.role==='inventor')L.role=null;const T1=title(L);if(cap)gvOf(c).l=lDe(L);
  bio(L,how==='voto'?`ganó las elecciones y es ${T1}`:how==='herencia'?`heredó el poder y es ${T1}`:`se convirtió en ${T1} de ${Z.city.n}`);emo(L,'!');L.mood+=.5;
  evt(w,c,how==='herencia'?`${L.name} hereda el poder: es ${gx(L,'el nuevo','la nueva')} ${T1}`:`${L.name} ${L.fam} es ${gx(L,'el nuevo','la nueva')} ${T1} de ${Z.city.n}`);
  if(cap&&HERED[t]&&Z.e>=2){Z.fest=Math.max(Z.fest||0,7);news_('corona',`${T1[0].toUpperCase()+T1.slice(1)} ${L.name} ${L.fam}`,how==='herencia'?`Hereda el trono de los ${c.name}`:`Empieza un nuevo reinado en ${Z.city.n}`,{w,ci:Z.ci,c,p:L});actoCola(Z,'jura',{L})}return L}
@@ -62,7 +62,7 @@ function govYear(w,c){const G=Z.gov,g=gvOf(c),cap=isCap(c,Z.ci),ad=Z.ppl.filter(
   if(nat&&ad.length>=5){if(!Z.el)elStart(w,c,cap?'nacional':'alcalde')}else{const n=chooseL(c,ad.filter(a=>a.age>=20&&a.tr.san>.25),old);if(n)L=crown(w,c,n,old&&HERED[g.t]&&cap&&!G.newDyn?'herencia':'')}G.newDyn=0}
  if(G.m!=null&&(!byId(G.m)||byId(G.m).jail))G.m=null;
  if(cap&&stage()>=2){if(G.m==null&&!Z.el){if(ELIGE[g.t]&&Z.e>=6)elStart(w,c,'alcalde');else{const m=ad.filter(a=>a.id!==G.l&&a.age>=25&&a.role!=='guardia').sort((a,b)=>lead(b)-lead(a))[0];if(m){G.m=m.id;G.ms=Z.yr;bio(m,`fue nombrad${gx(m,'o','a')} ${gx(m,'alcalde','alcaldesa')} de ${Z.city.n}`);evt(w,c,`${m.name} ${m.fam} es ${gx(m,'el nuevo alcalde','la nueva alcaldesa')} de ${Z.city.n}`)}}}}else if(!cap)G.m=null;
- if(cap&&L)g.l={n:L.name,f:L.fam,s:L.sex,a:L.age};
+ if(cap&&L)g.l=lDe(L);
  // elecciones por calendario
  if(!Z.el&&!Z.reb&&!Z.riot&&ad.length>=6){if(cap&&ELIGE[g.t]&&Z.yr-G.since>=EL_T)elStart(w,c,'nacional');else if(ELIGE[g.t]&&stage()>=2&&Z.e>=5&&Z.yr-(cap?G.ms||0:G.since)>=EL_T-2)elStart(w,c,'alcalde')}
  if(!L)return;

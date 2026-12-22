@@ -7,9 +7,9 @@ function townStep(rd,w,c){
  else{
   Z.acc+=rd;if(Z.acc>1){Z.acc=0;sync(w,c,0)}
   Z.lifeT+=sd;if(Z.lifeT>8){Z.lifeT=0;lifeYear(w,c)}
-  if(sd>0){for(const a of Z.ppl.slice())upd(a,sd,c,w);actoStep(sd);separate(sd);flyStep(sd);fuegoEv(sd,w,c);floodStep(sd,w,c);aguaStep(sd,w,c);ballStep(sd);faithStep(sd,w,c);envStep(sd,w,c);animalsStep(sd,w,c)}
+  if(sd>0){for(const a of Z.ppl.slice())upd(a,sd,c,w);actoStep(sd);separate(sd);flyStep(sd);fuegoEv(sd,w,c);floodStep(sd,w,c);aguaStep(sd,w,c);ballStep(sd);faithStep(sd,w,c);legStep(sd,w,c);envStep(sd,w,c);animalsStep(sd,w,c)}
   projStep(rd,w,c);
-  if(sd>0){elStep(sd,w,c);riotStep(sd,w,c);if(Z.siege&&((Z.siege.t-=sd)<=-2))Z.siege=null;if(Z.elR&&(Z.elR.t-=rd)<=0)Z.elR=null}
+  if(sd>0){elStep(sd,w,c);riotStep(sd,w,c);if(Z.siege&&((Z.siege.t-=sd)<=-2)){const s=siegePt();for(let i=0;i<3;i++)marca('armas',s[0]+(i-1)*9,s[1]-4+rnd()*8,.9);Z.siege=null}if(Z.elR&&(Z.elR.t-=rd)<=0)Z.elR=null}
   if(Z.reb){Z.reb.t-=sd;if(Z.reb.t<=0)resolveReb(w,c)}}
  Z.t=w.clk;if(sd>0)wxStep(sd);
  const ph=(Z.t%100)/100,sun=Math.sin(ph*Math.PI*2);Z.dark=sun<0?Math.min(.68,-sun*1.2):0;Z.sun=sun;Z.ph=ph;

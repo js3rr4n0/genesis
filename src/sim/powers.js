@@ -34,7 +34,7 @@ function shielded(c){if(has(c,36)){c.harm++;FX={cid:c.id,ci:Z.ci,g:{f:'shield'},
 function say(l,t,life=3,prob=1){l.forEach(a=>{if(!a.in&&rnd()<prob)a.bub={t:Array.isArray(t)?pick(t):t,l:life}})}
 const around=(x,y,r)=>Z.ppl.filter(a=>!a.in&&Math.hypot(a.x-x,a.y-y)<r);
 function bldAt(x,y,pad=0){return Z.bld.find(b=>Math.abs(b.x-x)<9+pad&&y<b.y+2+pad&&y>b.y-14-pad)}
-function quake(w,c){if(shielded(c))return;Z.shake=2.4;sfx('sismo');buzz(200);c.harm++;Z.bld.forEach(b=>{if(rnd()<.35&&!FLAT[b.ty]){b.prog=Math.min(b.prog,.3);b.ruin=1;puff(b.x,b.y-6,'#a89a80',14,4)}});say(Z.ppl,['¡La tierra se mueve!','¡Aaah!','¡Corran!'],3);evt(w,c,'Un terremoto sacudió la ciudad',1);hito('sismo')}
+function quake(w,c){if(shielded(c))return;Z.shake=2.4;sfx('sismo');buzz(200);c.harm++;Z.bld.forEach(b=>{if(rnd()<.35&&!FLAT[b.ty]){b.prog=Math.min(b.prog,.3);b.ruin=1;puff(b.x,b.y-6,'#a89a80',14,4)}});say(Z.ppl,['¡La tierra se mueve!','¡Aaah!','¡Corran!'],3);evt(w,c,'Un terremoto sacudió la ciudad',1);for(let i=0;i<4;i++){const q=landPt();marca('grieta',q[0],q[1],.8+rnd()*.5)}hito('sismo')}
 function tornado(w,c,x,y){if(shielded(c))return;const an=Math.atan2(PY-y,PX-x);Z.tor={x,y,vx:Math.cos(an)*17,vy:Math.sin(an)*17,t:16};c.harm++;sfx('tornado');say(Z.ppl,['¡Un tornado!','¡A cubierto!','¡Corran!'],3,.7);evt(w,c,'Un tornado cruza la ciudad',1);hito('tornado')}
 function useNow(id){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;if(miracle(id))return;buzz(18);if(paisPoder(id,w,c))return;
  const G2=f=>{give(w,c,GIFTS.find(g=>g.f===f))};
@@ -69,7 +69,7 @@ function useTool(id,x,y){const w=cw(),c=curCiv();if(!Z||!c||Z.asc)return;if(mira
  if(id==='inspirar'){const a=personAt(x,y,10);if(!a){toast('Tocá a una persona.');return}Z.beam={x:a.x,y:a.y,t:1.4};sfx('bendicion');a.bub={t:'¡Eureka! ¡Tengo una idea!',l:4};emo(a,'!',4);puff(a.x,a.y,'#fff3a0',18,9);c.rp+=cost(c)*(a.role==='inventor'?.3:.12);a.tr.iq=Math.min(1,a.tr.iq+.1);bio(a,`tuvo una idea enviada por ${S.god}`);addFaith(w,c,.04);return}
  if(id==='lluvia'){Z.rain={x,y,t:10};c.bless=Math.max(c.bless,20);sfx('lluvia');return}
  if(id==='agua'||id==='tierra'||id==='monte'){if(id!=='tierra'&&Math.hypot(x-PX,(y-PY)*1.4)<34){toast('Dejá libre la plaza del pueblo.');return}applyEdit({x,y,r:id==='agua'?13:id==='monte'?14:12,k:id});sfx(id==='agua'?'agua':'sismo2');Z.shake=Math.max(Z.shake||0,.35);say(around(x,y,80),id==='agua'?['¡Brota agua!','¡Un lago!','¡Milagro!']:['¡La tierra crece!','¿Quién hizo eso?',`¡Es obra de ${S.god}!`],3,.6);addFaith(w,c,.04);hito('terreno');return}
- if(id==='rayo'){if(shielded(c))return;Z.bolts.push({x,y,t:.45});Z.flash=.25;Z.shake=Math.max(Z.shake||0,.5);sfx('trueno',1);buzz(60);addFaith(w,c,.03);
+ if(id==='rayo'){if(shielded(c))return;Z.bolts.push({x,y,t:.45});Z.flash=.25;Z.shake=Math.max(Z.shake||0,.5);sfx('trueno',1);buzz(60);addFaith(w,c,.03);if(!bldAt(x,y)&&land(x,y))marca('rayo',x,y,.8);tizna(x,y,9);
   if(hit&&hit!==held&&hit.age<14){hit.sick=1;hit.bub={t:'¡Casi me da!',l:3}}else if(hit&&hit!==held){c.harm++;clog(w,c,`Un rayo de ${S.god} mató a ${hit.name} ${hit.fam}`);die(hit,`por un rayo de ${S.god}`)}
   const b=bldAt(x,y);if(b)prende(b,.08);
   const t=Z.trees.find(t=>Math.hypot(t.x-x,t.y-y)<6&&t.hp>0&&t.hp<99);if(t)prende(t,.1);else if(!b)igniteAt(x,y,.1);
@@ -90,7 +90,7 @@ function fxStep(dt,c){
  if(g.f==='shield'){if(once())say(Z.ppl,['Ya no podés tocarnos','Nuestro escudo funciona','Intentalo otra vez'],3,.4);return end(2.5)}
  if(g.k!=null){if(t>2&&once()){sfx('regalo');puff(PX,PY,'#fff6c8',26,3);say(Z.ppl.filter(a=>a.age>=4).slice(0,6),['¿Qué es esto?','¡Un regalo del cielo!','¡Miren!',`¡Es de ${S.god}!`],3)}return end(3.5)}
  if(g.f==='met'){if(FX.tx==null){const b=Z.bld.length?pick(Z.bld):{x:PX,y:PY};FX.tx=b.x;FX.ty=b.y-6}
-  if(t>=1.5&&once()){const{tx,ty}=FX;sfx('impacto');buzz(300);Z.shake=2;Z.flash=.35;puff(tx,ty,'#ff9b2e',60,3);puff(tx,ty,'#554a40',40,3);applyEdit({x:tx,y:ty,r:11,k:'crater'});
+  if(t>=1.5&&once()){const{tx,ty}=FX;sfx('impacto');buzz(300);Z.shake=2;Z.flash=.35;puff(tx,ty,'#ff9b2e',60,3);puff(tx,ty,'#554a40',40,3);applyEdit({x:tx,y:ty,r:11,k:'crater'});tizna(tx,ty,26);for(let i=0;i<4;i++){const a=i*1.57+rnd();marca('rayo',tx+Math.cos(a)*17,ty+Math.sin(a)*13,.9)}
    Z.bld.forEach(b=>{if(Math.hypot(b.x-tx,b.y-6-ty)<30){b.prog=Math.min(b.prog,.05);b.ruin=1;if(rnd()<.6)prende(b,.3)}});for(let i=0;i<8;i++)igniteAt(tx+(rnd()-.5)*40,ty+(rnd()-.5)*40,.3);
    Z.ppl.slice().forEach(a=>{const d=Math.hypot(a.x-tx,a.y-ty);if(d<12&&a!==held)die(a,'por un meteorito');else if(!a.in){if(d<45){a.hp=(a.hp||1)-.3;a.job='flee';const q=landPt();go(a,q[0],q[1],.5)}a.bub={t:pick(['¡Aaah!','¡Fuego del cielo!','¡Corran!']),l:2.5}}})}
   return end(5)}

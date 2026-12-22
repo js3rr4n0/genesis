@@ -72,7 +72,7 @@ const gMatG=(()=>{
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;varying vec4 vC;varying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=position;vWn=normal;vC=aC;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 ${GLSL_COMMON}
-varying vec4 vC;varying vec3 vWp;varying vec3 vWn;uniform sampler2D uId,uTint;uniform float uIce,uTB,uSelC;vec3 gEm;float gN;
+varying vec4 vC;varying vec3 vWp;varying vec3 vWn;uniform sampler2D uId,uTint;uniform float uIce,uTB,uSelC,uLay;vec3 gEm;float gN;
 ${cloudShade}${PLZ}${ST_G}${URB_G}
 float ida(vec2 u){vec4 t=texture2D(uId,u);return floor(t.r*255.+.5)+floor(t.g*255.+.5)*256.;}`)
   .replace('#include <color_fragment>',`
@@ -116,7 +116,7 @@ float ida(vec2 u){vec4 t=texture2D(uId,u);return floor(t.r*255.+.5)+floor(t.g*25
  // territorios
  if(uTB>.01&&vWp.y>0.){vec2 tu=(g-vec2(${WX0}.,${WY0}.))/vec2(${W*CS}.,${H*CS}.)+((vec2(n0.g,n0.b)-.5)*1.5+(vec2(n1.r,n1.g)-.5)*.4)*vec2(1./${W}.,1./${H}.);float id=ida(tu);if(id>.5){vec4 q=texture2D(uId,tu);vec3 cc=vec3(q.b,q.a,texture2D(uTint,tu).b);cc*=cc;vec2 o=vec2(1./${W}.,1./${H}.)*mix(.035,.11,uTB);
   float e=step(.5,abs(ida(tu+vec2(o.x,0.))-id))+step(.5,abs(ida(tu-vec2(o.x,0.))-id))+step(.5,abs(ida(tu+vec2(0.,o.y))-id))+step(.5,abs(ida(tu-vec2(0.,o.y))-id));e=min(e,1.);o*=4.5;float e2=step(.5,abs(ida(tu+o)-id))+step(.5,abs(ida(tu-o)-id))+step(.5,abs(ida(tu+vec2(o.x,-o.y))-id))+step(.5,abs(ida(tu+vec2(-o.x,o.y))-id));float se=step(abs(id-1.-uSelC),.5);
-  c=mix(c,cc*(.45+.7*n1.g)*(.6+dot(c,vec3(1.3))),uTB*(.075+.07*e2+se*.05)*(1.-.45*urb));c=mix(c,cc*1.05,e*uTB*.66);gEm+=cc*e*uTB*uNight*.25;}}
+  c=mix(c,cc*(.45+.7*n1.g)*(.6+dot(c,vec3(1.3))),uTB*mix((.075+.07*e2+se*.05)*(1.-.45*urb),.46+.12*e2,uLay));c=mix(c,cc*1.05,e*uTB*.66);gEm+=cc*e*uTB*uNight*.25;}}
  diffuseColor.rgb=c;`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec2 e=vec2(.0039,0.);vec2 q=g*.16;float a=texture2D(uNoise,q).g;vec3 bn=vec3(a-texture2D(uNoise,q+e).g,0.,a-texture2D(uNoise,q+e.yx).g)*3.2*(1.-far);normal=normalize(normal+(viewMatrix*vec4(bn,0.)).xyz);}
@@ -161,11 +161,11 @@ ${cloudShade}
 
 // ---- calle principal y puentes de cada ciudad ----
 function dropRoad(z){if(z._road){scene.remove(z._road);z._road.geometry.dispose();z._road=null}}
-function buildRoad(){const e=Z.e;dropRoad(Z);Z._re=e;if(e<2)return;
- const K=new Kit(),y0=RY,y1=RY+11,asp=e>=6,ce=e>=4&&e<6,neo=e>=8;
- const cA=neo?'#3a4250':asp?'#3c3e44':ce?'#8a8172':'#8d6c43',cB=neo?'#454e5e':asp?'#424449':ce?'#827969':'#88673f';
+const roadKey=z=>{const c=z.w.M.get(z.cid);return z.e+(c?Math.min(3,evoF(c)*4|0)/10:0)};
+function buildRoad(){const e0=Z.e,cv_=Z.w.M.get(Z.cid);dropRoad(Z);Z._re=roadKey(Z);if(e0<2)return;
+ const K=new Kit(),y0=RY,y1=RY+11;
  for(let x=Math.max(0,Math.ceil(Z.rx0/4)*4);x<Math.min(SW,Z.rx1);x+=4){const h0=Math.max(groundH(x,y0+5.5)+.1,1.55),h1=Math.max(groundH(x+4,y0+5.5)+.1,1.55),br=groundH(x+2,y0+5.5)<.3;
-  const X0=X3(x),X1=X3(x+4),za=Z3(y0),zb=Z3(y1),c=((x/4)|0)%2?cA:cB;
+  const e=cv_?Math.max(2,eraLoc(cv_,(x/24|0)*13+Z.ci)):e0,asp=e>=6,ce=e>=4&&e<6,neo=e>=8,cA=neo?'#3a4250':asp?'#3c3e44':ce?'#8a8172':e===3?'#93764e':'#8d6c43',cB=neo?'#454e5e':asp?'#424449':ce?'#827969':e===3?'#8b6f49':'#88673f',X0=X3(x),X1=X3(x+4),za=Z3(y0),zb=Z3(y1),c=((x/4)|0)%2?cA:cB;if(e===3||ce)for(let q=0;q<(ce?5:2);q++){const s=hsh(x*3+q,Z.ci&255),u=hsh(x*5+q,77),zz=y0+1+u*9,h=lerp(h0,h1,s);K.box(X3(x+s*4),h-.05,Z3(zz),.7+s*.7,.12,.6+u*.4,ce?['#9d9484','#7a7263','#a89f8d'][q%3]:'#a08a63',{tw:.86})}
   K.quad([X0,h0,zb],[X1,h1,zb],[X1,h1,za],[X0,h0,za],br&&e<6?(((x/4)|0)%2?'#8a6640':'#7a5834'):c);
   if(asp){if(((x/4)|0)%3===0)K.quad([X0,h0+.03,Z3(y0+5.7)],[X1,h1+.03,Z3(y0+5.7)],[X1,h1+.03,Z3(y0+5.3)],[X0,h0+.03,Z3(y0+5.3)],neo?'#7fe8ff':'#e8d36a',neo?2:0);
    for(const zz of[y0-.1,y1-.8])K.box(X3(x+2),h0-1.2,Z3(zz+.45),4,1.38,.9,'#a7a59f')}

@@ -27,7 +27,7 @@ function mkZone(w,c,city){fieldUse(w);if(!w.st.includes(city.i))addSite(w,city.i
   stock:{food:30,wood:20},ver:1,treeVer:1,live:false,lived:false,mine:false,acc:0,wear:null};
  roadSpan(Z);const z=Z;z.biome=setBiome(w,city,base);z.warm=base===5||base===2||z.biome==='selva';z.gov={l:null,tyr:0,un:0,since:0};z.yr=0;z.inv=null;
  const sn=snapOf(w,c,city.i);z.sn=sn||null;
- if(sn){z.nid=sn.nid;z.yr=sn.yr;z.gov=sn.gov;z.inv=sn.inv;z.mys=sn.mys;z.needJail=sn.needJail;z.cem=sn.cem;z.graves=sn.graves||[];if(sn.stock)z.stock=sn.stock;z.of=sn.of||[];z.hd0=sn.herd||null;z.hdi=sn.herd?1:0;
+ if(sn){z.nid=sn.nid;z.yr=sn.yr;z.gov=sn.gov;z.inv=sn.inv;z.mys=sn.mys;z.needJail=sn.needJail;z.cem=sn.cem;z.graves=sn.graves||[];if(sn.stock)z.stock=sn.stock;z.of=sn.of||[];z.mk=sn.mk||[];z.fp=sn.fp||null;if(sn.fpY!=null)z.fpY=sn.fpY;z.hd0=sn.herd||null;z.hdi=sn.herd?1:0;
   if(sn.v===2){z.bld=sn.bld;for(const q of z.slots)q.u=z.bld.concat(z.cem?[z.cem]:[]).some(b=>Math.abs(b.x-q.x)<20&&Math.abs(b.y-q.y)<18)?1:0}
   else{for(const e of sn.edits||[])w.ed.push({x:Math.round(e.x+z.ox),y:Math.round(e.y+z.oy),r:e.r,k:e.k});z.cem=null;z.graves=[];for(const b of sn.bld){const q=freeSlot(b.ty);if(q)z.bld.push({...b,x:q.x,y:q.y})}sn.ppl.forEach(a=>{a.x=PX+(rnd()-.5)*50;a.y=PY+(rnd()-.5)*24})}
   if(!z.bld.length)sync(w,c,1)}
@@ -74,7 +74,7 @@ function applyEdit(e){const w=Z.w,rx=e.r;w.ed.push({x:Math.round(e.x+Z.ox),y:Mat
  if(e.k==='agua'){Z.bld.filter(b=>Math.hypot(b.x-e.x,b.y-7-e.y)<rx).forEach(b=>{Z.bld.splice(Z.bld.indexOf(b),1)});Z.food=Z.food.filter(f=>Math.hypot(f.x-e.x,f.y-e.y)>rx)}
  Z.slots.forEach(s=>{if(Math.hypot(s.x-e.x,s.y-7-e.y)<rx+9&&(e.k==='agua'||e.k==='monte'))s.u=1});
  if(Z.fuel)for(let i=0;i<GW*GH;i++)Z.fuel[i]=Math.min(Z.fuel[i],FUEL[Z.cell[i]]||0)||FUEL[Z.cell[i]]||0;navBuild()}
-function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves.map(g=>({...g,fn:0})),of:(z.of||[]).slice(-40),herd:z.an.filter(q=>q.fm&&!q.dead).map(q=>[q.k,q.sx,Math.round((q.g==null?1:q.g)*100)/100]),bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
+function snapZ(z=Z){if(!z||!z.lived||z.asc)return;S.sc=S.sc||{};S.sc[z.key]={v:2,ts:Date.now(),nid:z.nid,yr:z.yr,gov:z.gov,inv:z.inv,mys:z.mys||0,needJail:z.needJail||0,cem:z.cem,graves:z.graves.map(g=>({...g,fn:0})),mk:(z.mk||[]).slice(-36),bn:quemado(z),fp:z.fp||null,fpY:z.fpY,of:(z.of||[]).slice(-40),herd:z.an.filter(q=>q.fm&&!q.dead).map(q=>[q.k,q.sx,Math.round((q.g==null?1:q.g)*100)/100]),bld:z.bld.map(b=>({...b,_m:undefined})),stock:z.stock,
   ppl:z.ppl.filter(a=>!a.tmp).map(a=>({...a,x:Math.round(a.x*10)/10,y:Math.round(a.y*10)/10,obj:null,bub:null,emo:null,held:0,fly:0,in:0,st:'idle',path:null,boat:null,yo:undefined,hd0:undefined,look:null,jl:null,clq:0,dk:0,ac:0,at:null,negro:0,cor:0,rf:null,tc:null,_r:undefined,job:a.job==='leave'?'leave':null,carry:null,plan:a.plan}))};
  const ks=Object.keys(S.sc).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(9).forEach(k=>delete S.sc[k])}
 const slotY=b=>{for(const s of Z.slots)if(s.x===b.x&&s.y===b.y)return s.hh;return Math.max(1.2,fieldH(b.x+Z.ox,b.y-6+Z.oy))};

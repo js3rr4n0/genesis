@@ -30,6 +30,12 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
   <img src="docs/incendio.jpg" width="24%" alt="A house on fire while the smoke drifts with the wind">
   <img src="docs/inundacion.jpg" width="24%" alt="A rescue boat full of neighbours in a flooded street">
 </p>
+<p>
+  <img src="docs/cronica.jpg" width="24%" alt="The Chronicle, a book each world writes about itself">
+  <img src="docs/cisma.jpg" width="24%" alt="Two groups split over a religious argument in the square">
+  <img src="docs/peregrinos.jpg" width="24%" alt="Pilgrims walking to a holy city">
+  <img src="docs/mundito.jpg" width="24%" alt="A small simulated world floating above a future city">
+</p>
 
 ## What it does
 
@@ -45,12 +51,19 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Rich, middle class and poor.** Each family earns, spends and inherits, and it shows in their house, their clothes and what they ask you for. Civilizations sign trade treaties to get what their land does not give.
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
+- **They remember what you did.** Every gift, punishment and order leaves a mark that passes from parents to children. Look for the hand icon to trace what you caused, sometimes centuries later.
+- **Laws that drift.** An order meant to last, such as "no pesquen" or "bailen cada luna", becomes a commandment. Over generations it gets twisted, argued over and can split a religion in two.
+- **Faith against reason.** Do everything for them and they stop inventing. Stay silent and they learn on their own, but false prophets may speak in your name. There are holy cities, pilgrims, relics, and peoples who come to hate you.
+- **A chronicle that writes itself.** Each world keeps a book of its firsts, wars, faiths and falls, which you can read and export.
+- **Several worlds at once.** Compare how they feel about you, and send an envoy, a relic or a night of ideas from one to another.
+- **Three endings**, announced by signs long before they arrive, depending on how you treated them.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.
 - **Technology you can see.** Power lines, trams and radio masts give way to phones, traffic lights and news screens, then to delivery robots, maglev trains and a space elevator.
 - **Disasters with their own pace.** A fire starts as smoke and a small flame, takes about a minute to engulf a house and jumps to the next one with the wind, unless rain, neighbours with buckets or the fire brigade stop it. After too much rain the streets flood: people climb to the roofs and boats go out to rescue them. An earthquake near the coast can bring a tsunami.
 - **A living environment.** Lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
-- **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
+- **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. When something important happens, the two or three actions that make sense there are one tap away. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
 - **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "hagan una alianza", "que baje el agua". They are parsed locally, with no server or AI service.
+- **A world that looks and sounds its age.** Streets, lamps, light and music change with each era, and what you hear depends on how high the camera is. There are seven map layers and a photo mode with focus, time of day and film looks.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.
@@ -61,6 +74,7 @@ The game's interface is in Spanish.
 npm install
 npm run build   # writes dist/index.html, a single self-contained file
 npm test        # simulates several towns without graphics
+npm run test:todo   # adds long runs, language and save-file tests
 ```
 
 Open `dist/index.html` in any browser with WebGL 2.
@@ -84,6 +98,6 @@ A signing key is created on the first build and is ignored by git. Keep it: Andr
 | `src/ui` | Interface, news scenes, icons and procedural audio |
 | `web` | Manifest, icons and service worker for the web version |
 | `android` | Android wrapper and build script |
-| `test` | Headless simulation test |
+| `test` | Headless tests: simulation, long runs, language understanding and saved games |
 
 All geometry, textures, sounds and music are generated in code; the only bundled assets are two fonts (Marcellus and Inter, both under the SIL Open Font License). Built with [three.js](https://threejs.org) and [esbuild](https://esbuild.github.io).

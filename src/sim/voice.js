@@ -2,13 +2,13 @@
 const norm=s=>' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¡!¿,.;:«»"()]/g,' ').replace(/\s+/g,' ').trim()+' ';
 const TSYN={0:['fuego','llama'],1:['herramienta','hacha de piedra','cuchillo'],2:['lenguaje','idioma'],3:['caceria','caza organizada'],4:['ropa','abrigo','vestimenta'],5:['ceramica','vasija','arcilla'],6:['agricultura','semilla','sembrar','cosecha'],7:['domestic','ganado','criar animales'],8:['escritura','escribir','leer'],9:['rueda','carreta','carro'],10:['bronce','cobre'],11:['matematica','numeros'],12:['bote','barco','vela','navegar'],13:['hierro','acero'],14:['logica','filosofia'],15:['alquimia'],16:['arquitectura','arcos'],17:['medicina','remedio'],18:['imprenta','libros'],19:['polvora','explosivo'],20:['brujula','navegacion oceanica'],21:['metodo cientifico','ciencia','experimento'],22:['quimica'],23:['vapor'],24:['electricidad','bombilla','luz electrica'],25:['industria'],26:['volar','avion','vuelo'],27:['computadora','computacion','ordenador'],28:['nuclear','atomo'],29:['internet'],30:['inteligencia artificial',' ia ','robot'],31:['cohete','viaje espacial','ir al espacio'],32:['fusion'],33:['colonia','marte'],34:['interestelar','otras estrellas'],35:['simulacion'],36:['contactarme','contacto con el creador'],37:['trascend']};
 const BSYN={temple:['templo','iglesia','santuario','altar','catedral'],hospital:['hospital','clinica'],escuela:['escuela','colegio'],taller:['carpinteria','taller'],taberna:['taberna','restaurante','bar ','cafe'],cuartel:['cuartel','comisaria'],library:['biblioteca','universidad'],forge:['forja','herreria'],factory:['fabrica'],market:['mercado','tienda'],well:['pozo'],jail:['carcel','prision'],field:['campo','cultivo','granja','huerto'],pen:['corral','establo'],home:['casa','casas','hogar','vivienda','choza']};
-const JSYN=[['fish',/pesc/],['hunt',/\bcaz(a|en|ar)\b|\bcacen\b/],['farm',/cultiv|siembr|cosech|al campo/],['pray',/\b(rez|ore|oren|orar)/],['study',/estudi|\blee\b|\blean\b|leer/],['gather',/lena|recolect/],['build',/\b(constru(i|yan|ir|ye)|a construir)\b/],['art',/cant|pint|arte|music/],['rest',/descans|dormi|duerm/],['play',/jueg|jugar/],['wander',/pase(a|en|ar)/]];
+const JSYN=[['fish',/pes(c|qu)/],['hunt',/\bca(z|c)(a|e|en|ar)\b/],['farm',/cultiv|siembr|cosech|al campo/],['pray',/\b(rez|ore|oren|orar)/],['study',/estudi|\blee\b|\blean\b|leer/],['gather',/lena|recolect/],['build',/\b(constru(i|yan|ir|ye)|a construir)\b/],['art',/cant|pint|arte|music/],['rest',/descans|dormi|duerm/],['play',/jueg|jugar/],['wander',/pase(a|en|ar)/]];
 let vlog=[];
 function vsay(who,t,cls){vlog.push({who,t,cls});if(vlog.length>40)vlog.shift();renderChat()}
 const G=()=>S.god;
 function findTech(t){for(const k in TSYN)if(TSYN[k].some(s=>t.includes(s)))return+k;return null}
 function findB(t){for(const k in BSYN)if(BSYN[k].some(s=>t.includes(' '+s)))return k;return null}
-function findPeople(t){if(!Z)return[];const out=[];for(const a of Z.ppl){const n=' '+norm(a.name).trim()+' ';if(t.includes(n)&&!out.includes(a))out.push(a)}
+function findPeople(t){if(!Z)return[];const out=[];for(const a of Z.ppl){const n0=norm(a.name).trim(),n=' '+n0+' ';if(t.includes(n)&&!out.includes(a)&&!(VOC.has(n0)&&new RegExp(' (cada|la|el|las|los|una|un|del|al|toda|en) '+n0+' ').test(t)))out.push(a)}
  const L=Z.gov&&Z.gov.l!=null&&byId(Z.gov.l);if(L&&/\b(el|la|al|del) (jefe|jefa|cacique|rey|reina|emperador|emperatriz|consul|canciller|primer ministro|primera ministra|presidente|presidenta|dictador|dictadora|tirano|tirana|gobernante|lider)\b/.test(t)&&!out.includes(L))out.push(L);const M2=Z.gov&&Z.gov.m!=null&&byId(Z.gov.m)||(L&&/alcald/.test(title(L))?L:null);if(M2&&/\b(alcalde|alcaldesa)\b/.test(t)&&!out.includes(M2))out.push(M2);
  const inv=Z.inv&&byId(Z.inv);if(inv&&/inventor/.test(t)&&!out.includes(inv))out.push(inv);return out}
 function findGroup(t){if(!Z)return null;
@@ -61,7 +61,7 @@ function act(raw){
  const w=cw(),c=sel!=null&&w.M.get(sel);
  if(!raw.trim())return;vsay(G(),raw,'me');
  if(!c||!c.alive){toast('Elegí un pueblo para hablarle.');vsay('Nadie','Primero bajá a una ciudad o elegí un pueblo en el mapa.');return}
- const t=norm(raw),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|en que |a que |con quien |para que |que (pasa|paso|siembr|cultiv|animal|crian|compr|vend|neces|pedis|te gust|me ped|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
+ const t=arregla(norm(raw)),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|en que |a que |con quien |para que |que (pasa|paso|siembr|cultiv|animal|crian|compr|vend|neces|pedis|te gust|me ped|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
  const named=findPeople(t),grp=findGroup(t),addr=selP&&Z&&Z.ppl.includes(selP)?selP:null;
  const tg=named.length?named:(grp&&grp.length?grp:null);
  const say=(a,s)=>{if(!a)return;a.bub={t:s,l:4.5};vsay(a.name,s)};
@@ -76,7 +76,8 @@ function act(raw){
  heard(c,.02);
  const targets=tg||(addr?[addr]:null),all=Z.ppl.filter(a=>!a.in);
  const respond=(list,kind)=>{const sp=list[0];if(sp)say(sp,firstContact(sp,c)+reply(sp,kind))};
- if(vozMundo(t,c,w,{named,addr,targets,all,say,respond}))return;
+ if(vozLey(raw,t,c,w,{named,all,say,respond}))return;
+ if(vozMundo(t,c,w,{named,addr,targets,all,say,respond}))return;if(vozSuelta(t,c,w,{named,addr,targets,all,say,respond}))return;
  if(/(saquen|saca|echen|echa|quiten|quitale|destituy|fuera).*( rey | reina | president| gobern| jef[ea] | caci[cq]| emperador| emperatriz| dictador| consul | primer ministro| lider| poder | tirano)/.test(t)){const L=byId(Z.gov.l),q=Z.ppl.filter(a=>a!==L&&a.age>=22&&a.age<62&&!a.jail&&!a.ac).sort((a,b)=>lead(b)-lead(a))[0];if(!L){vsay('Mundo','Nadie gobierna ahora.');return}if(!q){vsay('Mundo','No hay quién lo reemplace.');return}makeLeader(w,c,q);vsay('Mundo',`Sacan del poder a ${L.name} ${L.fam}. Ahora manda ${q.name} ${q.fam}.`);return}
  if(/(hagan|hacele|quiero|que haya).*(funeral|entierro|despedida)/.test(t)){const g=Z.graves[Z.graves.length-1];if(!g){vsay('Mundo','Todavía no murió nadie acá.');return}if(acto('funeral',{n:g.name,a:g.age,cause:g.cause,lid:0,fam:Z.ppl.filter(a=>a.par.includes(g.id)).map(a=>a.id),g})){vsay('Mundo',`Se juntan para despedir a ${g.name}.`)}else vsay('Mundo','Ahora no pueden.');return}
  if(vozVida(t,c,w,{named,addr,targets,all,say,respond}))return;
@@ -88,10 +89,10 @@ function act(raw){
  if(/ (llov|lluvia|llueva) /.test(t)||/llov|lluvia|llueva/.test(t)){Z.rain={x:PX,y:PY,t:12};Z.wx='rain';Z.wxT=40;c.bless=Math.max(c.bless,20);respond(all.filter(a=>a.age>=6),'obey');vsay('Mundo','Empieza a llover.');return}
  if(/tormenta|truenos|relampag/.test(t)){Z.wx='storm';Z.wxT=40;vsay('Mundo','Se desata una tormenta.');all.slice(0,3).forEach(a=>a.bub={t:'¡A casa, rápido!',l:3});return}
  if(/nieve|nieva|nevar/.test(t)){Z.wx='snow';Z.wxT=40;vsay('Mundo','Empieza a nevar.');return}
- if(/ (sol|despej|buen tiempo|cielo claro) /.test(t)){Z.wx='clear';Z.rain=null;vsay('Mundo','Sale el sol.');return}
+ if(/ sol |despej|buen tiempo|cielo claro/.test(t)){Z.wx='clear';Z.rain=null;vsay('Mundo','Sale el sol.');return}
  if(/(sea|hag[ae]se|que se haga) de noche|anochezca/.test(t)){Z.t=cw().clk=Math.floor(Z.t/100)*100+60;vsay('Mundo','Cae la noche.');return}
  if(/(sea|hag[ae]se|que se haga) de dia|amanezca|que haya luz/.test(t)){Z.t=cw().clk=Math.floor(Z.t/100)*100+102;vsay('Mundo','Amanece.');return}
- const AW={lobo:'wolf',oso:'bear',jaguar:'jaguar',serpiente:'snake',vibora:'snake',venado:'deer',ciervo:'deer',conejo:'rabbit',jabali:'boar',cabra:'goat',camello:'camel',mono:'monkey',reno:'reindeer',cocodrilo:'croc',tiburon:'shark',cangrejo:'crab',oveja:'sheep',vaca:'cow',gallina:'chick',perro:'dog'};
+ const AW={lobo:'wolf',oso:'bear',jaguar:'jaguar',serpiente:'snake',vibora:'snake',venado:'deer',ciervo:'deer',conejo:'rabbit',jabali:'boar',cabra:'goat',camello:'camel',mono:'monkey',reno:'reindeer',cocodrilo:'croc',tiburon:'shark',cangrejo:'crab',oveja:'sheep',vaca:'cow',gallina:'chick',perro:'dog',caballo:'horse',cerdo:'pig',chancho:'pig',pato:'duck'};
  const aw=Object.keys(AW).find(k=>t.includes(' '+k));
  if(aw&&/(mat[ae]n|maten|elimin|extermin|acab|fulmin|mata a|mata los)/.test(t)){const k=AW[aw],L=Z.an.filter(q=>q.k===k&&!q.dead);L.forEach(q=>{Z.bolts.push({x:q.x,y:q.y-3,t:.4});q.hp=0;q.dead=20;q.st='dead'});vsay('Mundo',L.length?`${L.length} ${AN[k].n}${L.length>1?'s':''} fulminad${L.length>1?'os':'o'}.`:`No hay ${AN[k].n}s cerca.`);return}
  if(aw&&/(mand|aparezc|traig|cre[ae]|suelt|que veng|quiero|pon|agreg)/.test(t)){const k=AW[aw],A=AN[k];if(A.pred&&shielded(c))return;let n=0;for(let i=0;i<3;i++){const pt=A.dom?[PX+(rnd()-.5)*40,PY+12]:spawnPt(A);if(pt){Z.an.push(mkAnimal(k,pt));n++}}Z.extraAn=Z.extraAn||{};Z.extraAn[k]=(Z.extraAn[k]||0)+n;
@@ -107,17 +108,17 @@ function act(raw){
  if(/ (comida|pan|frutas|alimento|banquete|de comer) /.test(t)&&/ (les doy|te doy|regalo|toma|tomen|aqui|coman|manda|envio|den|denles|dales|doy) /.test(t)){Z.stock.food=Math.min(200,Z.stock.food+10);Z.food.push({x:PX+(rnd()-.5)*40,y:PY+12,n:14});c.pop*=1.03;respond(all,'obey');vsay('Mundo','Cae comida del cielo.');return}
  // fiesta
  if(/fiesta|festival|celebr|bail|danc/.test(t)&&!named.length){Z.fest=20;all.forEach(a=>{a.st='idle'});evt(w,c,`Por orden de ${G()}, ¡hay fiesta en ${Z.city.n}!`);respond(all,'obey');return}
- if(/ (vengan|reunanse|reunan|junten|vengan todos|a la plaza|escuchenme|escuchen) /.test(t)){Z.gather=15;all.forEach(a=>a.st='idle');respond(all,'obey');vsay('Mundo','El pueblo se reúne en la plaza.');return}
+ if(!/ lena /.test(t)&&/ (vengan|reunanse|reunan|junten|junt[ea]nse|vengan todos|a la plaza|escuchenme|escuchen) /.test(t)){Z.gather=15;all.forEach(a=>a.st='idle');respond(all,'obey');vsay('Mundo','El pueblo se reúne en la plaza.');return}
  if(/ (adorenme|recen|rezen|oren|alab|veneren|adoren) /.test(t)){addFaith(w,c,.1);(targets||all).forEach(a=>{a.forceJob='pray';a.forceT=20;a.st='idle'});respond(targets||all,'obey');return}
  if(/multipli|tengan (mas )?hijos|reproduz|hagan bebes/.test(t)){Z.ppl.filter(a=>a.sex==='f'&&a.age>=18&&a.age<=42&&partnerOf(a)).forEach(a=>a.want=1);respond(all.filter(a=>a.age>=18),'obey');return}
  // política y guerra
  {const oc=w.civs.find(o=>o!==c&&o.alive&&t.includes(' '+norm(o.name).trim()+' '));
-  if(/(guerra|invad|conquist|ataquen a los|atacar a los)/.test(t)&&!named.length){const o=oc||c.cont.map(i=>w.M.get(i)).filter(o=>o&&o.alive&&o.cities.length&&!atWar(w,c.id,o.id)).sort((a,b)=>dist(a.cities[0].i,c.cities[0].i)-dist(b.cities[0].i,c.cities[0].i))[0];if(!o){vsay('Mundo','Todavía no conocen a ningún otro pueblo.');return}const sp=townSpeaker();if(atWar(w,c.id,o.id)){say(sp,`Ya estamos en guerra con los ${o.name}.`);return}if(c.tr.co>.75&&c.faith<.4){say(sp,`No vamos a pelear con los ${o.name} porque una voz lo pida.`);return}declareWar(w,c,o,`por orden de ${G()}`);say(sp,`¡A las armas! ¡Contra los ${o.name}!`);return}
-  if(/(paz con|firmen la paz|terminen la guerra|basta de guerra|alto el fuego)/.test(t)){const L=(w.gu||[]).filter(g=>(g.a===c.id||g.b===c.id)&&(!oc||g.a===oc.id||g.b===oc.id));if(L.length){L.forEach(g=>peace(w,g));respond(all,'obey')}else vsay('Mundo','No están en guerra.');return}
+  if(!/(termin|basta|paren|pare |dejen|fin de|fin a|acaben|corten|sin guerra|no )/.test(t)&&/(guerra|invad|conquist|ataquen a los|atacar a los)/.test(t)&&!named.length){const o=oc||c.cont.map(i=>w.M.get(i)).filter(o=>o&&o.alive&&o.cities.length&&!atWar(w,c.id,o.id)).sort((a,b)=>dist(a.cities[0].i,c.cities[0].i)-dist(b.cities[0].i,c.cities[0].i))[0];if(!o){vsay('Mundo','Todavía no conocen a ningún otro pueblo.');return}const sp=townSpeaker();if(atWar(w,c.id,o.id)){say(sp,`Ya estamos en guerra con los ${o.name}.`);return}if(c.tr.co>.75&&c.faith<.4){say(sp,`No vamos a pelear con los ${o.name} porque una voz lo pida.`);return}declareWar(w,c,o,`por orden de ${G()}`);say(sp,`¡A las armas! ¡Contra los ${o.name}!`);return}
+  if(/(paz con|firmen la paz|(termin|basta|paren|pare |dejen|fin de|fin a|acaben|corten).*(guerra|batalla)|alto el fuego)/.test(t)){const L=(w.gu||[]).filter(g=>(g.a===c.id||g.b===c.id)&&(!oc||g.a===oc.id||g.b===oc.id));if(L.length){L.forEach(g=>peace(w,g));respond(all,'obey')}else vsay('Mundo','No están en guerra.');return}
   if(/(elecciones|voten|que voten|a votar|urnas)/.test(t)){if(Z.el){vsay('Mundo','Ya hay elecciones en marcha.');return}const g=gvOf(c);if(!ELIGE[g.t]){if(Z.e<3){say(townSpeaker(),'¿Votar? Aquí siempre mandó el más respetado.');return}if(g.t==='dictadura'&&rnd()>.3+c.faith*.6){say(townSpeaker(),'Shh… acá nadie vota.');return}setGov(w,c,Z.e>=5?'democracia':'republica','reforma')}elStart(w,c,isCap(c,Z.ci)?'nacional':'alcalde',named[0]&&named[0].age>=24?named[0]:null);respond(all.filter(a=>a.age>=16),'obey');return}
   if(/(protest|manifest|marchen|salgan a la calle)/.test(t)){if(!riotStart(w,c,'protesta',addr&&addr.age>=16?addr:null))vsay('Mundo','Nadie quiere protestar ahora.');return}
-  if(/(golpe de estado)/.test(t)){const ge=addr||named[0]||Z.ppl.filter(a=>a.role==='guardia')[0],L=byId(Z.gov.l);if(ge&&L&&ge!==L&&ge.age>=18)coup(w,c,ge,L);else vsay('Mundo','No hay quien lo encabece.');return}
-  if(/(asust|aterr)/.test(t)&&(named.length||addr)){personAct('asustar',named[0]||addr);return}
+  if(/(golpe de estado)/.test(t)){const ge=addr||named[0]||Z.ppl.filter(a=>a.role==='guardia')[0],L=byId(Z.gov.l);if(ge&&L&&ge!==L&&ge.age>=18){vsay('Mundo','Hay soldados en la plaza.');coup(w,c,ge,L)}else vsay('Mundo','No hay quien lo encabece.');return}
+  if(/(asust|aterr)/.test(t)&&(named.length||addr)){const a=named[0]||addr;personAct('asustar',a);vsay('Mundo',`${a.name} sale corriendo.`);return}
   if(/(fund(en|a|ar)|colonic|nueva ciudad|otra ciudad)/.test(t)){const a=addr||named[0]||pick(all.filter(a=>a.age>=20&&a.age<50&&a.id!==Z.gov.l));if(a)giveIdea('fundar',a);return}}
  // relaciones
  if(/(casa(te|ense|r(se)?)|cas[ae]n|enamor|amense|ama a|novi[oa]s|besa|sean pareja|juntense)/.test(t)){
@@ -129,10 +130,10 @@ function act(raw){
   if(Z.reb){Z.reb=null;Z.ppl.forEach(a=>{if(a.carry==='torch')a.carry=null;a.st='idle'})}respond(L,'obey');evt(w,c,`${G()} pidió paz y ${L.length>2?'el pueblo':'ellos'} hicieron las paces`);return}
  if(/(odi[ae]n|odia a|pele(en|a con)|ataca|sean enemigos)/.test(t)&&named.length>=1){let ps=named.slice();if(addr&&!ps.includes(addr))ps.unshift(addr);if(ps.length<2){vsay('Mundo','¿Quién contra quién?');return}const[a,b]=ps;a.foes.push(b.id);b.foes.push(a.id);a.plan={t:'fight',v:b.id};say(a,`¡${b.name} me las va a pagar!`);return}
  // muerte y castigos
- if(/(mata|matar|muera|mueran|fulmin|elimin|asesin)/.test(t)){
+ if(/(\bmat(a|e|en|ar|al[oa]s?|enl[oa]s?|ad)\b|muera|mueran|fulmin|elimin|asesin)/.test(t)){
   const vic=named.find(x=>x!==addr)||(named[0]);if(!vic){vsay('Mundo','¿A quién?');return}if(vic.age<14){vsay('Mundo',`${vic.name} es apenas un niño. El cielo no obedece.`);return}
   if(addr&&addr!==vic){if(obeys(addr,c)&&addr.tr.k<.5){addr.plan={t:'kill',v:vic.id};say(addr,addr.tr.k<0?`Con gusto, ${G()}.`:`Si es tu voluntad… lo haré.`);bio(addr,`recibió la orden de ${G()} de matar a ${vic.name}`)}else say(addr,`¡No! No voy a matar a ${vic.name}, ni aunque me lo pidas.`);return}
-  if(shielded(c))return;Z.bolts.push({x:vic.x,y:vic.y-4,t:.4});c.harm++;clog(w,c,`${G()} fulminó a ${vic.name} ${vic.fam}`);die(vic,`fulminad${gx(vic,'o','a')} por ${G()}`);all.slice(0,4).forEach(a=>a.bub={t:pick([`¡${G()} está enojado!`,'¡Aaah!','¿Qué hicimos mal?']),l:3});return}
+  if(shielded(c))return;Z.bolts.push({x:vic.x,y:vic.y-4,t:.4});c.harm++;clog(w,c,`${G()} fulminó a ${vic.name} ${vic.fam}`);die(vic,`fulminad${gx(vic,'o','a')} por ${G()}`);vsay('Mundo',`${vic.name} cae fulminad${gx(vic,'o','a')}.`);all.slice(0,4).forEach(a=>a.bub={t:pick([`¡${G()} está enojado!`,'¡Aaah!','¿Qué hicimos mal?']),l:3});return}
  if(/(libera|liberen|suelt[ae]n?|saquen de la carcel)/.test(t)){const L=named.length?named:Z.ppl.filter(a=>a.jail);L.forEach(a=>{if(a.jail){a.jail=0;a.in=0;a.st='idle';bio(a,`fue liberad${gx(a,'o','a')} por orden de ${G()}`);a.bub={t:`¡Gracias, ${G()}!`,l:3}}});vsay('Mundo',L.length?'Liberados.':'No hay presos.');return}
  if(/(encarcel|a la carcel|arrest|preso|presa|castig)/.test(t)&&named.length){named.forEach(a=>{if(Z.e<2){a.job='leave';a.st='walk';go(a,exitX(a),RY+3,0);bio(a,`fue desterrad${gx(a,'o','a')} por ${G()}`)}else{a.jail=8;Z.needJail=1;a.st='idle';bio(a,`fue encarcelad${gx(a,'o','a')} por orden de ${G()}`)}a.bub={t:'¿¡Por qué yo!?',l:3}});evt(w,c,`${G()} castigó a ${named.map(a=>a.name).join(', ')}`);return}
  if(/(destierr|ech(a|en|alo|ala)|expuls|que se vaya|fuera de)/.test(t)&&named.length){named.forEach(a=>{a.job='leave';a.st='walk';go(a,exitX(a),RY+3,0);bio(a,`fue expulsad${gx(a,'o','a')} por ${G()}`);a.bub={t:'Está bien… me voy.',l:3}});return}
@@ -147,6 +148,7 @@ function act(raw){
  if(tr(/ (se[ae]n? (mas )?(mal[oa]s?|malvad[oa]s?|cruel(es)?))/,'k',-.35,'Sus corazones se endurecen.'))return;
  if(tr(/valient|coraje|no tengan miedo/,'brave',.3,'Se sienten más valientes.'))return;
  if(tr(/inteligent|sabi[oa]s?|list[oa]s?|piensen/,'iq',.25,'Sus mentes se aclaran.'))return;
+ if(!targets&&/^ (no|nunca|jamas|prohibido) /.test(t)&&t.trim().split(' ').length>2){const q=dgLee(t,1);if(q){decreto(w,c,raw,q);respond(all.filter(a=>a.age>=14),'obey');vsay('Mundo','Queda como ley. Sus nietos la van a recordar a su manera.');return}}
  // construir
  const bt=findB(t);
  if(bt&&/(constru|edific|levant|hag(an|a|e)|haz|hace|quiero un|necesitan un)/.test(t)){if(bt==='jail'&&Z.e<2){vsay('Mundo','Todavía no saben construir una cárcel.');return}
@@ -161,6 +163,8 @@ function act(raw){
   c.goal=k;c.rp+=cost(c)*.2;say(inv,`¡Entendido! Voy a empezar con ${T[k][0]}: primero hay que ${STEPS[k][0]}.`);clog(w,c,`${G()} les sugirió investigar ${T[k][0]}`);return}
  // trabajos
  for(const[j,re]of JSYN)if(re.test(t)){const L=targets||(addr?[addr]:all.filter(a=>a.age>=14));let ok=0;L.forEach(a=>{if(obeys(a,c)){a.forceJob=j;a.forceT=25;a.st='idle';ok++}});respond(L,ok?'obey':'refuse');return}
+ if(vozVaga(t,c,named,addr,say))return;
+ {const q=!targets&&dgLee(t,1);if(q){decreto(w,c,raw,q);respond(all.filter(a=>a.age>=14),'obey');vsay('Mundo','Queda como ley. Sus nietos la van a recordar a su manera.');return}}
  // si no entendieron: palabras sagradas
  const a=addr||named[0]||townSpeaker();if(a){prophet(w,c,a,raw.trim().slice(0,140));vsay(a.name,`«${raw.trim().slice(0,60)}» — así habló ${G()}.`)}}
 // chismes entre vecinos

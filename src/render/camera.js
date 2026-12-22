@@ -45,18 +45,18 @@ function panBy(dx,dy){const s=gScale(),c=Math.cos(cam.yaw),n=Math.sin(cam.yaw),p
 canvas.addEventListener('pointerdown',e=>{audioWake();try{canvas.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});
  if(view!=='scene'){gDown(e);return}
  if(ptr.size===1){moved=false;gMode=e.button===2?'rot':'pan';gst={x:e.clientX,y:e.clientY};cam.vx=cam.vy=0;lastMv=performance.now();clearTimeout(holdT);
-  if(gMode==='pan'&&!Z.asc)holdT=setTimeout(()=>{if(moved||ptr.size!==1||gMode!=='pan')return;const a=pickPerson(gst.x,gst.y,34);if(a&&grabStart(a)){gMode='grab';grabMove(gst.x,gst.y)}},330)}
- else if(ptr.size===2){clearTimeout(holdT);if(gMode==='grab')grabEnd();gMode='pinch';const[a,b]=[...ptr.values()];gst={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,dist:cam.td,yaw:cam.tyaw,tp:cam.tp};moved=true}});
+  if(gMode==='pan'&&!Z.asc)holdT=setTimeout(()=>{if(moved||ptr.size!==1||gMode!=='pan')return;const a=pickPerson(gst.x,gst.y,34);if(a&&grabStart(a)){gMode='grab';grabMove(gst.x,gst.y)}else if(!a&&preIni(pickGround(gst.x,gst.y))){gMode='pres'}},330)}
+ else if(ptr.size===2){clearTimeout(holdT);if(gMode==='grab')grabEnd();if(gMode==='pres')preFin();gMode='pinch';const[a,b]=[...ptr.values()];gst={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,dist:cam.td,yaw:cam.tyaw,tp:cam.tp};moved=true}});
 function grabMove(px,py){if(!held)return;const g=pickGround(px,py+34);if(g){held.x=clamp(g.x,2,SW-2);held.y=clamp(g.y,10,SH-2)}}
 canvas.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId),dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;
  if(view!=='scene'){gMove(e,dx,dy);return}
- if(gMode==='grab'){grabMove(e.clientX,e.clientY);return}
+ if(gMode==='grab'){grabMove(e.clientX,e.clientY);return}if(gMode==='pres'){if(Math.hypot(e.clientX-gst.x,e.clientY-gst.y)<13)return;preFin();gMode='pan';moved=true;follow=false;lastMv=performance.now();uiSel();return}
  if(gMode==='rot'){cam.tyaw-=dx*.008;cam.tp+=dy*.006;moved=true;return}
  if(gMode==='pan'){if(!moved&&Math.hypot(e.clientX-gst.x,e.clientY-gst.y)<9)return;if(!moved){moved=true;clearTimeout(holdT);follow=false;uiSel()}const[mx,my]=panBy(dx,dy),now=performance.now(),dt=Math.max(8,now-lastMv);lastMv=now;cam.tx+=mx;cam.ty+=my;cam.vx=lerp(cam.vx,mx/dt*1000,.4);cam.vy=lerp(cam.vy,my/dt*1000,.4);return}
  if(gMode==='pinch'&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;{const raw=gst.dist*gst.d/Math.max(20,d);cam.td=clamp(raw,DMIN,DMAX);if(raw>DMAX*1.2&&cam.dist>DMAX*.86){ptr.clear();gMode=null;toMap();return}}let da=an-gst.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>.1||gst.rot){gst.rot=1;cam.tyaw=gst.yaw+da}
   const[px,py]=panBy(mx-gst.mx,0);if(!follow){cam.tx+=px;cam.ty+=py}cam.tp=gst.tp;const ddy=my-gst.my;gst.mx=mx;gst.my=my;gst.tp=clamp(gst.tp+ddy*.0045,-.45,.5)}});
 const ptrEnd=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);clearTimeout(holdT);if(view!=='scene'){gUp(e);return}
- if(gMode==='grab'){grabEnd();gMode=null;uiSel();return}
+ if(gMode==='grab'){grabEnd();gMode=null;uiSel();return}if(gMode==='pres'){const t=PRE.t;preFin();gMode=t<.35?'pan':null;if(gMode==null)return}
  if(gMode==='pan'&&!moved&&!ptr.size&&e.type==='pointerup'){const now=performance.now();if(now-tapT<300&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30&&!tool){const g=pickGround(e.clientX,e.clientY);if(g){cam.tx=g.X;cam.ty=g.Y;cam.td=cam.td>70?Math.max(60,cam.td*.42):120;cam.fly=.6}tapT=0}else{tapT=now;tapX=e.clientX;tapY=e.clientY;sceneTap(e.clientX,e.clientY)}}
  if(performance.now()-lastMv>90)cam.vx=cam.vy=0;
  if(ptr.size===1){const o=[...ptr.values()][0];gMode='pan';moved=true;gst={x:o.x,y:o.y};cam.vx=cam.vy=0}else if(!ptr.size)gMode=null};

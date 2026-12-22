@@ -1,8 +1,8 @@
 // Lo que se mueve entre ciudades: ejércitos, colonos, caravanas y embajadas. También las guerras y sus batallas.
-const COLN={guerra:'Ejército',colonos:'Colonos',caravana:'Caravana',embajada:'Embajada',escaramuza:'Combate en la frontera'};
-const COLSP={guerra:21,colonos:14,caravana:13,embajada:17};
+const COLN={guerra:'Ejército',colonos:'Colonos',caravana:'Caravana',embajada:'Embajada',peregrinos:'Peregrinos',escaramuza:'Combate en la frontera'};
+const COLSP={guerra:21,colonos:14,caravana:13,embajada:17,peregrinos:12};
 const colSave=w=>(w.cols||[]).filter(q=>q.k!=='escaramuza').map(({P,ps,...q})=>q);
-const news_=(...a)=>{if(typeof news==='function')news(...a)};
+const news_=(k,t,s,o={})=>{if(o.w){if(!o.eco)o.eco=ecoDe(k,o);cronNews(k,t,s,o)}if(typeof news==='function')news(k,t,s,o)};
 const curW=w=>w===cw()&&view==='scene';
 function atWar(w,a,b){return(w.gu||[]).find(g=>g.a===a&&g.b===b||g.a===b&&g.b===a)}
 const pk=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
@@ -35,7 +35,7 @@ function siege(w,A,B,city,str,q){if(!A.alive||!B.alive||!B.cities.includes(city)
  if(g){g.ex+=.13;if(win){if(g.a===A.id)g.wa++;else g.wb++}else{if(g.a===A.id)g.wb+=.6;else g.wa+=.6}}
  if(win){takeCity(w,A,B,city)}else{A.pop*=.94;B.pop*=.98;clog(w,A,`Fueron rechazados en ${city.n} por los ${B.name}`);clog(w,B,`Defendieron ${city.n} del ataque de los ${A.name}`);wlog(w,`Los ${B.name} defendieron ${city.n} de los ${A.name}`,B)}
  return win}
-function takeCity(w,A,B,city){const cap=city===B.cities[0],near=B.t.filter(i=>dist(i,city.i)<=(A.dom?7:4)&&B.cities.every(k=>k===city||dist(i,k.i)>=dist(i,city.i)));claim(w,A,city.i,1);for(const i of near)if(i!==city.i&&w.own[i]===B.id)claim(w,A,i,1);
+function takeCity(w,A,B,city){const cap=city===B.cities[0];if(cap)relToma(w,A,B);const near=B.t.filter(i=>dist(i,city.i)<=(A.dom?7:4)&&B.cities.every(k=>k===city||dist(i,k.i)>=dist(i,city.i)));claim(w,A,city.i,1);for(const i of near)if(i!==city.i&&w.own[i]===B.id)claim(w,A,i,1);
  A.conq=(A.conq||0)+1;clog(w,A,`Conquistaron ${city.n}, ${cap?'la capital':'ciudad'} de los ${B.name}`);clog(w,B,`Perdieron ${city.n} ante los ${A.name}`);wlog(w,`Los ${A.name} tomaron ${city.n}, ${cap?'la capital':'una ciudad'} de los ${B.name}`,A);
  if(cap&&B.cities.length)clog(w,B,`Mudaron su capital a ${B.cities[0].n}`);if(typeof ownT!=='undefined')ownT=9;
  if(!B.cities.length&&B.t.length<4){B.alive=0;B.t.slice().forEach(i=>claim(w,A,i,1));wlog(w,`Los ${B.name} fueron conquistados por los ${A.name}`,A);clog(w,B,`Fueron conquistados por los ${A.name}`)}
@@ -65,7 +65,7 @@ function colsStep(w,sd){if(!w.cols)w.cols=[];if(!(sd>0)||!w.cols.length)return;f
   if(q.d>=end){
    if(q.k==='colonos'){w.cols.splice(w.cols.indexOf(q),1);if(!found(w,A,q.b,q.who))clog(w,A,'Los colonos no encontraron dónde quedarse y volvieron')}
    else if(q.k==='guerra'){const city=B.cities.find(k=>k.i===q.b);if(!city||!atWar(w,q.c,q.o)){w.cols.splice(w.cols.indexOf(q),1);continue}q.st='batalla';q.t=q.T=15;q.m=Math.max(4,Math.min(16,5+era(B)+Math.log2(1+B.pop/250)|0));const z=zones.get(q.b);if(z&&z.live){z.siege={id:q.id,t:15}}news_('batalla',`Asalto a ${city.n}`,`El ejército de los ${A.name} llegó a las puertas de la ciudad`,{w,x:p.x,y:p.y,ci:q.b,c:A,o:B})}
-   else{w.cols.splice(w.cols.indexOf(q),1);if(q.k==='caravana'){const z=zones.get(q.b);if(z&&z.live){z.stock.food=Math.min(60+z.ppl.length*6,z.stock.food+10);z.stock.wood=Math.min(120,z.stock.wood+4);const P0=Z;Z=z;for(const a of z.ppl)if(a.of==='vendedor'){a.w=(a.w||0)+.6;if(q.ga&&!a.in&&!a.bub)a.bub={t:`¡Llegó ${q.ga} de los ${A.name}!`,l:3.5}}Z=P0}if(B&&B!==A){contact(w,A,B);const cd=A.tech.filter(k=>avail(B,k)&&k<35);if(cd.length&&Math.random()<.18)learn(w,B,pick(cd),A)}}
+   else{w.cols.splice(w.cols.indexOf(q),1);if(q.k==='peregrinos')pereLlegan(w,q,A,B);else if(q.k==='caravana'){const z=zones.get(q.b);if(z&&z.live){z.stock.food=Math.min(60+z.ppl.length*6,z.stock.food+10);z.stock.wood=Math.min(120,z.stock.wood+4);const P0=Z;Z=z;for(const a of z.ppl)if(a.of==='vendedor'){a.w=(a.w||0)+.6;if(q.ga&&!a.in&&!a.bub)a.bub={t:`¡Llegó ${q.ga} de los ${A.name}!`,l:3.5}}Z=P0}if(B&&B!==A){contact(w,A,B);const cd=A.tech.filter(k=>avail(B,k)&&k<35);if(cd.length&&Math.random()<.18)learn(w,B,pick(cd),A)}}
     else if(q.k==='embajada'&&B){w.tru=w.tru||{};w.tru[pk(q.c,q.o)]=(w.tk||0)+160;if(!sealTreaty(w,A,B))clog(w,A,`Firmaron amistad con los ${B.name}`);clog(w,B,`Recibieron a los embajadores de los ${A.name}`)}}}}}
 let trT_=0;
 // comercio y embajadas cerca de donde mirás
