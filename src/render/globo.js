@@ -1,6 +1,6 @@
 // El planeta visto desde el espacio. El relieve, los colores y las nubes se cocinan una sola vez en la placa de video
 // (antes los calculaba el teléfono punto por punto); después cada cuadro solo lee esas texturas.
-//@exp GB_,gKeyX,gTerr,gbPts,newWorld,GBU
+//@exp GB_,gKeyX,gTerr,gbPts,newWorld,GBU,tileScreen,globePick
 const GB_={k:'',n:0,tt:-9,rel:1.1,lat:.3,int:0,ti:1,sua:0,bj:null,lv:-1,rn:-1,rt:0,nl:0,to:[0,1,2].map(()=>new THREE.Vector4(0,1,0,0))};
 const gKeyX=()=>{gKey='';GB_.k=''},gTerr=w=>globeTerrain(w);
 const GBU={uT:U.uT,uNoise:U.uNoise,uSun:GU.uSun,uAt:GU.uAt,uCl:GU.uCl,uZoom:GU.uZoom,uLay:GU.uLay,uSel:GU.uSel,uId:U.uId,uTint:U.uTint,uLt:GU.uLt,tC:{value:null},tN:{value:null},tCl:{value:null},uDa:{value:null},
@@ -71,8 +71,8 @@ fragmentShader:`varying vec2 v;varying vec3 d,w;uniform sampler2D tC,tN,uId,uTin
   // mar: hondo, claro y con espuma en la orilla
   float gd=dot(D,uSun),dl=smoothstep(-.13,.24,gd),pr=te.a*2.;vec3 mar=mix(vec3(.006,.03,.095),vec3(.012,.105,.225),smoothstep(.45,.86,pr+(nA.r-.5)*.12));mar=mix(mar,vec3(.03,.33,.38),smoothstep(.8,1.,pr)*.85);mar+=vec3(.32,.36,.34)*smoothstep(.975,.995,pr+(nB.b-.5)*.012+sin(uT*.8+nA.b*20.)*.003)*.55;
   vec2 ov=(texture2D(uNoise,v*vec2(64.,32.)+uT*vec2(.006,.003)).rg+texture2D(uNoise,v*vec2(48.,24.)-uT*vec2(.004,.005)).gb-1.);
-  vec2 sl=((no.rg-.5)/.62*1.35+((nB.rg-.5)*.6+(nC.rg-.5)*.75)*uZoom*(.35+.65*smoothstep(.1,.5,no.b)))*(1.-hie*.7);vec3 N=normalize(D-E*sl.x*land-Nn*sl.y*land),Nw=normalize(D+(E*ov.x+Nn*ov.y)*.085);
-  vec3 sol=mix(vec3(2.3,.8,.28),vec3(1.62,1.5,1.31),smoothstep(-.06,.42,gd));float nl=max(dot(mix(D,N,land),uSun),0.);vec3 lu=sol*nl*dl+vec3(.2,.29,.43)*dl*.5+vec3(.05,.082,.16)*(1.-dl)*(.75+.5*max(dot(D,V),0.));
+  vec2 sl=((no.rg-.5)/.62*1.12+((nB.rg-.5)*.6+(nC.rg-.5)*.75)*uZoom*(.35+.65*smoothstep(.1,.5,no.b)))*(1.-hie*.7);vec3 N=normalize(D-E*sl.x*land-Nn*sl.y*land),Nw=normalize(D+(E*ov.x+Nn*ov.y)*.085);
+  vec3 sol=mix(vec3(2.3,.8,.28),vec3(1.62,1.5,1.31),smoothstep(-.06,.42,gd));float nl=max(dot(mix(D,N,land),uSun),0.);vec3 lu=sol*nl*dl+vec3(.2,.29,.43)*dl*.6+vec3(.05,.082,.16)*(1.-dl)*(.75+.5*max(dot(D,V),0.));
   c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.16),0.);vec3 col=mix(mar,c,land);
   // ciudades: manzanas y techos; campos: parcelas
   vec4 ur=texture2D(uLt,v+(nA.ra-.5)*1.1/TS);float vj=1.-smoothstep(.3,.6,ur.r);vec2 cq=q*vec2(5.,4.)+(texture2D(uNoise,v*vec2(5.,3.)).rg-.5)*mix(1.2,6.,vj),ci=floor(cq),cf=fract(cq)-.5;float h1=hs(ci),h2=hs(ci+71.),fp=px*5.,ni=1.-smoothstep(.2,.52,fp),cov=smoothstep(.3,1.06,ur.g+(nB.a-.5)*.16),on=mix(cov*.8,step(h1,cov*.96),ni)*(1.-uLay)*land;
@@ -127,15 +127,15 @@ const gbAu=(()=>{const n=120,P=[],K=[],I=[];for(const s of[1,-1])for(let i=0;i<=
 // ---------- cintas (caminos y lazos): el ancho va en píxeles y lo calcula la placa ----------
 const gbCin=(vs,fs,ord)=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:GBU,vertexShader:`attribute vec3 aT,aK,aCo;attribute vec2 aU;varying vec3 k,c,n;uniform sampler2D tN;uniform float uAmp,uZoom,uPx;uniform vec2 uRes;void main(){k=aK;c=aCo;vec3 P=position;n=normalize(P);float wd=1.;${vs}vec4 A=projectionMatrix*viewMatrix*vec4(P,1.),B=projectionMatrix*viewMatrix*vec4(P+aT*.04,1.);vec2 s=(B.xy/B.w-A.xy/A.w)*uRes;s/=max(length(s),1e-5);vec4 C=projectionMatrix*viewMatrix*vec4(P+normalize(cameraPosition-P)*.16,1.);A.xy+=vec2(-s.y,s.x)*aK.y*wd/uRes*2.*A.w;A.z=C.z/C.w*A.w;gl_Position=A;}`,fragmentShader:`varying vec3 k,c,n;uniform float uT,uZoom,uSel,uLay,uApa;uniform vec3 uSun;void main(){${fs}${TAIL}}`}));m.frustumCulled=false;m.renderOrder=ord;m.visible=false;gScene.add(m);return m};
 const gbCam=gbCin(`P=n*(${GR}.+textureLod(tN,aU,1.).b*uAmp+.012);wd=mix(.55,1.5,uZoom);`,'float g=dot(n,uSun),dl=smoothstep(-.12,.25,g),e=smoothstep(1.,.45,abs(k.y)),lz=k.z*(1.-smoothstep(-.1,.1,g))*(.35+.65*step(.45,fract(k.x*3.)));gl_FragColor=vec4(c*(dl*1.5+.05)+vec3(1.5,.85,.34)*lz,e*mix(.3,.8,uZoom)*(1.-uLay*.6)*uApa);',3);
-const gbLz=gbCin('wd=mix(1.15,1.7,uZoom)*(aK.z>.5?1.15:1.);','float e=smoothstep(1.,.1,abs(k.y)),en=smoothstep(0.,.1,k.x)*smoothstep(1.,.9,k.x);float a;vec3 q=c;if(k.z>.5){float z=fract(k.x*9.-uT*.7);a=smoothstep(.3,.42,z)*smoothstep(1.,.88,z)*.62;q=mix(c,vec3(1.,.42,.24),.4)*1.1;}else{float z=fract(k.x*1.6-uT*.11);a=.2+.5*smoothstep(.72,.98,z);q=mix(c,vec3(1.),.28);}gl_FragColor=vec4(q,a*e*en*uApa);',11);
+const gbLz=gbCin('wd=mix(1.15,1.7,uZoom)*(aK.z>.1?1.3:1.);','float e=smoothstep(1.,.1,abs(k.y)),en=smoothstep(0.,.1,k.x)*smoothstep(1.,.9,k.x);float a;vec3 q=c;if(k.z>.5){float z=fract(k.x*9.-uT*.7);a=smoothstep(.3,.42,z)*smoothstep(1.,.88,z)*.62;q=mix(c,vec3(1.,.42,.24),.4)*1.1;}else{float z=fract(k.x*1.6-uT*.11);a=mix(.22,.62,step(.1,k.z))+.5*smoothstep(.72,.98,z);q=mix(c*(1.+step(.1,k.z)*.5),vec3(1.),.22);}gl_FragColor=vec4(q,a*e*en*uApa*smoothstep(.02,.3,dot(n,normalize(cameraPosition-n*10.6))));',11);
 // L: listas de puntos {p,t,u,k,c}: posición, rumbo, textura, dato por punto y color
 function gbLlena(m,L){let n=0,s=0;for(const l of L){n+=l.p.length;s+=l.p.length-1}m.visible=n>1;m.geometry.dispose();const g=m.geometry=new THREE.BufferGeometry();if(!n)return;const P=new Float32Array(n*6),T1=new Float32Array(n*6),K=new Float32Array(n*6),C=new Float32Array(n*6),V=new Float32Array(n*4),I=new Uint32Array(s*6);let v=0,ix=0;
  for(const l of L)for(let i=0;i<l.p.length;i++){const a=l.p[i],b=l.p[Math.min(l.p.length-1,i+1)],o=l.p[Math.max(0,i-1)];for(const q of[1,-1]){P.set([a.x,a.y,a.z],v*3);T1.set([b.x-o.x,b.y-o.y,b.z-o.z],v*3);K.set([l.s?l.s[i]:i/(l.p.length-1),q,l.k],v*3);C.set([l.c.r,l.c.g,l.c.b],v*3);if(l.u)V.set(l.u[i],v*2);v++}if(i)I.set([v-4,v-3,v-2,v-3,v-1,v-2],ix),ix+=6}
  for(const[k,a,z]of[['position',P,3],['aT',T1,3],['aK',K,3],['aCo',C,3],['aU',V,2]])g.setAttribute(k,new THREE.BufferAttribute(a,z));g.setIndex(new THREE.BufferAttribute(I,1))}
 const gbArco=(a,b,t,o,al=0)=>{const A=tileDir(a%W+.5,(a/W|0)+.5,_gA),B=tileDir(b%W+.5,(b/W|0)+.5,_gB),an=A.angleTo(B),s=Math.sin(an)||1e-4;return o.copy(A).multiplyScalar(Math.sin((1-t)*an)/s).addScaledVector(B,Math.sin(t*an)/s).multiplyScalar(GR+.12+al*Math.sin(t*Math.PI)*Math.min(1.7,an*1.7))},_gA=new THREE.Vector3(),_gB=new THREE.Vector3(),_gC=new THREE.Vector3();
-lazosGlobe=function(w){if(CFG.lazos===false||menuOpen==='title'){gbLz.visible=false;GB_.lk='';return}if(lzV!==lazoV||(lzT+=.016)>3){lzV=lazoV;lzT=0;lzL=lazosDe(w)}
+lazosGlobe=function(w){if(CFG.lazos===false||menuOpen==='title'){gbLz.visible=false;GB_.lk='';return}if(lzV!==lazoV||GB_.lm!==CFG.mapa||(lzT+=.016)>3){lzV=lazoV;GB_.lm=CFG.mapa;lzT=0;lzL=lazosDe(w)}
  // de entrada solo las guerras y los lazos del país que miras; en sus capas, todos
- const tod=['alianzas','rutas'].includes(CFG.mapa),L=lzL.filter(l=>tod||l.k||sel!=null&&(w.own[l.a]===sel||w.own[l.b]===sel)),k=L.map(l=>l.a+','+l.b+l.k).join()+CFG.mapa;if(k===GB_.lk){gbLz.visible=L.length>0;return}GB_.lk=k;gbLlena(gbLz,L.map(l=>({p:Array.from({length:26},(_,i)=>gbArco(l.a,l.b,i/25,new THREE.Vector3(),l.k?.55:1)),k:l.k,c:l.c})))};
+ const tod=['alianzas','rutas'].includes(CFG.mapa),L=lzL.filter(l=>tod||l.k||sel!=null&&(w.own[l.a]===sel||w.own[l.b]===sel)),k=L.map(l=>l.a+','+l.b+l.k).join()+CFG.mapa;if(k===GB_.lk){gbLz.visible=L.length>0;return}GB_.lk=k;gbLlena(gbLz,L.map(l=>({p:Array.from({length:26},(_,i)=>gbArco(l.a,l.b,i/25,new THREE.Vector3(),l.k?.55:1)),k:l.k||(tod?.25:0),c:l.c})))};
 function gbCaminos(w){const n=ROADS.w===w?ROADS.m.size:0,k=GB_.k+n;if(k===GB_.rn)return;GB_.rn=k;const L=[];if(n)for(const R of ROADS.m.values()){const c=w.M.get(R.c),e=c?era(c):1,st=Math.max(1,Math.floor(R.P.length/26)),p=[],u=[],s=[];for(let i=0;i<R.P.length;i+=st){const q=R.P[i],x=(q[0]-WX0)/CS,y=(q[1]-WY0)/CS;p.push(tileDir(x,y).multiplyScalar(GR));u.push([x/W,y/H]);s.push((q[3]||0)/CS)}if(p.length>1)L.push({p,u,s,k:e>=6?1:e>=4?.45:.12,c:col3(e>=6?'#8d8880':e>=3?'#c9b48a':'#b08d5c')})}gbLlena(gbCam,L)}
 
 // ---------- puntitos con vida: barcos, caravanas, ejércitos, aviones, satélites, fogatas y humo ----------
@@ -183,7 +183,7 @@ globeStep=function(rd,w){const ti=menuOpen==='title',u=GBU,now=performance.now()
  // sol: en la portada amanece detrás del planeta y después lo ilumina de costado
  if(ti){GB_.int=Math.min(1,GB_.int+rd/7);const k=GB_.int*GB_.int*(3-2*GB_.int);GB_.rel=lerp(3.03,1.12,k);GB_.lat=lerp(-gc.lat+.135,.3,sst(0,.45,GB_.int))}
  else{const m=!['paises','alianzas'].includes(CFG.mapa)||spawnMode?.55:gbRel(((w.clk||20)%100)/100);if(GB_.rel==null)GB_.rel=m;let q=m-GB_.rel;q=Math.atan2(Math.sin(q),Math.cos(q));GB_.rel+=q*(1-Math.exp(-rd*1.5));GB_.lat+=(.3+gc.lat*.5-GB_.lat)*(1-Math.exp(-rd*2))}
- const a=gc.lon+GB_.rel,cs=Math.cos(GB_.lat);u.uSun.value.set(Math.sin(a)*cs,Math.sin(GB_.lat),Math.cos(a)*cs).normalize();u.uLay.value+=((['paises','alianzas'].includes(CFG.mapa)||ti?0:1)-u.uLay.value)*Math.min(1,rd*5);u.uSel.value=sel==null||ti?-1:sel;u.uZoom.value=z*(1-kt);u.uNu.value=lerp(.65,.6,kt);u.uBo.value=1-kt;
+ const a=gc.lon+GB_.rel,cs=Math.cos(GB_.lat);u.uSun.value.set(Math.sin(a)*cs,Math.sin(GB_.lat),Math.cos(a)*cs).normalize();u.uLay.value+=((ti||CFG.mapa==='paises'?0:CFG.mapa==='alianzas'?.5:1)-u.uLay.value)*Math.min(1,rd*5);u.uSel.value=sel==null||ti?-1:sel;u.uZoom.value=z*(1-kt);u.uNu.value=lerp(.65,.6,kt);u.uBo.value=1-kt;
  if(GB_.n>3){GB_.rt+=rd;if(!ti&&GB_.rt>.3){GB_.rt=0;if(GB_.n<900){fieldUse(w);roadsStep(w)}}gbCaminos(w);if(ti)gbCam.visible=false;gbTorm(w)}lazosGlobe(w);gbVida(w,rd);
  espacioStep(rd,w);gSky.position.copy(gCam.position);gbSt.position.copy(gCam.position).multiplyScalar(.8);
  // la luna acompaña arriba del borde y cruza despacio
@@ -194,9 +194,10 @@ globeStep=function(rd,w){const ti=menuOpen==='title',u=GBU,now=performance.now()
 const gbVelo=n=>{$('fade').style.background=n?'#0c1828':''};
 {const e0=enterAt;enterAt=function(x,y,d,ci,cb){const w=cw();if(view==='scene'||menuOpen==='title'||!nearCities(w,x,y,1e9).length)return e0(x,y,d,ci,cb);const i=ci!=null?ci:tileAt(x,y);if(i>=0)lookTile(i);closeSheet(1);gc.vlon=gc.vlat=0;if(GB_.bj)clearTimeout(GB_.bj.h);const B=GB_.bj={t:performance.now(),d:Math.min(gc.dist,34)};
  const ph=((w.clk||20)%100)/100;gbVelo(ph>.52&&ph<.96);
- B.h=setTimeout(()=>e0(x,y,d,ci,()=>{GB_.bj=null;gc.td=Math.max(gc.td,22);
+ B.h=setTimeout(()=>{if(cw()!==w){GB_.bj=null;return}e0(x,y,d,ci,()=>{GB_.bj=null;gc.td=Math.max(gc.td,22);
   // ya en el suelo: sigue bajando desde las alturas hasta la plaza
-  const D=clamp(d*4.6+260,d*1.9,1500);if(D>cam.dist){cam.dist=D;camPlace(0);updateTerrain(true)}cam.yaw=.75;cam.fly=2.6;if(cb)cb()}),330)}}
+  const D=clamp(d*4.6+260,d*1.9,1500);if(D>cam.dist){cam.dist=D;camPlace(0);updateTerrain(true)}cam.yaw=.75;cam.fly=2.6;if(cb)cb()})},330)}}
 {const t0=toMap;toMap=function(q){if(view==='scene')gbVelo(U.uNight.value>.45);return t0(q)}}
 // los nombres apoyan en el suelo de verdad, no en el aire
 tileScreen=function(i){gbW=cw();const p=tileDir(i%W+.5,(i/W|0)+.5,_v1).multiplyScalar(gbAlt(i)+.04),f=_v2.copy(gCam.position).sub(p).normalize().dot(_gC.copy(p).normalize());if(f<.2)return null;p.project(gCam);return{x:(p.x*.5+.5)*innerWidth,y:(-p.y*.5+.5)*innerHeight,f}};
+canvas.addEventListener('webglcontextrestored',gKeyX); // lo cocinado se pierde con el contexto: se vuelve a hacer
