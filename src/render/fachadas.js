@@ -83,7 +83,7 @@ void faPinta(){faBase();if(vFx.x>-19.5||vFx.x<-60.)gGl=max(vFx.y,0.);
 `;
 const faVar=['varying vec3 vOp;','varying vec3 vOp;varying vec3 vUn;'];
 // agrega el dibujo de materiales a un shader del juego
-const faShade=s=>{s.fragmentShader=s.fragmentShader.replace('void main() {',FA_G+'void main() {').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal-gTv*gBu.x-gSv*gBu.y);').replace('float em=max(vFx.x,0.);','float em=max(vFx.x,0.);totalEmissiveRadiance+=gWc*gOn*diffuse.r*diffuse.r;').replace('if(vFx.y>.01)','if(gGl>.01)').replace('vFx.y*(.18','gGl*(.18')};
+const faShade=s=>{s.fragmentShader=s.fragmentShader.replace('void main() {',FA_G+'void main() {').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal-gTv*gBu.x-gSv*gBu.y);').replace('float em=max(vFx.x,0.);','float em=max(vFx.x,0.);totalEmissiveRadiance+=gWc*gOn*uLuz*diffuse.r*diffuse.r;').replace('if(vFx.y>.01)','if(gGl>.01)').replace('vFx.y*(.18','gGl*(.18')};
 const faMat=key=>mkMat({tex:1,cut:1,key,patch:s=>{
  s.vertexShader=s.vertexShader.replace(faVar[0],faVar[1]).replace('vRnd=0.;','vRnd=fract(sin(dot(modelMatrix[3].xz,vec2(12.98,78.23)))*43758.5);').replace('vOp=position;','vOp=position;vUn=normal;');
  s.fragmentShader=s.fragmentShader.replace(faVar[0],faVar[1]).replace(' diffuseColor.rgb*=1.-.22*uWet;',' gCo=diffuseColor.rgb;faPinta();diffuseColor.rgb=gCo;'+(key==='clip'?'gOn=0.;':'')+'\n diffuseColor.rgb*=1.-.22*uWet;');faShade(s)}});
