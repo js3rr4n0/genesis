@@ -36,6 +36,12 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
   <img src="docs/peregrinos.jpg" width="24%" alt="Peregrinos caminan hacia una ciudad santa">
   <img src="docs/mundito.jpg" width="24%" alt="Un mundo simulado flota sobre una ciudad del futuro">
 </p>
+<p>
+  <img src="docs/situaciones.jpg" width="24%" alt="Una situación le pregunta al jugador qué hacer">
+  <img src="docs/refugiados.jpg" width="24%" alt="Refugiados esperan en las afueras de una ciudad">
+  <img src="docs/consejo.jpg" width="24%" alt="Los ministros discuten alrededor de la mesa del consejo">
+  <img src="docs/puerto.jpg" width="24%" alt="Grúas y contenedores en el barrio del puerto">
+</p>
 
 ## Qué tiene
 
@@ -52,6 +58,9 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o tocan en la plaza.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.
 - **Situaciones que nacen del mundo.** Hambrunas, pestes que viajan con las caravanas, refugiados en la puerta, ciudades en ruinas, gobernantes que te preguntan qué hacer, carreras por un descubrimiento y juegos entre pueblos. Una o dos a la vez, con pocas opciones, y no hacer nada también es una respuesta.
+- **Política con memoria.** Hay ministros con nombre y apellido que se sientan a discutir, y algunos roban. La gente se organiza por la tierra, el voto o la escuela, y cada pueblo escribe una constitución según lo que vivió.
+- **Diplomacia que se ve.** Embajadas con sus banderas, sanciones, bloqueos con barcos, incidentes de frontera, tributos y una asamblea de países que vota. Después de una guerra se negocia la paz: lo que se firma decide si hay otra.
+- **Barrios con función.** Cada ciudad abre su mercado, sus fábricas, su palacio de gobierno, su puerto y sus casas de estudio, y las casas cambian con el clima y la cultura: cúpulas en el desierto, palafitos en la selva, piedra en la montaña.
 - **Siempre podés preguntar por qué.** La comida, el ánimo, el saber y la fe muestran qué los sube y qué los baja, y la gente contesta si preguntás «¿por qué protestan?».
 - **Cada uno quiere algo.** Las metas cambian con la vida: un nacimiento, un asesinato o los años las dan vuelta. También se ganan una reputación, que pesa en sus amistades y en los votos.
 - **Se acuerdan de lo que hiciste.** Cada regalo, castigo u orden deja una marca que pasa de padres a hijos. Donde aparece una mano podés ver qué causaste, a veces siglos después.
@@ -66,7 +75,7 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Un entorno vivo.** Los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
 - **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. Cuando pasa algo importante, tenés a un toque las dos o tres acciones que sirven en ese momento. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
 - **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». Se interpretan en el teléfono, sin servidores ni servicios de IA.
-- **Un mundo que se ve y suena según su época.** Las calles, los faroles, la luz y la música cambian con cada era, y lo que escuchás depende de la altura de la cámara. Hay siete capas de mapa y un modo foto con desenfoque, hora del día y estilos de película.
+- **Un mundo que se ve y suena según su época.** Las calles, los faroles, la luz y la música cambian con cada era, y lo que escuchás depende de la altura de la cámara. Hay ocho capas de mapa y un modo foto con desenfoque, hora del día y estilos de película.
 - **Sin conexión y privado.** Sin cuenta, sin internet y sin anuncios. La partida se guarda en el dispositivo y se puede exportar.
 
 ## Cómo correrlo

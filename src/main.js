@@ -1,5 +1,5 @@
 // Ciclo principal.
-const VERSION='8.0';
+const VERSION='8.1';
 let shot=false,last=performance.now(),acc=0,uiT=0,sheetT=0,hitT=0,lastBan=null,ready=false,rdT=0;
 function applyQuality(){scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});sunL.castShadow=Q.sh>0;buildGrass();veg.cp=null;veg.sg=-1;bDirty=1;const w=cw();if(w&&view==='scene'){terrainUse(w);updateTerrain(true)}}
 // la vida de todas las ciudades despiertas
@@ -19,7 +19,7 @@ function sceneFrame(rd){const w=cw();let c=curCiv();
  updateTerrain();grassStep();stateTex(rd);syncBuildings(rd);urbeSync(w,rd);crowdSync(w,rd);syncTrees();syncCrops(rd);syncProps(w);aguaProps();pantStep(w);floodSync();
  peopleBegin();animalsBegin();const lz=[...zones.values()].filter(z=>z.live&&(z===ACT_||Math.hypot(z.st.cx-cam.x,z.st.cy-cam.y)<cam.dist+520));if(cam.dist<460)for(const z of lz){Z=z;peopleZone(rd);animalsZone(rd);const q=w.M.get(z.cid);if(q)vidaZone(rd,q)}Z=ACT_;
  fxBegin();if(cam.dist<900)for(const z of lz){Z=z;const q=w.M.get(z.cid);if(q)fxZone(rd,q)}Z=ACT_;fxAct(rd);drawColumns(rd,w);if(cam.dist<900)for(const z of lz){Z=z;fxZone2(rd)}Z=ACT_;preDraw();fxEnd(rd);pflStep(rd);lazosStep(w,rd);
- peopleEnd();animalsEnd();propsEnd();
+ barrioStep(rd);peopleEnd();animalsEnd();propsEnd();
  const near=1-sst(60,190,cam.dist),ph=document.body.classList.contains('ph');draw3(scene,camera,cineGrade({...grade,...(ph?{con:PHO.con,gr:PHO.gr,sat:grade.sat*PHO.col}:{}),dof:CFG.dof||ph?(.25*(1-sst(300,700,cam.dist))+near*.75)*(ph?PHO.dof*1.3:.85):0,focus:cam.dist}));
  ACT_=null;if(Z.banner&&Z.banner!==lastBan){lastBan=Z.banner;if(!CINE.on)banner(Z.banner.t,Z.banner.k)}}
 function frame(t){requestAnimationFrame(frame);const rd=Math.min(.1,(t-last)/1000);last=t;if(!ready||document.hidden)return;

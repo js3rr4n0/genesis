@@ -56,7 +56,7 @@ const M=(c,tab)=>c.tech.reduce((p,k)=>p*(tab[k]||1),1);
 const era=c=>c.tech.reduce((m,k)=>Math.max(m,T[k][1]),0);
 const avail=(c,k)=>!has(c,k)&&T[k][2].every(p=>has(c,p));
 const cost=c=>(25+8*Math.pow(1.33,c.tech.length))*(c.goal>=35?4:1);
-const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length))*(c.dom?1.35+Math.min(.65,(c.conq||0)*.05):1);
+const pow=c=>Math.sqrt(c.pop)*M(c,MILM)*(.5+c.tr.ag)*(1+.06*Math.min(8,c.cities.length))*(1+(c.esF?c.esF[2]:0))*gabMul(c,'guerra')*(c.dom?1.35+Math.min(.65,(c.conq||0)*.05):1);
 const alive=w=>w.civs.filter(c=>c.alive);
 function wlog(w,t,c){w.log.unshift({y:w.year,t,c:c?c.id:-1});if(w.log.length>80)w.log.length=80}
 function clog(w,c,t){c.log.unshift({y:w.year,t});if(c.log.length>40)c.log.length=40}
@@ -99,10 +99,10 @@ function goal(c,w){const a=T.map((_,k)=>k).filter(k=>avail(c,k));if(!a.length)re
 function step(w,c,dt){
  let food=0;const ropa=has(c,4),boat=has(c,12),pes=dgNo(null,c,'fish')?.4:1;
  for(const i of c.t){const tt=w.terr[i];let f=FOOD[tt];if(tt===8&&!ropa)f=.15;if(w.coast[i])f+=(boat?1:.5)*pes;food+=f}
- const cap=Math.max(5,food*6*M(c,CAPM)*M(c,FOODM)*(c.bless>0?1.3:1)*(1+Math.min(.36,(c.cua?0:c.trn||0)*.07))*(c.hmb?1-.42*c.hmb:1));c.cap=cap;faithTick(w,c,dt);if(c.bless>0)c.bless-=dt;
+ const cap=Math.max(5,food*6*M(c,CAPM)*M(c,FOODM)*(c.bless>0?1.3:1)*(1+Math.min(.36,(c.cua?0:c.trn||0)*.07))*(c.hmb?1-.42*c.hmb:1)*(1+(c.esF?c.esF[0]:0))*(1-(c.cor||0)*.14)*(1-(c.sanN||0)*.05));c.cap=cap;faithTick(w,c,dt);if(c.bless>0)c.bless-=dt;
  const r=.012*(has(c,17)?1.6:1)*(has(c,6)?1.2:1);
  if(c.pop<cap)c.pop+=c.pop*Math.min(.5,r*dt)*(1-c.pop/cap);else c.pop+=(cap-c.pop)*Math.min(c.hmb?.012:1,.05*dt);
- c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*(1+Math.min(.3,(c.cua?0:c.trn||0)*.05))*resMul(c)*(c.hmb?.75:1)*dt;
+ c.rp+=.0004*Math.pow(c.pop,.65)*(.5+c.tr.cu)*M(c,RESM)*(1+Math.min(.3,(c.cua?0:c.trn||0)*.05))*resMul(c)*(c.hmb?.75:1)*(1+(c.esF?c.esF[1]:0))*gabMul(c,'saber')*(1-(c.cor||0)*.16)*(1-(c.sanN||0)*.05)*dt;
  for(const k of c.relics.slice())if(avail(c,k)&&Math.random()<.3)learn(w,c,k,'r');
  let g=0;while(g++<3&&c.alive){if(c.goal==null||!avail(c,c.goal))c.goal=goal(c,w);if(c.goal==null)break;const cs=cost(c);if(c.rp<cs)break;c.rp-=cs;learn(w,c,c.goal,'');c.goal=null}
  if(!c.alive)return;
@@ -119,7 +119,7 @@ function step(w,c,dt){
    if(o<0){claim(w,c,j);maybeCity(w,c,j)}
    else{const oc=w.M.get(o);if(!oc||oc.trans)continue;contact(w,c,oc);
     if(atWar(w,c.id,o)){if(Math.random()<.12+c.tr.ag*.25&&!oc.cities.some(q=>q.i===j)){if(pow(c)*(.5+Math.random())>pow(oc)*(.5+Math.random())*1.15){claim(w,c,j);skirmish(w,c,oc,j)}else c.pop*=.992}}
-    else if((w.tk>25||c.dom)&&!((w.tru||{})[pk(c.id,o)]>w.tk)&&Math.random()<c.tr.ag*c.tr.ag*.02*warWill(c)*(pow(c)>pow(oc)*.7?1:.2)*(allied(w,c.id,o)?0:1)*(c.dom?5:1)*(c.pop>c.cap*.8?1.5:1))declareWar(w,c,oc)}}}
+    else if((w.tk>25||c.dom)&&!((w.tru||{})[pk(c.id,o)]>w.tk)&&Math.random()<c.tr.ag*c.tr.ag*.02*warWill(c)*(pow(c)>pow(oc)*.7?1:.2)*(allied(w,c.id,o)?0:1)*clamp(1-rel(w,c,oc)*1.3,.15,2.2)*(c.dom?5:1)*(c.pop>c.cap*.8?1.5:1))declareWar(w,c,oc)}}}
  c.faith=Math.max(0,c.faith-.0004*dt);
  if(!has(c,17)&&c.pop>300&&!c.pst&&Math.random()<.0004*dt){c.pop*=.65;clog(w,c,'Una plaga mató a un tercio del pueblo');wlog(w,`Una plaga golpea a los ${c.name}`,c)}
  if(c.t.length>90&&c.cities.length>=3&&alive(w).length<46&&Math.random()<.0015*dt*(1.3-c.tr.co)*(c.dom?.08:1)*(c.t.length>900?2:1)){const q=c.cities[1+(Math.random()*(c.cities.length-1)|0)];separa(w,c,q,'natural')}

@@ -1,0 +1,86 @@
+// Quiénes deciden: consejeros y ministros, corrupción, la constitución que cada pueblo se escribe según lo que vivió, y los movimientos que la cambian.
+const GABK=['oro','guerra','saber','pueblo'];
+const GABN={oro:[['consejero del grano','consejera del grano'],['tesorero','tesorera'],['ministro de Hacienda','ministra de Hacienda']],guerra:[['consejero de la frontera','consejera de la frontera'],['mariscal','mariscala'],['ministro de Defensa','ministra de Defensa']],saber:[['guardián de la memoria','guardiana de la memoria'],['escriba mayor','escriba mayor'],['ministro de Ciencia','ministra de Ciencia']],pueblo:[['consejero del pueblo','consejera del pueblo'],['juez mayor','jueza mayor'],['ministro de Salud','ministra de Salud']]};
+const gabN=(k,e,s)=>GABN[k][e<2?0:e<5?1:2][s==='f'?1:0];
+const gabMul=(c,k)=>c.gab&&c.gab[k]?1+(c.gab[k].k-.5)*.22:1;
+const gabNew=()=>{const L=abstractL();return{...L,h:Math.random()*.75+.2,k:.25+Math.random()*.65,y:0}};
+// artículos de una constitución: qué dicen, cuándo los elige un pueblo y qué cambian
+const ART={
+ limite:{t:'Nadie gobierna para siempre',i:'crown',q:(w,c)=>(c.gv.h||[]).filter(h=>['dictadura','absoluta','imperio'].includes(h.t)).length*.8+(c.gv.t==='dictadura'?.5:0),d:'frena a los tiranos'},
+ granero:{t:'El granero es de todos',i:'food',q:(w,c)=>((w.sitH||[]).some(h=>h.c===c.id&&/hambre|comida/i.test(h.t))?1.6:.35),d:'las hambrunas pegan menos'},
+ paz:{t:'No se ataca primero',i:'heart',q:(w,c)=>c.tr.co*.9+((c.op&&Object.values(c.op).some(q=>q[0]<-.4))?.5:0)-(c.tr.ag>.6?.8:0),d:'casi no empiezan guerras'},
+ rezo:{t:'Cada uno reza como quiere',i:'halo',q:(w,c)=>(c.her||w.civs.some(o=>o.her&&o.her.de===c.id)?1.5:.2)+(c.raz||0)*.6,d:'ya no se parten por la fe'},
+ cuentas:{t:'Las cuentas se leen en la plaza',i:'coin',q:(w,c)=>(c.cor||0)*2.4,d:'baja la corrupción'},
+ voto:{t:'Todos votan',i:'vote',q:(w,c)=>ELIGE[c.gv.t]?1.1:.1,d:'el poder cambia sin golpes'},
+ escuela:{t:'Todos aprenden a leer',i:'book',q:(w,c)=>c.tr.cu*.8+(c.raz||0)*.7,d:'descubren más rápido'},
+ cielo:{t:'Primero se escucha al cielo',i:'eye',q:(w,c)=>c.faith*1.3-(c.raz||0)*.9,d:'creen más y preguntan más'},
+ tierra:{t:'La tierra es de quien la trabaja',i:'wheat',q:(w,c)=>['feudal','monarquia','absoluta'].includes(c.gv.t)?.7:.25,d:'hay menos pobres'},
+ descanso:{t:'Nadie trabaja hasta romperse',i:'moon',q:(w,c)=>era(c)>=6?.7:.1,d:'viven más contentos'},
+ igual:{t:'Nadie nace debajo de nadie',i:'people',q:(w,c)=>era(c)>=5?.4+c.tr.co*.5:.1,d:'baja el descontento'},
+ maquinas:{t:'Una máquina no manda sobre nadie',i:'gear',q:(w,c)=>has(c,30)?.9:0,d:'las máquinas ayudan sin decidir'}};
+const conT=(c,k)=>!!(c.con&&c.con.a.includes(k));
+const conElige=(w,c,n)=>Object.keys(ART).filter(k=>!conT(c,k)).map(k=>[ART[k].q(w,c)+Math.random()*.25,k]).filter(q=>q[0]>.3).sort((a,b)=>b[0]-a[0]).slice(0,n).map(q=>q[1]);
+function conSuma(w,c,k,mano){if(!c.con)c.con={y:Math.round(w.year),a:[]};if(c.con.a.includes(k))return;c.con.a.push(k);if(c.con.a.length>7)c.con.a.shift();clog(w,c,`Nueva ley en la constitución: «${ART[k].t}»`);if(k==='voto'&&!ELIGE[gvOf(c).t]&&era(c)>=3)setGov(w,c,era(c)>=6?'democracia':era(c)>=5?'parlamento':'republica','reforma');if(k==='cielo')addFaith(w,c,.08);if(k==='escuela')c.tr.cu=Math.min(1,c.tr.cu+.06);if(k==='paz')c.tr.ag=Math.max(.05,c.tr.ag-.1);if(mano)ecoC(w,c,'gob',`les hiciste escribir «${ART[k].t}»`)}
+function conNace(w,c,extra,mano){const L=conElige(w,c,3);if(extra){const i=L.indexOf(extra);if(i>=0)L.splice(i,1);L.unshift(extra)}const A=L.slice(0,3);if(!A.length)A.push('voto');c.con={y:Math.round(w.year),a:[]};for(const k of A)conSuma(w,c,k,mano&&k===extra);const T1=`Los ${c.name} escriben su constitución`,S1=A.map(k=>`«${ART[k].t}»`).join(', ');wlog(w,`${T1}: ${S1}`,c);if(!w.cru||!w.cru.con)cron(w,'con',`La primera constitución, de los ${c.name}: ${S1}.`,c,'book',mano?'Agregaste un artículo':'');if(c.cities[0]){news_('constitucion',T1,S1,{w,ci:c.cities[0].i,c});enZona(w,c.cities[0].i,z=>{z.gov.un=Math.max(0,(z.gov.un||0)-.25);z.fest=Math.max(z.fest||0,8);const L=byId(z.gov.l);if(L)actoCola(z,'jura',{L,con:`«${ART[A[0]].t}»`})})}hitoSi('constitucion',w)}
+
+const CORB={tribu:.02,cacicazgo:.12,consejo:.07,monarquia:.24,teocracia:.28,republica:.22,imperio:.36,feudal:.32,absoluta:.4,parlamento:.18,democracia:.15,dictadura:.52,planeta:.08};
+function gabTick(w,c){const e=era(c);if(e<1||!c.gv)return;const G1=c.gab||(c.gab={});for(const k of GABK){if(!G1[k])G1[k]=gabNew();const m=G1[k];m.y++;if(m.id==null){m.a+=.125;if(m.a>68&&Math.random()<.01||m.y>140&&ELIGE[c.gv.t]&&Math.random()<.02)G1[k]=gabNew()}}
+ let t=CORB[c.gv.t]+(.5-G1.oro.h)*.34+(c.gv.n>170?.08:0)-(c.raz||0)*.14-(has(c,18)?.04:0)-(conT(c,'cuentas')?.2:0)-(c.purT>(w.tk||0)?.22:0)-(c.tr.co-.5)*.12;c.cor=(c.cor||0)+(clamp(t,0,.9)-(c.cor||0))*.006;
+ if(c.con){if(conT(c,'limite')&&c.gv.t==='dictadura'&&Math.random()<.004)setGov(w,c,e>=6?'democracia':'republica','reforma');if(conT(c,'cielo'))c.faith=Math.min(1,c.faith+.0002);if(conT(c,'escuela'))c.rp+=cost(c)*.00012}
+ // después de una revolución, una independencia o una reforma, lo ponen por escrito
+ if(!c.con&&e>=4&&has(c,8)&&(w!==cw()||!sitUI())&&Math.random()<.0025*(e>=6?2:1))conNace(w,c)}
+{const legTick1=legTick;legTick=function(w,c){legTick1(w,c);if(c.alive)gabTick(w,c)}}
+// en la capital, los ministros son personas de verdad
+function gabYear(w,c){if(!isCap(c,Z.ci)||Z.e<1)return;const G1=c.gab||(c.gab={}),us=new Set(Object.values(G1).map(m=>m.id).filter(v=>v!=null));for(const k of GABK){let m=G1[k],a=m&&m.id!=null&&byId(m.id);if(a&&(a.name!==m.n||a.jail||a.doom||a.job==='leave'||a.id===Z.gov.l||a.id===Z.gov.m))a=null;if(!a){const L=Z.ppl.filter(a=>a.age>=25&&a.age<64&&!a.jail&&!a.doom&&!a.role&&a.id!==Z.gov.l&&a.id!==Z.gov.m&&!us.has(a.id)&&a.tr.san>.3).sort((p,q)=>gabV(k,q)-gabV(k,p));a=L[0];if(!a)continue;us.add(a.id);bio(a,`entró al gobierno como ${gabN(k,Z.e,a.sex)}`);repu(a,.12,'trabaja para el gobierno')}
+   G1[k]={n:a.name,f:a.fam,s:a.sex,a:a.age,id:a.id,h:clamp(.52+a.tr.k*.45,.02,.98),k:clamp(.2+a.tr.iq*.75,.1,1),y:(m&&m.id===a.id?m.y:0)+1};if(G1[k].h<.36){a.rb=1;a.w=(a.w||0)+(Z.med||2)*.25}}
+ if(c.cor>.42&&rnd()<.3){Z.gov.un=Math.min(1,(Z.gov.un||0)+.05);if(!Z.gov.tyr)Z.gov.why='la corrupción'}if(conT(c,'igual')||conT(c,'descanso'))Z.gov.un=Math.max(0,(Z.gov.un||0)-.025);if(conT(c,'tierra'))for(const a of Z.ppl)if(a.cls===0)a.w=(a.w||0)+(Z.med||2)*.03;
+ if(Z.gov.tyr&&conT(c,'limite')&&rnd()<.16){const L=byId(Z.gov.l);if(L){evt(w,c,`Le leyeron la constitución en la cara a ${L.name}: «${ART.limite.t}»`,1);Z.gov.l=null;Z.gov.tyr=0;actoCola(Z,'caida',{L,how:'revolucion',a:'exilio'});if(gvOf(c).t==='dictadura')setGov(w,c,Z.e>=5?'democracia':'republica','reforma')}}
+ if(rnd()<.5)Z.cons={t:26,ids:GABK.map(k=>G1[k]&&G1[k].id).filter(v=>v!=null).concat(Z.gov.l!=null?[Z.gov.l]:[]),h:0};if(Z.cons&&Z.cons.t===26)for(const i of Z.cons.ids){const a=byId(i);if(a&&!a.ac&&!a.held&&!a.jail&&a.job!=='sleep'&&a.st==='work'){a.st='idle';a.in=0}}}
+const gabV=(k,a)=>({oro:a.tr.iq*.6+(a.cls===2?.4:0)+a.tr.amb*.4,guerra:a.tr.brave+a.tr.tmp*.3,saber:a.tr.iq+((a.sks&&a.sks.study)||0)*.03,pueblo:a.tr.k*.7+a.tr.iq*.3})[k]+(a.rep||0)*.3;
+{const legYear0=legYear;legYear=function(w,c){legYear0(w,c);gabYear(w,c)}}
+const minDe=a=>{const c=a&&Z&&curZC();if(!c||!c.gab)return'';for(const k of GABK){const m=c.gab[k];if(m&&m.id===a.id&&m.n===a.name)return gabN(k,Z.e,a.sex)}return''};
+{const roleName0=roleName;roleName=a=>roleName0(a)||minDe(a)}
+// se juntan alrededor de una mesa y discuten lo que de verdad está pasando
+JOBS.consejo='en una reunión de gobierno';const CONX=PX+27,CONY=PY-13;
+function consJob(a){const Q=Z.cons;if(!Q||!Q.ids.includes(a.id)||Z.dark>.25)return false;const n=Q.ids.indexOf(a.id),an=-1.57+n*1.256;a.job='consejo';a.jl=null;go(a,CONX+Math.cos(an)*5.4,CONY+Math.sin(an)*3.9,7);return true}
+{const legJob1=legJob;legJob=function(a,c){return consJob(a)||legJob1(a,c)};const legFin1=legFin;legFin=function(a,c){if(a.job==='consejo'){a.st='idle';return true}return legFin1(a,c)};
+ const legStep1=legStep;legStep=function(sd,w,c){legStep1(sd,w,c);const Q=Z.cons;if(!Q)return;if((Q.t-=sd)<=0){Z.cons=null;return}const L=Q.ids.map(byId).filter(a=>a&&a.job==='consejo'&&a.st==='work');for(const a of L)a.look=[CONX,CONY];if((Q.h-=sd)<=0&&L.length>1){Q.h=3.4;const a=L.find(a=>!a.bub&&rnd()<.5);if(a)a.bub={t:consDice(w,c,a),l:3.4}}}}
+function consDice(w,c,a){const m=Object.keys(c.gab||{}).find(k=>c.gab[k].id===a.id),q={oro:'comida',guerra:null,saber:'saber',pueblo:'animo'}[m],g=(w.gu||[]).find(g=>g.a===c.id||g.b===c.id);if(m==='oro'&&a.rb&&rnd()<.4)return pick(['Las cuentas están perfectas. No hace falta mirarlas.','¿Quién preguntó por el oro?']);if(m==='guerra')return g?`Los ${(w.M.get(g.a===c.id?g.b:g.a)||{}).name} no van a aflojar.`:pick(['La frontera está tranquila.','Hay que mirar a los vecinos.']);if(q&&rnd()<.8){const L=causas(w,c,q);if(L.length)return`${pick(L.slice(0,3)).t}.`}return pick(a.id===Z.gov.l?['Que alguien anote.','¿Y qué hacemos?','Escucho.']:['No estoy de acuerdo.','Votemos.','Eso ya lo probamos.','La gente está mirando.'])}
+// sacar a alguien del gobierno
+function gabEcha(w,c,k,por){const m=c.gab&&c.gab[k];if(!m)return'';const t=gabN(k,era(c),m.s),n=`${m.n} ${m.f}`;let a=null;enZona(w,c.cities[0]&&c.cities[0].i,z=>{a=m.id!=null&&byId(m.id);if(a){a.rb=0;bio(a,`dejó de ser ${t}`);a.mood-=.4;a.bub={t:pick(['¿Y yo qué hice?','Se van a arrepentir.','Está bien. Que pruebe otro.']),l:4}}});c.gab[k]=gabNew();c.gab[k].h=clamp(c.gab[k].h+.15,0,1);clog(w,c,`${mayus(n)} dejó de ser ${t}${por?' '+por:''}`);return n}
+
+// ---- movimientos ----
+const REFO={tierra:{e:[2,5],t:'Los campesinos piden la tierra',x:'Trabajan campos que son de otros y ya no quieren esperar',w:'la tierra que no es suya',a:'tierra',q:c=>['feudal','monarquia','absoluta','imperio'].includes(c.gv.t)?1:.15,s:['¡La tierra es nuestra!','¡Quien siembra, cosecha!']},
+ escuela:{e:[4,6],t:'Piden escuelas para todos',x:'Solo aprenden a leer los que pueden pagar',w:'las escuelas cerradas',a:'escuela',q:c=>c.tr.cu,s:['¡Queremos leer!','¡Una escuela, no un cuartel!']},
+ voto:{e:[5,8],t:'Quieren votar',x:'Nadie les preguntó nunca quién tiene que gobernar',w:'que no los dejan votar',a:'voto',q:c=>ELIGE[c.gv.t]?0:1.2,s:['¡Queremos votar!','¡El pueblo decide!']},
+ trabajo:{e:[6,7],t:'Paran las fábricas',x:'Trabajan catorce horas y vuelven sin fuerzas para cenar',w:'las horas de trabajo',a:'descanso',q:c=>has(c,25)?1.1:.4,s:['¡Ocho horas!','¡No somos máquinas!']},
+ igual:{e:[6,8],t:'Piden los mismos derechos',x:'Las mujeres y los de abajo hacen lo mismo y valen menos',w:'los derechos que no tienen',a:'igual',q:c=>.8,s:['¡Iguales!','¡Ni arriba ni abajo!']},
+ maquinas:{e:[8,9],t:'No quieren que decidan las máquinas',x:'Las máquinas ya hacen su trabajo y ahora también eligen por ellos',w:'las máquinas',a:'maquinas',q:c=>has(c,30)?1.3:0,s:['¡Que decida la gente!','¡Apáguenlas!']}};
+for(const k in REFO)SLO[REFO[k].w]=SLO[REFO[k].w]||REFO[k].s;SLO['la corrupción']=['¡Ladrones!','¡Muestren las cuentas!','¿Dónde está la plata?'];
+Object.assign(SIT,{
+ reforma:{i:'people',T:140,mal:1,peso:(w,c)=>1.9+(c.cor||0)+(malV(w,c)>.3?.9:0),
+  puede(w,c){const e=era(c);if(e<2||!c.gv)return null;const L=Object.keys(REFO).filter(k=>e>=REFO[k].e[0]&&e<=REFO[k].e[1]&&!conT(c,REFO[k].a)&&REFO[k].q(c)>.3);if(!L.length)return null;const q=L.sort((a,b)=>REFO[b].q(c)*(.5+Math.random())-REFO[a].q(c)*(.5+Math.random()))[0];return{q}},
+  ini(w,s,c){s.v=REFO[s.q].w;enZona(w,s.ci,z=>{z.gov.un=Math.min(1,(z.gov.un||0)+.18);z.gov.why=s.v;if(!z.riot&&!z.el&&!z.reb)riotStart(w,c,'protesta',null,s.v)})},
+  t:s=>REFO[s.q].t,x:(s,c)=>`${REFO[s.q].x}. Pasa entre los ${c.name}.`,nada:'ganan o pierden según quién los gobierne',
+  paso(w,s,c,o,k){const t=gvOf(c).t;s.p+=k*(.0042+(ELIGE[t]?.0035:0)+c.tr.co*.0024+(c.raz||0)*.0022-(t==='dictadura'?.0024:0)-(c.cor||0)*.0012+(s.cl?.0006:0));if((w.tk||0)%22===0)enZona(w,s.ci,z=>{z.gov.un=Math.min(1,(z.gov.un||0)+.05);z.gov.why=s.v})},
+  ops:[['apoyar','Ponerte de su lado','fire','casi seguro ganan, y quien manda no te lo perdona',(w,s,c)=>{s.p+=.55;enZona(w,s.ci,z=>{if(z.riot)z.riot.t+=16;const L=byId(z.gov.l);if(L)L.cr=Math.max(0,(L.cr||0)-.3);say(z.ppl,[`¡${S.god} está con nosotros!`,'¡No nos vamos!'],3.6,.4)});ecoC(w,c,'gob',`apoyaste a los que pedían por ${s.v}`);return'Se suma más gente.'}],
+   ['oir','Que el gobierno los escuche','talk','sale más lento y sin golpes',(w,s,c)=>{s.p+=.34;enZona(w,s.ci,z=>{z.gov.un=Math.max(0,(z.gov.un||0)-.15);const L=byId(z.gov.l);if(L)L.bub={t:'Está bien. Hablemos.',l:4}});c.tr.co=Math.min(1,c.tr.co+.03);ecoC(w,c,'gob','hiciste que el gobierno escuchara');return'Se sientan a hablar.'}],
+   ['frenar','Mandarlos a su casa','moon','hay calma ahora, y bronca después',(w,s,c)=>{s.p=Math.min(s.p,.1);s.fre=1;s.t+=70;enZona(w,s.ci,z=>{z.riot=null;z.ppl.forEach(a=>{if(['protest','riot'].includes(a.job)){a.st='idle';a.carry=null}})});c.harm+=.6;mdSuma(w,c,.06,`${S.god} los mandó callar`,'los que protestaron');ecoC(w,c,'castigo','mandaste callar a los que protestaban');return'La plaza se vacía en silencio.'}]],
+  fin(w,s,c,o,r){const R=REFO[s.q],D=ART[R.a];if(r){if(!c.con&&era(c)<4)c.con={y:Math.round(w.year),a:[]};if(!c.con)conNace(w,c,R.a,s.mano);else conSuma(w,c,R.a,s.mano);enZona(w,s.ci,z=>{z.gov.un=Math.max(0,(z.gov.un||0)-.35);z.fest=Math.max(z.fest||0,9)});return[`Lo consiguieron: «${D.t}»`,`Los ${c.name} lo dejaron por escrito. Desde ahora, ${D.d}`]}
+   enZona(w,s.ci,z=>{z.gov.un=Math.min(1,(z.gov.un||0)+.3);z.gov.why=s.v});c.tr.co=Math.max(.05,c.tr.co-.03);if(!s.fre&&era(c)>=4&&!ELIGE[gvOf(c).t]&&Math.random()<.35){setGov(w,c,era(c)>=6?(c.tr.co>.4?'democracia':'dictadura'):'republica','revolucion');return['No los escucharon, y cayó el gobierno',`Lo que pedían por ${s.v} terminó en revolución`]}return['No consiguieron nada',`Los ${c.name} se callaron, pero no se olvidan de ${s.v}`]}},
+ escandalo:{i:'coin',T:110,mal:1,peso:(w,c)=>(c.cor||0)*4.2,
+  puede(w,c){if(era(c)<2||!c.gab||!c.gab.oro||(c.cor||0)<.3)return null;const k=GABK.slice().sort((a,b)=>c.gab[a].h-c.gab[b].h)[0];return c.gab[k].h<.55?{q:k}:null},
+  ini(w,s,c){const m=c.gab[s.q];s.M={n:`${m.n} ${m.f}`,s:m.s,t:gabN(s.q,era(c),m.s)};enZona(w,s.ci,z=>{z.gov.un=Math.min(1,(z.gov.un||0)+.08)})},
+  t:s=>`Falta plata, y ${s.M.n} compró una casa`,x:(s,c)=>`Es ${s.M.t} de los ${c.name}. Se queda con una parte de lo que juntan todos, y nadie se anima a decirlo.`,nada:'puede que se descubra solo, o que se contagie',
+  paso(w,s,c,o,k){s.p+=k*(.0016+(has(c,18)?.0026:0)+(c.raz||0)*.004+(has(c,29)?.002:0)+(ELIGE[gvOf(c).t]?.0016:0)+(s.cl?.0005:0))},
+  ops:[['verdad','Que todos vean las cuentas','eye','cae, y aprenden a mirar',(w,s,c)=>{s.p=1;s.como='verdad';c.raz=clamp((c.raz||0)+.03,0,1);return'Las hojas vuelan sobre la plaza. Todos leen.'}],['susto','Hablarle en sueños','moon','a veces devuelve todo',(w,s,c)=>{if(Math.random()<.55+c.faith*.3){s.p=1;s.como='devuelve';const m=c.gab[s.q];m.h=.8;return`${s.M.n} no volvió a dormir.`}c.cor=Math.min(1,(c.cor||0)+.03);return`${s.M.n} se despierta, se ríe y sigue.`}],
+   ['castigo','Castigarlo vos','bolt','los demás se asustan y roban menos',(w,s,c)=>{s.p=1;s.como='rayo';let y=0;enZona(w,s.ci,z=>{const m=c.gab[s.q],a=m.id!=null&&byId(m.id);if(a){a.in=0;y=1;if(z===Z)useTool('rayo',a.x,a.y)}});if(!y)c.harm+=.6;return'Un trueno, y silencio en el palacio.'},s=>s.M.s==='f'?'Castigarla vos':'Castigarlo vos']],
+  fin(w,s,c,o,r){if(!r){c.cor=Math.min(1,(c.cor||0)+.09);enZona(w,s.ci,z=>{z.gov.un=Math.min(1,(z.gov.un||0)+.22);z.gov.why='la corrupción'});return[`${s.M.n} se salió con la suya`,`Los ${c.name} aprendieron que robar desde arriba no se paga`]}
+   if(s.como==='devuelve'){c.cor=Math.max(0,(c.cor||0)-.18);return[`${s.M.n} devolvió todo`,'Dejó las bolsas en la puerta del granero, de madrugada']}c.cor=Math.max(0,(c.cor||0)-.26);c.purT=(w.tk||0)+130;enZona(w,s.ci,z=>{const m=c.gab[s.q],a=m.id!=null&&byId(m.id);if(a&&s.como!=='rayo'){repu(a,-.7,'se quedó con la plata de todos');punish(w,c,a,'quedarse con la plata de todos',9)}z.gov.un=Math.max(0,(z.gov.un||0)-.12)});gabEcha(w,c,s.q,'por robar');
+   return s.como==='rayo'?[`Cayó un rayo sobre ${s.M.n}`,'Los que quedaron en el gobierno devolvieron cosas que nadie había pedido']:[`Descubrieron a ${s.M.n}`,s.mano?`Los ${c.name} leyeron las cuentas en la plaza`:`Los ${c.name} ${s.M.s==='f'?'la descubrieron solos y la sacaron':'lo descubrieron solos y lo sacaron'}`]}},
+ asamblea:{i:'book',T:85,peso:(w,c)=>c.con?0:.6+(c.gv.n<90?1.6:0)+(c.sep?.7:0)+(era(c)>=6?.8:0),
+  puede(w,c){if(c.con||era(c)<3||!has(c,8)||!c.gv)return null;const L=conElige(w,c,3);return L.length>=3?{L}:null},ini(){},
+  t:(s,c)=>`Los ${c.name} escriben su constitución`,x:s=>'Discuten hace días en la misma mesa y falta un artículo. Podés inclinar la balanza.',nada:'eligen ellos, según lo que vivieron',
+  paso(w,s,c,o,k){s.p+=k/82},
+  ops:[0,1,2].map(n=>['a'+n,'',  'book','',(w,s,c)=>{s.dec=n;s.p=1;return`Queda escrito: «${ART[s.L[n]].t}».`},s=>ART[s.L[n]].t,s=>ART[s.L[n]].d,s=>ART[s.L[n]].i]),
+  fin(w,s,c){const k=s.dec!=null?s.L[s.dec]:null;conNace(w,c,k,s.mano);return[`Los ${c.name} tienen constitución`,`Dice: ${c.con.a.map(k=>`«${ART[k].t}»`).join(', ')}`]}}});

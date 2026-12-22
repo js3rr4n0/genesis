@@ -36,6 +36,12 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
   <img src="docs/peregrinos.jpg" width="24%" alt="Pilgrims walking to a holy city">
   <img src="docs/mundito.jpg" width="24%" alt="A small simulated world floating above a future city">
 </p>
+<p>
+  <img src="docs/situaciones.jpg" width="24%" alt="A situation asks the player what to do">
+  <img src="docs/refugiados.jpg" width="24%" alt="Refugees wait outside a city">
+  <img src="docs/consejo.jpg" width="24%" alt="Ministers argue around the council table">
+  <img src="docs/puerto.jpg" width="24%" alt="Cranes and containers in a port district">
+</p>
 
 ## What it does
 
@@ -52,6 +58,9 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
 - **Situations that grow out of the world.** Famines, epidemics that travel with caravans, refugees at the gates, cities in ruins, rulers who ask you what to do, races for a discovery and games between peoples. One or two at a time, each with a few choices, and doing nothing is also an answer.
+- **Politics with a memory.** Named ministers sit down to argue, and some of them steal. People organize over land, the vote or schooling, and every people writes a constitution shaped by what it has lived through.
+- **Diplomacy you can see.** Embassies with their flags, sanctions, naval blockades, border incidents, tribute, and an assembly of countries that votes. After a war the peace is negotiated, and what gets signed decides whether there will be another.
+- **Districts with a purpose.** Each city opens its market, factories, government palace, port and schools, and homes change with climate and culture: domes in the desert, stilt houses in the jungle, stone in the mountains.
 - **You can always ask why.** Food, mood, knowledge and faith each open up to show what is raising or lowering them, and people answer when you ask "¿por qué protestan?".
 - **Everyone wants something.** Personal goals change with life: a birth, a murder or old age can turn them around. People also earn a reputation that affects their friends and their votes.
 - **They remember what you did.** Every gift, punishment and order leaves a mark that passes from parents to children. Look for the hand icon to trace what you caused, sometimes centuries later.
@@ -66,7 +75,7 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **A living environment.** Lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
 - **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. When something important happens, the two or three actions that make sense there are one tap away. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
 - **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "hagan una alianza", "que baje el agua". They are parsed locally, with no server or AI service.
-- **A world that looks and sounds its age.** Streets, lamps, light and music change with each era, and what you hear depends on how high the camera is. There are seven map layers and a photo mode with focus, time of day and film looks.
+- **A world that looks and sounds its age.** Streets, lamps, light and music change with each era, and what you hear depends on how high the camera is. There are eight map layers and a photo mode with focus, time of day and film looks.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.
