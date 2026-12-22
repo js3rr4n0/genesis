@@ -23,6 +23,7 @@ void ventana(vec2 uv,vec2 sz,float st,float r){vec3 fr=gCo;vec2 p=uv*sz;float aa
  float jam=(1.-smoothstep(-.02,.02+aa*.3,min(eq.x,eq.y)))*(1.-lej);
  // barrotes de la ventana
  vec2 n=st<.5?vec2(2.):st<1.5?vec2(3.,4.):st<2.5?vec2(2.,1.):st<3.5?vec2(max(1.,floor(sz.x/2.6+.5)),1.):st<4.5?vec2(2.,3.):vec2(1.);vec2 cg=abs(fract(q/sz*n+.5)-.5)*sz/n;if(n.x<1.5)cg.x=9.;if(n.y<1.5)cg.y=9.;float bar=st>6.5?0.:1.-smoothstep(.05,.05+aa*.6,min(cg.x,cg.y)-.01);
+ if(uFaD<.5){float g=(1.-mar)*(1.-jam)*(1.-bar),h=st>6.5?0.:1.;gCo=mix(fr*(1.-.35*max(jam*(1.-mar),bar)),vec3(.05,.045,.04)*(1.+r3),g);gGl=h*.62*g;gOn=luzV(r)*g;gWc=mix(vec3(1.,.42,.13),vec3(1.,.68,.36),h)*(.3+.7*uNight)*smoothstep(.02,.35,uNight);return;}
  // adentro: fondo, cortinas y alguien que pasa
  vec2 u5=(p-o*.55)/sz,ui=(p-o*2.2)/sz;float on=luzV(r);vec3 cor=r4<.25?vec3(.75,.68,.55):r4<.45?vec3(.62,.2,.16):r4<.62?vec3(.25,.38,.5):r4<.8?vec3(.7,.5,.22):vec3(.72,.72,.7);
  float ab=r2>.84?.5:.1+.26*r3,cx=min(u5.x,1.-u5.x),cu=st<2.6||st>3.5&&st<4.5?(1.-smoothstep(ab-.02,ab+.02,cx))*step(.12,r3):0.;float fol=.72+.28*sin(u5.x*sz.x*13.);if(st>4.5&&st<5.5){cu=step(.22+.6*r3,uv.y);fol=.7+.3*step(.4,fract(p.y*3.2));cor=vec3(.72);}
@@ -34,7 +35,10 @@ void ventana(vec2 uv,vec2 sz,float st,float r){vec3 fr=gCo;vec2 p=uv*sz;float aa
  float gm=(1.-mar)*(1.-jam)*(1.-bar);vec3 em=lz*gl*mix(vec3(1.),cor*1.5*fol,cu*.75)*(1.-som*.8);
  vec3 mrc=fr*mix(1.,.62,jam*(1.-mar));mrc=mix(mrc,fr*.8,bar*(1.-mar)*(1.-jam));vec3 col=mix(mrc,vid,gm);col=mix(col,mix(fr*.45,vid,.7),lej*(1.-mar)*.6);gCo=col;gGl=ca*.62*mix(gm,.8,lej);gOn=on*mix(gm+jam*.35*(1.-mar),.75,lej);gWc=em*(.3+.7*uNight)*1.25*smoothstep(.02,.35,uNight);}
 // dibujo de cada material. q: a lo ancho y a lo alto de la cara
-void matl(float m,float d,vec2 q){vec2 fw=fwidth(q);float fa=max(fw.x,fw.y);vec3 c=gCo;vec4 n1=texture2D(uNoise,q*.037+vRnd*3.),n2=texture2D(uNoise,q*vec2(.19,.15)+vRnd);
+void matl(float m,float d,vec2 q){vec2 fw=fwidth(q);float fa=max(fw.x,fw.y);vec3 c=gCo;
+ // calidad baja: de cerca se ve el material; un poco más allá, solo el color y una mancha
+ if(uFaD<.5&&fa>.055&&m<16.5){float n=texture2D(uNoise,q*.06+vRnd).r;if(m>14.5&&m<15.5){float k=fract(vRnd*13.7);c*=k<.3?vec3(1.):k<.54?vec3(1.,.82,.66):k<.75?vec3(.78,.9,.94):vec3(1.,.95,.8);}gCo=c*(m>6.5&&m<7.5||m>14.5?.88+.2*n:.72+.3*n);return;}
+ vec4 n1=texture2D(uNoise,q*.037+vRnd*3.),n2=texture2D(uNoise,q*vec2(.19,.15)+vRnd);
  if(m>6.5&&m<7.5||m>14.5&&m<15.5){ // revoque, adobe y pared pintada
   if(m>14.){float k=fract(vRnd*13.7);c*=k<.22?vec3(1.):k<.4?vec3(1.,.87,.66):k<.54?vec3(1.,.77,.66):k<.68?vec3(.76,.89,.96):k<.82?vec3(.84,.93,.76):vec3(1.,.95,.78);}
   c*=.9+.2*n2.r;c*=1.-.16*d*faM_(.45,.75,n1.g);float ch=texture2D(uNoise,vec2(q.x*.5,q.y*.03)+vRnd).b;c*=1.-(.04+.2*d)*faM_(.55,.85,ch);c=mix(c,vec3(.2,.16,.11),(.2+.35*d)*(1.-faM_(0.,1.9,vOp.y+n2.g*1.4-.5)));gBu+=(n2.gb-.5)*.25;
