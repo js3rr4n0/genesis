@@ -39,7 +39,7 @@ void cutNear(vec3 w){vec3 a=w-cameraPosition,b=uFoc-cameraPosition;float L=lengt
 `;
 // Material base: color por vértice, nieve en superficies altas, ventanas encendidas, viento y borde de luz
 function mkMat(o={}){
- const m=new THREE.MeshLambertMaterial({vertexColors:o.vc!==false,side:o.side||THREE.FrontSide,transparent:!!o.tr,flatShading:!!o.flat});
+ const m=new THREE.MeshLambertMaterial({vertexColors:o.vc!==false,side:o.side||THREE.FrontSide,transparent:!!o.tr,flatShading:!!o.flat});m.userData.cut=!!o.cut;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 ${GLSL_COMMON}
