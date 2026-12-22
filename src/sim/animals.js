@@ -3,7 +3,7 @@ const AN={deer:{n:'venado',hp:1,sp:5,run:15,food:1},reindeer:{n:'reno',hp:1.2,sp
  goat:{n:'cabra',hp:.8,sp:4,run:13,food:.8},camel:{n:'camello',hp:2,sp:4,run:10,food:2},monkey:{n:'mono',hp:.6,sp:6,run:16,food:.5},crab:{n:'cangrejo',hp:.3,sp:3,run:6,food:.3,shore:1},
  wolf:{n:'lobo',hp:1.6,sp:6,run:17,pred:1,dmg:.4,night:1,food:.8},bear:{n:'oso',hp:4.5,sp:4,run:14,pred:1,dmg:.75,food:3},jaguar:{n:'jaguar',hp:2.6,sp:6,run:19,pred:1,dmg:.65,food:1},
  snake:{n:'serpiente',hp:.4,sp:2,run:7,pred:1,dmg:.25,poison:1,food:.2,short:1},croc:{n:'cocodrilo',hp:4,sp:2,run:11,pred:1,dmg:.8,shore:1,food:2},shark:{n:'tiburón',hp:4,sp:6,run:15,pred:1,dmg:.9,swim:1},
- sheep:{n:'oveja',hp:.8,sp:3,run:8,dom:1,food:1},cow:{n:'vaca',hp:2,sp:2.5,run:6,dom:1,food:2},chick:{n:'gallina',hp:.2,sp:6,run:9,dom:1,food:.2},dog:{n:'perro',hp:1.2,sp:13,run:18,dom:1,dog:1,dmg:.5}};
+ sheep:{n:'oveja',hp:.8,sp:3,run:8,dom:1,food:1},cow:{n:'vaca',hp:2,sp:2.5,run:6,dom:1,food:2},chick:{n:'gallina',hp:.2,sp:6,run:9,dom:1,food:.2},dog:{n:'perro',hp:1.2,sp:13,run:18,dom:1,dog:1,dmg:.5},cat:{n:'gato',hp:.6,sp:5,run:17,dom:1,food:.2}};
 const BIO={pradera:{deer:3,rabbit:3,wolf:2,snake:1},bosque:{deer:3,rabbit:2,boar:2,wolf:2,bear:1},selva:{monkey:3,boar:2,jaguar:2,snake:2,croc:1},desierto:{camel:2,snake:3,rabbit:1},
  tundra:{reindeer:3,rabbit:2,wolf:3,bear:1},costa:{crab:4,deer:1,shark:1,snake:1},colinas:{goat:3,deer:2,wolf:1,bear:1}};
 const NAMEART=k=>({snake:'una serpiente',shark:'un tiburón',crab:'un cangrejo',goat:'una cabra',sheep:'una oveja',cow:'una vaca',chick:'una gallina'}[k]||'un '+AN[k].n);
@@ -13,11 +13,38 @@ function spawnPt(A){if(A.swim){const d=Z.waves.filter(q=>deepAt(q[0],q[1]));if(!
 function mkAnimal(k,pt){const A=AN[k];return{k,x:pt[0],y:pt[1],tx:pt[0],ty:pt[1],t:rnd()*3,dir:1,ph:rnd()*4,hp:A.hp,hpMax:A.hp,h:rnd(),st:'wander',tgt:null,cd:0,dead:0}}
 function animalTargets(c){const e=Z.e,T={},b=BIO[Z.biome]||BIO.pradera;
  for(const k in b){const A=AN[k];let n=b[k];if(A.pred&&k!=='snake'&&k!=='shark')n=Math.round((e>=7?0:e>=6?Math.min(1,n):n)*[0,1,1.7][CFG.pred]);if(!A.pred&&e>=7)n=Math.ceil(n/2);if(Z.extinct&&Z.extinct[k])n=0;T[k]=n+(Z.extraAn&&Z.extraAn[k]||0)}
- T.chick=e>=1&&e<=6?5:0;T.dog=e>=1?2:0;return T}
+ T.chick=e>=1&&e<=6?5:0;T.dog=e>=6?4:e>=1?2:0;T.cat=e>=6?3:e>=2?1:0;return T}
 function animalsSync(c){farmSync(c);const T=animalTargets(c);
  for(const k in T){const have=Z.an.filter(a=>a.k===k&&!a.dead&&!a.fm).length;
-  if(have<T[k]&&(AN[k].dom||rnd()<.35||!Z.an.some(a=>a.k===k))){const pt=AN[k].dom?[PX+(rnd()-.5)*30,PY+10]:spawnPt(AN[k]);if(pt)Z.an.push(mkAnimal(k,pt))}
+  if(have<T[k]&&(AN[k].dom||rnd()<.35||!Z.an.some(a=>a.k===k))){const pt=AN[k].dom?[PX+(rnd()-.5)*30,PY+10]:spawnPt(AN[k]);if(pt){const q=mkAnimal(k,pt),m=CRIAN.has(k)&&rnd()<.3&&Z.an.find(o=>o.k===k&&!o.dead&&!(o.g<1));if(m){q.g=.15+rnd()*.3;q.mom=m;q.x=m.x+2;q.y=m.y+1}Z.an.push(q)}}
   if(have>T[k]+1){const i=Z.an.findIndex(a=>a.k===k&&!a.dead&&!a.fm&&a.st==='wander');if(i>=0)Z.an.splice(i,1)}}}
+// ---- la vida tranquila: qué hace un animal cuando nadie lo corre ----
+// ac: lo que está haciendo ahora · al: lo que va a hacer al llegar · du: su dueño · su: segundos de susto
+const CRIAN=new Set(['deer','reindeer','goat','camel','boar','monkey','rabbit','wolf']),PACEN=new Set(['deer','reindeer','rabbit','goat','camel','sheep','cow','horse','llama','bufalo']);
+const ANAC={pasta:'pastando',bebe:'tomando agua',echado:'descansando',duerme:'durmiendo',sienta:'mirando pasar la vida',rasca:'limpiándose',sacude:'sacudiéndose',juega:'jugando',mira:'atento a todo',pica:'picoteando',escarba:'revolviendo la tierra',nada:'nadando',acecha:'al acecho'};
+const anHace=q=>{const m=q.du!=null&&byId(q.du);return q.tc?'arriba de un techo':ANAC[q.ac]||(m?`con ${m.name}`:'tranquilo')};
+const anQuieto=(q,ac,t)=>{q.ac=ac;q.t=t;q.tx=q.x;q.ty=q.y;q.al=null};
+function anVa(q,x,y,al,t){q.tx=x;q.ty=y;q.al=al||null;q.ac=null;q.t=t||Math.hypot(x-q.x,y-q.y)/(AN[q.k].sp*.75)+1}
+function anRumbo(q,A,c){const k=q.k,r=rnd(),nt=Z.dark>.35,malo=Z.wx==='storm',pas=PACEN.has(k),cria=q.g!=null&&q.g<.6,come=pas?'pasta':k==='boar'||k==='pig'?'escarba':k==='chick'||k==='duck'?'pica':'mira';
+ if(q.tc){const b=q.tc;q.tc=null;q.x=b.x;q.y=b.y+3}
+ if(q.mom&&(!cria||q.mom.dead||!Z.an.includes(q.mom)))q.mom=null;
+ if(q.mom){const m=q.mom;if(Math.hypot(m.x-q.x,m.y-q.y)>5.5||r<.25)return anVa(q,m.x+(rnd()-.5)*5,m.y+1+(rnd()-.5)*3,nt?'duerme':r<.12?'juega':'mira',2.5+rnd()*2);return nt?anQuieto(q,'duerme',5+rnd()*5):anQuieto(q,m.ac==='echado'?'echado':r<.62?'juega':come,1.6+rnd()*2.6)}
+ // el perro anda con su dueño y lo espera en la puerta
+ if(A.dog){let m=q.du!=null&&byId(q.du);if(!m){const L=Z.ppl.filter(a=>!a.in&&a.age>=5);if(L.length){m=nearest(L,q);q.du=m.id}}if(!m)return anQuieto(q,'echado',3);
+  if(m.in||m.jail){const h=homeOf(m);if(h&&Math.hypot(h.x+4-q.x,h.y+2-q.y)>3)return anVa(q,h.x+4,h.y+2,nt?'duerme':'echado');return anQuieto(q,nt?'duerme':'echado',4+rnd()*4)}
+  if(Math.hypot(m.x-q.x,m.y-q.y)>7||m.st==='walk')return anVa(q,m.x+(q.ph-2)*1.7,m.y+1.4+q.ph*.3,'mira',.45);return anQuieto(q,r<.4?'sienta':r<.6?'mira':r<.72?'rasca':r<.9?'juega':'echado',1.8+rnd()*3)}
+ // el gato va a lo suyo: techos, sol y paseos de noche
+ if(k==='cat'){if(r<.34){const L=Z.bld.filter(b=>b.ty==='home'&&b.prog>=1&&!b.ruin&&!(b.burn>0)&&b.e<7&&Math.hypot(b.x-q.x,b.y-q.y)<90);if(L.length){const b=pick(L);q.tb=b;return anVa(q,b.x,b.y+2,'sube')}}if(r<.62)return anVa(q,q.x+(rnd()-.5)*50,Math.max(PY-30,Math.min(PY+50,q.y+(rnd()-.5)*30)),'sienta');return anQuieto(q,r<.8&&!nt?'duerme':r<.9?'rasca':'sienta',5+rnd()*9)}
+ if(q.pen){const p=q.pen,n=()=>[p.x-8+rnd()*16,p.y-11+rnd()*8];if(nt&&r<.8||malo)return anQuieto(q,'duerme',7+rnd()*8);if(r<.5){const s=n();return anVa(q,s[0],s[1],come)}return anQuieto(q,r<.72?come:r<.86?'echado':r<.92?'rasca':r<.96&&k==='horse'?'juega':'mira',4+rnd()*6)}
+ if(k==='chick'||k==='duck'){if(nt&&r<.85)return anQuieto(q,'duerme',7+rnd()*7);if(k==='duck'&&r<.3&&Z.shore.length){const s=nearest(Z.shore,q);if(Math.hypot(s.x-q.x,s.y-q.y)<80)return anVa(q,s.wx+(s.wx-s.x),s.wy+(s.wy-s.y),'nada')}if(r<.62)return anVa(q,q.x+(rnd()-.5)*20,q.y+(rnd()-.5)*10,'pica');return anQuieto(q,r<.9?'pica':'mira',2+rnd()*3)}
+ // salvajes: cada especie anda junta, detrás del primero
+ const G=Z.an.find(o=>o.k===k&&!o.fm&&!o.dead&&!(o.g<.6))||q,noct=A.night||k==='bear'&&!nt,lej=(x,y)=>!Z.bld.some(b=>FLAT[b.ty]&&Math.abs(b.x-x)<15&&Math.abs(b.y-6-y)<13);
+ if(!A.swim&&!A.shore&&!A.short){if(nt&&!noct&&r<.7&&lej(q.x,q.y))return anQuieto(q,'duerme',8+rnd()*9);if(malo&&r<.7){const L=Z.trees.filter(t=>t.k!=='rock'&&t.hp>0&&Math.abs(t.x-q.x)<45&&Math.abs(t.y-q.y)<45);if(L.length){const s=nearest(L,q);if(Math.hypot(s.x-q.x,s.y-q.y)>5)return anVa(q,s.x+(rnd()-.5)*5,s.y+2.5,'echado')}return anQuieto(q,'echado',5)}
+  if(r<.13&&Z.shore.length){const s=nearest(Z.shore,q);if(Math.hypot(s.x-q.x,s.y-q.y)<80)return anVa(q,s.x,s.y,'bebe')}
+  if(r<.5&&lej(q.x,q.y))return anQuieto(q,r<.36?(A.pred||k==='monkey'?(r<.25?'echado':'sienta'):come):r<.42?'echado':r<.46?'rasca':k==='monkey'||r>.48?'juega':'mira',3.5+rnd()*5.5)}
+ else if(A.shore&&k==='croc'&&r<.7)return anQuieto(q,'echado',8+rnd()*8);else if(k==='snake'&&r<.4)return anQuieto(q,'echado',5+rnd()*5);
+ const al=A.swim||A.shore&&k!=='croc'?null:A.pred||k==='monkey'?'mira':come,ju=q!==G&&!A.shore&&!A.swim&&!A.short&&k!=='bear'&&k!=='jaguar',gx0=ju?G.tx:q.x,gy0=ju?G.ty:q.y,ax=ju?(A.pred?34:19):70,ay=ju?(A.pred?26:13):50;
+ for(let i=0;i<10;i++){const tx=gx0+(rnd()-.5)*ax,ty=gy0+(rnd()-.5)*ay;if(okPos(A,tx,ty)&&(i>6||A.swim||A.shore||lej(tx,ty)))return anVa(q,tx,ty,al)}q.t=1}
 function okPos(A,x,y){if(A.swim)return wat(x,y)&&deepAt(x,y);if(A.shore)return true;return land(x,y)||(Z.iceAmt>.6&&wat(x,y))}
 function hurtPerson(w,c,a,q,dmg){a.hp-=dmg*(.6+rnd()*.6);a.mood-=.2;for(let i=0;i<6;i++)Z.parts.push({x:a.x,y:a.y,h:6,vx:(rnd()-.5)*18,vy:-rnd()*12,l:.5,c:'#b01818',s:1,g:30});
  sfx('mordida');emo(a,'!');a.bub={t:pick(['¡Auxilio!','¡Me muerde!','¡Aaay!']),l:2};if(AN[q.k].poison&&rnd()<.6)a.sick=1;
@@ -34,38 +61,39 @@ function shoot(w,c,a,q){const gun=Z.e>=4&&has(c,19),bow=Z.e>=2;Z.proj=Z.proj||[]
  if(gun){for(let i=0;i<5;i++)Z.parts.push({x:a.x+a.dir*5,y:a.y,h:8,vx:a.dir*6+(rnd()-.5)*4,vy:-3,l:1,c:'#cfcfcf',s:2,g:0,sm:1})}}
 function projStep(rd,w,c){if(!Z.proj)return;for(const pr of Z.proj){pr.t+=rd;if(pr.t>=pr.T&&!pr.done){pr.done=1;if(pr.hit&&!pr.q.dead)damageAnimal(w,c,pr.q,pr.dmg,pr.by)}}Z.proj=Z.proj.filter(pr=>pr.t<pr.T+.15)}
 function animalsStep(sd,w,c){
+ for(const b of Z.bolts)if(!b.an){b.an=1;for(const q of Z.an)if(!q.dead&&Math.hypot(q.x-b.x,q.y-b.y)<55){q.su=1.2+rnd();q.sux=b.x;q.suy=b.y}}
  for(const q of Z.an.slice()){const A=AN[q.k];
   if(q.dead>0){q.dead-=sd;if(q.dead<=0)Z.an.splice(Z.an.indexOf(q),1);continue}
   q.t-=sd;q.cd-=sd;if(q.full>0)q.full-=sd;q.h+=sd*.012;
-  const ci=cellOf(q.x|0,q.y|0);if(ci>=0&&Z.fg[ci]>.2&&!A.swim){q.hp-=sd*.5;q.st='flee';q.t=2;if(q.hp<=0){q.dead=20;q.st='dead';continue}}
+  if(q.esq>0)q.esq-=sd;if(q.g<1&&!q.fm)q.g=Math.min(1,q.g+sd*.003);
+  const ci=cellOf(q.x|0,q.y|0);if(ci>=0&&Z.fg[ci]>.2&&!A.swim){q.hp-=sd*.5;q.su=1.6;q.sux=q.x-(rnd()-.5)*8;q.suy=q.y-(rnd()-.5)*8;if(q.hp<=0){q.dead=20;q.st='dead';continue}}
+  // susto: un rayo, el fuego o tu dedo. Corre para el otro lado
+  if(q.su>0){q.su-=sd;q.t=0;q.ac=q.al=null;q.tc=null;q.st='flee';const d=Math.hypot(q.x-q.sux,q.y-q.suy)||1,nx=q.x+(q.x-q.sux)/d*A.run*sd,ny=q.y+(q.y-q.suy)/d*A.run*sd;if(q.pen?Math.abs(nx-q.pen.x)<8.5&&ny>q.pen.y-11.5&&ny<q.pen.y-2.5:okPos(A,nx,ny)){q.x=nx;q.y=ny}else{q.sux=q.x-(q.suy-q.y)*.7+(rnd()-.5);q.suy=q.y+(q.sux-q.x)*.7}continue}
   // perros: defienden
   if(q.k==='wolf'&&Z.dark>.35&&q.st==='wander'&&rnd()<sd*.02){q.howl=2.5;sfx('aullido')}if(q.howl>0)q.howl-=sd;
-  if(A.dog){const pr=Z.an.find(o=>AN[o.k].pred&&!o.dead&&!AN[o.k].swim&&Math.hypot(o.x-q.x,o.y-q.y)<60);if(pr){q.st='chase';q.tgt=pr}else if(q.st==='chase'&&(!q.tgt||q.tgt.dead)){q.st='wander';q.tgt=null}}
+  if(A.dog){const pr=Z.an.find(o=>AN[o.k].pred&&!o.dead&&!AN[o.k].swim&&Math.hypot(o.x-q.x,o.y-q.y)<60);if(pr){q.st='chase';q.tgt=pr;q.ac=q.al=null;q.t=0}else if(q.st==='chase'&&(!q.tgt||q.tgt.dead)){q.st='wander';q.tgt=null}}
   // depredadores eligen presa
   if(A.pred&&CFG.pred>0&&q.st!=='chase'&&q.st!=='attack'&&!(q.full>0)&&q.h>1.3&&(!A.night||Z.dark>.15||q.h>2.2)){
    let best=null,bd=A.short?30:A.swim?70:95;for(const a of Z.ppl){if(a.in||a.held||a.jail)continue;if(A.swim&&!onWater(a))continue;if(A.shore&&!wat(a.x,a.y)&&!Z.shore.some(s=>Math.hypot(s.x-a.x,s.y-a.y)<6))continue;
     const d=Math.hypot(a.x-q.x,a.y-q.y)*(a.age<14||a.age>Z.lifespan-12?.7:1);if(d<bd){bd=d;best=a}}
    if(!best&&!A.swim){for(const o of Z.an){if(o===q||o.dead||AN[o.k].pred||AN[o.k].dog)continue;const d=Math.hypot(o.x-q.x,o.y-q.y);if(d<bd*.8){bd=d;best=o}}}
-   if(best){q.tgt=best;q.st='chase'}}
+   if(best){q.tgt=best;q.st='chase';q.ac=q.al=null;q.sig=A.swim||A.short||A.night?0:2.4}}
   if((q.st==='chase'||q.st==='attack')&&q.tgt){const g=q.tgt,isP=!!g.name,gone=isP?(!Z.ppl.includes(g)||g.in||g.jail):(g.dead||!Z.an.includes(g));
    if(gone||(isP&&A.swim&&!onWater(g))){q.tgt=null;q.st='wander'}
    else{const dx=g.x-q.x,dy=g.y-q.y,d=Math.hypot(dx,dy);q.dir=dx<0?-1:1;
-    if(d>5){const sp=A.run*sd,nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.shore){q.x=nx;q.y=ny}else{q.tgt=null;q.st='wander'}q.st='chase';
+    if(d>5){const aca=q.sig>0&&d>45;if(aca)q.sig-=sd;q.ac=aca?'acecha':null;const sp=A.run*sd*(aca?.4:1),nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.shore){q.x=nx;q.y=ny}else{q.tgt=null;q.st='wander'}q.st='chase';
      if(isP&&d<45&&!g.alarm){g.alarm=1;emo(g,'!');if(!g.bub)g.bub={t:`¡${A.n[0].toUpperCase()+A.n.slice(1)}!`,l:2}}}
     else{q.st='attack';if(q.cd<=0){q.cd=1.3;if(isP){hurtPerson(w,c,g,q,(A.dmg||.3)*.7);if(rnd()<.3&&Z.ppl.includes(g)){q.st='wander';q.tgt=null;q.full=6;q.t=0}}else{damageAnimal(w,c,g,A.dmg||.5,null);if(g.dead){q.full=15;q.h=0;q.st='wander';q.tgt=null}}}}}
    continue}
   // presas huyen
   if(!A.pred&&!A.dom&&!q.fm){const thr=Z.ppl.find(a=>!a.in&&(a.job==='hunt'||a.st==='walk')&&Math.hypot(a.x-q.x,a.y-q.y)<(a.job==='hunt'?26:12))||Z.an.find(o=>AN[o.k].pred&&!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<35);
-   if(thr){const d=Math.hypot(q.x-thr.x,q.y-thr.y)||1,nx=q.x+(q.x-thr.x)/d*A.run*sd,ny=q.y+(q.y-thr.y)/d*A.run*sd;if(okPos(A,nx,ny)){q.x=nx;q.y=ny}q.dir=q.x>thr.x?1:-1;q.st='flee';continue}
+   if(thr){const d=Math.hypot(q.x-thr.x,q.y-thr.y)||1,nx=q.x+(q.x-thr.x)/d*A.run*sd,ny=q.y+(q.y-thr.y)/d*A.run*sd;if(okPos(A,nx,ny)){q.x=nx;q.y=ny}q.dir=q.x>thr.x?1:-1;q.st='flee';q.ac=q.al=null;q.t=0;continue}
    const fld=Z.bld.find(b=>b.ty==='field'&&b.g>.3&&Math.hypot(b.x-q.x,b.y-6-q.y)<14);if(fld&&rnd()<sd*.5){fld.g=Math.max(0,fld.g-.05);if(rnd()<.1){const f=Z.ppl.find(a=>!a.in&&a.age>=14&&Math.hypot(a.x-q.x,a.y-q.y)<80);if(f)f.bub={t:`¡Ese ${A.n} se come la cosecha!`,l:2.5}}}}
   q.st='wander';if(q.cria>0)q.cria-=sd;
-  if(q.t<=0){q.t=2+rnd()*4;if(q.mom&&q.g<.6&&Z.an.includes(q.mom)){q.tx=q.mom.x+(rnd()-.5)*4;q.ty=q.mom.y+1+(rnd()-.5)*3}
-   else if(q.pen){q.tx=q.pen.x-8+rnd()*16;q.ty=q.pen.y-11+rnd()*8}
-   else if(A.dog){const m=visible();if(m){q.tx=m.x+5;q.ty=m.y+1}}
-   else if(q.k==='chick'||q.k==='duck'){q.tx=q.x+(rnd()-.5)*20;q.ty=q.y+(rnd()-.5)*10}
-   else{for(let i=0;i<10;i++){const tx=q.x+(rnd()-.5)*70,ty=q.y+(rnd()-.5)*50;if(okPos(A,tx,ty)){q.tx=tx;q.ty=ty;break}}}}
-  const dx=q.tx-q.x,dy=q.ty-q.y,d=Math.hypot(dx,dy),sp=A.sp*sd;
-  if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}}
+  if(q.t<=0)anRumbo(q,A,c);if(q.tc)continue;
+  const dx=q.tx-q.x,dy=q.ty-q.y,d=Math.hypot(dx,dy),sp=(A.dog?Math.min(A.sp,3+d*1.1):A.sp)*sd;
+  if(d>sp){const nx=q.x+dx/d*sp,ny=q.y+dy/d*sp;if(okPos(A,nx,ny)||A.dom||q.fm){q.x=nx;q.y=ny;q.dir=dx<0?-1:1}else q.t=0}
+  else if(q.al){const al=q.al;if(al==='sube'){const b=q.tb;q.tb=null;if(b&&Z.bld.includes(b)&&b.prog>=1){anQuieto(q,rnd()<.55?'duerme':'sienta',14+rnd()*16);q.tc=b;q.x=b.x+1.5;q.y=b.y-6}else q.t=0}else anQuieto(q,al,A.dog?.8:(al==='pasta'?5:3)+rnd()*5)}}
  Z.ppl.forEach(a=>{if(a.alarm&&rnd()<sd*.3)a.alarm=0})}
 // reacción de la gente ante peligros (se llama desde think)
 function dangerReact(a,c){if(a.age<5)return false;

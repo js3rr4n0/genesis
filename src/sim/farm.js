@@ -54,7 +54,7 @@ function herdPick(a){const H=herd().filter(q=>q.g>=.95),gal=Z.an.filter(q=>q.k==
  if(H.length&&full&&rnd()<.5||H.length&&Z.stock.food<Z.ppl.length*.7&&herd().length>4){const k=H.filter(q=>q.k!=='horse'&&(q.sx==='m'||H.filter(o=>o.k===q.k&&o.sx==='f').length>2)&&H.filter(o=>o.k===q.k).length>2);if(k.length){a.ph=9;return pick(k)}}
  return pick(H.length&&(rnd()<.8||!gal.length)?H:gal)}
 const herdTxt=(a,q)=>a.ph===9?`llevando ${anArt(q.k)} al matadero`:q.k==='horse'?'domando un caballo':`${PRODN[APROD[q.k]]||'cuidando a'} ${anArt(q.k)}`;
-function herdDone(a,q,c){if(!q||!Z.an.includes(q)||q.dead)return;if(a.ph===9){q.dead=9;q.st='dead';a.carry='meat';a.fy=AN[q.k].food*.9;return}const p=APROD[q.k];if(q.k==='horse'){a.mood+=.05;if(rnd()<.3&&!a.bub)a.bub={t:pick(['¡Quieto, quieto!','Ya casi se deja montar.','¡Qué rápido corre!']),l:2.5};return}if(p==='meat'){return}a.carry=p}
+function herdDone(a,q,c){if(!q||!Z.an.includes(q)||q.dead)return;if(a.ph===9){q.dead=9;q.st='dead';a.carry='meat';a.fy=AN[q.k].food*.9;return}const p=APROD[q.k];if(q.k==='horse'){a.mood+=.05;if(rnd()<.3&&!a.bub)a.bub={t:pick(['¡Quieto, quieto!','Ya casi se deja montar.','¡Qué rápido corre!']),l:2.5};return}if(p==='meat'){return}if(p==='lana')q.esq=60;a.carry=p}
 
 // ---- pesca ----
 const FISHN={costa:['sardinas','atunes','pargos'],selva:['bagres','pirañas'],tundra:['salmones','bacalaos'],desierto:['tilapias'],bosque:['truchas','percas'],pradera:['carpas','bagres'],colinas:['truchas']};
