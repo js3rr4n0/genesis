@@ -10,8 +10,10 @@ const ddLib=a=>a.age>=6&&ddApto(a)&&a.role!=='loco'&&!(a.prophet>0)&&a.temp>.35&
 const ddBebe=a=>a.age<6&&ddApto(a);
 const ddCasa=a=>a.in&&!a.jail&&!a.doom&&!a.ac&&!a.sick&&!a.held&&!Z.dR.has(a.id)&&['sleep','oficina','study','hobby','shelter'].includes(a.job);
 const ddMay=a=>a.age>=18,ddViejo=a=>a.age>=Z.lifespan-14,ddD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ddY=(x,y)=>[x,y];
+// ni adentro del fogón, ni de la fuente, ni arriba del altar
+const ddFijo=(x,y)=>Z.e<6?Math.hypot(x-PX+10,y-PY-2)<5.4:Math.hypot(x-PX+6,y-PY-1)<6.4,ddAltar=(x,y)=>Math.abs(x-ALT.x)<4.6&&y>ALT.y-9&&y<ALT.y+2.6;
 // un lugar pisable lo más cerca posible
-function ddPt(x,y){x=clamp(x,4,SW-4);y=clamp(y,14,SH-4);const ok=(x,y)=>x>3&&y>12&&x<SW-3&&y<SH-3&&land(x,y)&&!solAt(x,y);if(ok(x,y))return[x,y];for(let r=2.5;r<46;r+=2.5)for(let k=0;k<10;k++){const X=x+Math.cos(k*.628+r)*r,Y=y+Math.sin(k*.628+r)*r;if(ok(X,Y))return[X,Y]}return[PX,PY+8]}
+function ddPt(x,y){x=clamp(x,4,SW-4);y=clamp(y,14,SH-4);const ok=(x,y)=>x>3&&y>12&&x<SW-3&&y<SH-3&&land(x,y)&&!solAt(x,y)&&!ddFijo(x,y)&&!ddAltar(x,y);if(ok(x,y))return[x,y];for(let r=2.5;r<46;r+=2.5)for(let k=0;k<10;k++){const X=x+Math.cos(k*.628+r)*r,Y=y+Math.sin(k*.628+r)*r;if(ok(X,Y))return[X,Y]}return[PX,PY+8]}
 const ddCampo=(x,y)=>Z.bld.some(b=>FLAT[b.ty]&&Math.abs(b.x-x)<12&&y<b.y+2&&y>b.y-15);
 // un claro donde quepa un grupo, sin pisar la calle, el fogón, el altar, los carteles ni los cultivos, y si se puede sin una casa tapándolo
 function ddClaro(x,y,r=4.5,m=26){const ok=(X,Y)=>{if(X<14||Y<22||X>SW-14||Y>SH-14||Z.e>=2&&Y>RY-3&&Y<RY+13||Math.hypot(X-PX+10,Y-PY-2)<9||Math.hypot(X-PX+6,Y-PY-1)<8||Math.hypot(X-ALT.x,Y-ALT.y+3)<9.5||Math.hypot(X-WX,Y-WY)<8||ddCampo(X,Y)||Z.bld.some(b=>YARD[b.ty]&&Math.abs(b.x-X)<10&&Y>b.y-2&&Y<b.y+YARD[b.ty]-1))return false;for(const C of[Z._lg,Z._ig])if(C)for(const i in C)if(C[i]&&C[i].x!=null&&Math.hypot(C[i].x-X,(C[i].y-Y)*1.2)<8.5)return false;for(let k=0;k<8;k++){const a=X+Math.cos(k*.785)*r,b=Y+Math.sin(k*.785)*r;if(!land(a,b)||solAt(a,b))return false}for(const s of Z.dS||[])if(Math.hypot(s.x-X,s.y-Y)<9)return false;if(Z.acto){const p=actoPos(Z.acto);if(Math.hypot(p[0]-X,p[1]-Y)<30)return false}return land(X,Y)&&!solAt(X,Y)};
@@ -48,7 +50,7 @@ class DdE{
  ok(p){return this.bien?true:this.mal?false:rnd()<p}
  *ll(L,m=13){L=[].concat(L);yield[()=>L.every(a=>{const q=ddQ(a);return!q||q.ok}),m];return L.every(a=>{const q=ddQ(a);return q&&(q.ok||ddD(a,q)<3)})}
  // frente a frente, a la distancia justa. d chico: abrazo
- *fr(a,b,j,d=2.6,o={}){let mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(ddD(a,b)>26||o.en){const c=o.en||b;mx=c.x+(a.x<c.x?-d/2:d/2);my=c.y}const p=ddPt(mx,my),s=a.x<=b.x?-1:1;for(const[z,k,t]of[[a,s,b],[b,-s,a]])this.va(z,p[0]+k*d/2,p[1],{tal:1,fj:1,j:'ddpar',look:t,v:o.v});if(!(yield*this.ll([a,b],o.t||12)))return false;for(const[z,t]of[[a,b],[b,a]])this.po(z,Array.isArray(j)?j[z===a?0:1]:j,{look:t,m:o.m,o:t});return true}
+ *fr(a,b,j,d=2.6,o={}){let mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(ddD(a,b)>26||o.en){const c=o.en||b;mx=c.x+(a.x<c.x?-d/2:d/2);my=c.y}let p=ddPt(mx,my);for(let i=0;i<9&&[-1,1].some(k=>solAt(p[0]+k*d/2,p[1])||!land(p[0]+k*d/2,p[1])||ddFijo(p[0]+k*d/2,p[1])||ddAltar(p[0]+k*d/2,p[1]));i++)p=ddPt(mx+Math.cos(i*2.4)*(3+i*1.6),my+Math.sin(i*2.4)*(3+i*1.6));const s=a.x<=b.x?-1:1;for(const[z,k,t]of[[a,s,b],[b,-s,a]])this.va(z,p[0]+k*d/2,p[1],{tal:1,fj:1,j:'ddpar',look:t,v:o.v});if(!(yield*this.ll([a,b],o.t||12)))return false;for(const[z,t]of[[a,b],[b,a]])this.po(z,Array.isArray(j)?j[z===a?0:1]:j,{look:t,m:o.m,o:t});return true}
  // gente que se arrima a mirar, en semicírculo
  pub(n,r=6,j='ddesc',f,l='mirando qué pasa'){const L=Z.ppl.filter(a=>ddLib(a)&&(!f||f(a))&&Math.hypot(a.x-this.x,a.y-this.y)<62).sort((a,b)=>Math.hypot(a.x-this.x,a.y-this.y)-Math.hypot(b.x-this.x,b.y-this.y)).slice(0,n),P=[];L.forEach((a,i)=>{const g=3.1416+((i%2?1:-1)*((i>>1)+.5)*(n>6?.42:.5)),R=r,x=this.x+Math.sin(g)*R*1.1,y=this.y+Math.cos(g)*R*.9;if(!land(x,y)||solAt(x,y))return;this.mete(a,l);this.va(a,x,y,{j,look:[this.x,this.y]});P.push(a)});return P}
  // el rato que pasó acá no lo pierde el pueblo: vuelve con lo que hubiera juntado
