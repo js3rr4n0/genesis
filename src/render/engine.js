@@ -95,7 +95,7 @@ const post=(()=>{
  const fin=mk(`varying vec2 v;uniform sampler2D t,b1,b2,sf,dp;uniform float uDof,uF,uNear,uFar,uBloom,uSat,uVig,uT,uFlash,uExp,uCon,uGr;uniform vec3 uLift,uGain;uniform float uCal,uHz;
  vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
  void main(){vec2 v2=v;if(uCal>.01){float z=texture2D(dp,v).r,d=uNear*uFar/(uFar-z*(uFar-uNear));v2+=vec2(sin(v.y*150.-uHz*7.)+sin(v.y*61.+v.x*23.-uHz*4.3),cos(v.x*47.+v.y*90.-uHz*5.))*.0011*uCal*smoothstep(.45,1.5,d/uF);}vec3 c=texture2D(t,v2).rgb;if(!(c.r+c.g+c.b<6e4))c=vec3(0.);
-  if(uDof>0.){float z=texture2D(dp,v).r;float d=uNear*uFar/(uFar-z*(uFar-uNear));float co=clamp((abs(d-uF)/uF-.22)*1.7,0.,1.)*uDof;c=mix(c,texture2D(sf,v).rgb,co);}
+  if(uDof>0.){float z=texture2D(dp,v).r;float d=uNear*uFar/(uFar-z*(uFar-uNear));float co=clamp((abs(d-uF)/uF-.22)*1.7,0.,1.)*uDof*step(z,.999999);c=mix(c,texture2D(sf,v).rgb,co);}
   c+=(texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.75)*uBloom;c*=uExp;c+=uFlash*vec3(.5,.55,.7);
   c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,.86);c=aces(c);float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,uSat);c=c*uGain+uLift*(1.-c);
   vec2 q=v-.5;c*=1.-uVig*dot(q,q)*1.5;c=pow(max(c,0.),vec3(1./2.2));c=(c-.46)*uCon+.46;
