@@ -4220,9 +4220,10 @@ function load(d){S={cur:Math.max(0,Math.min(d.cur|0,d.worlds.length-1)),god:d.go
   w.civs.forEach(c=>{c.words=c.words||[];c.harm=c.harm||0;c.trans=c.trans||0});
   terrain(w);trdCalc(w);return w})};for(const w of S.worlds)urbInit(w)}
 let saveBad=0;
-function save(){try{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);localStorage.setItem(KEY,JSON.stringify(ser()));saveBad=0;return true}
+const serTxt=()=>{const d=ser();try{return JSON.stringify(d)}catch(e){const st=['obj','tgt','path','_m'];return JSON.stringify(d,(k,v)=>st.includes(k)?undefined:v)}};
+function save(){try{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);localStorage.setItem(KEY,serTxt());saveBad=0;return true}
  catch(e){ // sin espacio: conservar solo la ciudad más reciente
-  try{const ks=Object.keys(S.sc||{}).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(1).forEach(k=>delete S.sc[k]);localStorage.setItem(KEY,JSON.stringify(ser()));return true}catch(e2){saveBad=1;return false}}}
+  try{const ks=Object.keys(S.sc||{}).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(1).forEach(k=>delete S.sc[k]);localStorage.setItem(KEY,serTxt());return true}catch(e2){saveBad=1;return false}}}
 const cw=()=>S.worlds[S.cur];
 const $=id=>document.getElementById(id);
 
@@ -4353,7 +4354,7 @@ const zones=new Map();
 let bgSim=false; // true mientras se simula una ciudad que no es la que estás mirando
 const zKey=(w,ci)=>w.seed+':'+ci;
 function cityPop(c,city){if(!c.cities.length)return c.pop;return c.pop*(city===c.cities[0]?2:1)/(c.cities.length+1)}
-function snapOf(w,c,ci){const sc=S.sc||{},k=zKey(w,ci);if(sc[k])return sc[k];const old=Object.keys(sc).find(q=>{const p=q.split(':');return p.length===3&&+p[0]===w.seed&&+p[2]===ci});if(!old)return null;const v=sc[old];delete sc[old];sc[k]=v;return v}
+function snapOf(w,c,ci){const sc=S.sc||{},k=zKey(w,ci);if(sc[k])return JSON.parse(JSON.stringify(sc[k]));const old=Object.keys(sc).find(q=>{const p=q.split(':');return p.length===3&&+p[0]===w.seed&&+p[2]===ci});if(!old)return null;const v=sc[old];delete sc[old];sc[k]=v;return JSON.parse(JSON.stringify(v))}
 function mkZone(w,c,city){fieldUse(w);if(!w.st.includes(city.i))addSite(w,city.i);
  const st=FW.sites.get(city.i),o=w.terr[city.i],base=o===7?6:o===9?8:o<2?2:o,prev=Z;
  Z={key:zKey(w,city.i),w,cid:c.id,ci:city.i,city,st,ox:st.cx-PX,oy:st.cy-PY-2,TP:null,DP:null,cell:null,trees:[],slots:siteSlots(st).map(q=>({...q,u:0})),bld:[],ppl:[],an:[],parts:[],veh:[],boats:[],shore:[],waves:[],
@@ -10217,7 +10218,7 @@ function start(d){
  if(!s){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.worlds&&v.worlds.length)s=v}catch(e){}}
  try{if(s)load(s);else newWorld()}catch(e){console.error(e);S={worlds:[],cur:0,god:'el Creador',inbox:[],sc:{},goals:{}};newWorld()}
  textSize();setQuality();uiSpeed();uiNav();gc.dist=60;showTitle();ready=true;requestAnimationFrame(frame);setInterval(()=>{if(!document.hidden)save()},20000);
- window.claude?.hot?.snapshot(()=>{if(Z&&view==='scene')snapZ();return ser()});if(hot)hideTitle()}
+ window.claude?.hot?.snapshot(()=>{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);return ser()});if(hot)hideTitle()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 })();
