@@ -54,7 +54,7 @@ class DdE{
  // gente que se arrima a mirar, en semicírculo
  pub(n,r=6,j='ddesc',f,l='mirando qué pasa'){const L=Z.ppl.filter(a=>ddLib(a)&&(!f||f(a))&&Math.hypot(a.x-this.x,a.y-this.y)<62).sort((a,b)=>Math.hypot(a.x-this.x,a.y-this.y)-Math.hypot(b.x-this.x,b.y-this.y)).slice(0,n),P=[];L.forEach((a,i)=>{const g=3.1416+((i%2?1:-1)*((i>>1)+.5)*(n>6?.42:.5)),R=r,x=this.x+Math.sin(g)*R*1.1,y=this.y+Math.cos(g)*R*.9;if(!land(x,y)||solAt(x,y))return;this.mete(a,l);this.va(a,x,y,{j,look:[this.x,this.y]});P.push(a)});return P}
  // el rato que pasó acá no lo pierde el pueblo: vuelve con lo que hubiera juntado
- sale(a){const q=ddQ(a);if(q&&q.s===this){if(Z.e<6&&a.age>13&&Z.dark<.3&&q.t0!=null)Z.stock.food=Math.min(Math.max(Z.stock.food,60+Z.ppl.length*6),Z.stock.food+(this.t-q.t0)*.014);Z.dR.delete(a.id);if(a.st!=='idle'&&(a.job===q.jb||q.oc)){a.st='idle';a.job=null}a.look=null;a.jl=null;a.path=undefined;a.run=0;a.in=q.oc&&a.in?1:0;if(q.oc&&a.in){a.in=0}if(a.carry)a.carry=null;const i=this.r.indexOf(a);if(i>=0)this.r.splice(i,1)}}
+ sale(a){const q=ddQ(a);if(q&&q.s===this){if(Z.e<6&&a.age>13&&Z.dark<.3&&q.t0!=null)Z.stock.food=Math.min(Math.max(Z.stock.food,60+Z.ppl.length*6),Z.stock.food+(this.t-q.t0)*.034);Z.dR.delete(a.id);if(a.st!=='idle'&&(a.job===q.jb||q.oc)){a.st='idle';a.job=null}a.look=null;a.jl=null;a.path=undefined;a.run=0;a.in=q.oc&&a.in?1:0;if(q.oc&&a.in){a.in=0}if(a.carry)a.carry=null;const i=this.r.indexOf(a);if(i>=0)this.r.splice(i,1)}}
  // mover un animal a mano: devuelve true cuando llegó
  ani(q,x,y,v){this.an={q,x,y,v}}
  fin(){for(const a of this.r.slice())this.sale(a);if(this.D.fin)this.D.fin(this);this.o.length=0;const i=Z.dS.indexOf(this);if(i>=0)Z.dS.splice(i,1)}
