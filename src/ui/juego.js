@@ -39,7 +39,7 @@ function jaMuestra(o){JA.on=o;JA.t=0;JA.qt=0;JA.lab=null;const va=o.it||o.fn||o.
  if(o.era){bann0(o.t,'era');JA.T=4.6;return}
  const e=$('pill');pillO=o.it||null;pillT=performance.now();e.style.transform='';e.style.opacity='';e.classList.remove('jp');
  e.innerHTML=`${ic(o.i||'star')}<span><b>${esc(o.t)}</b>${o.s?`<small>${esc(o.s)}</small>`:''}${o.eco?`<small class="eco">${ic('hand')}${esc(o.eco)}</small>`:''}</span>${va?`<em>${o.btn||'Ver'}</em>`:'<em class="jx" aria-hidden="true">✕</em>'}<i class="jqb" style="animation-duration:${JA.T}s"></i>`;e.hidden=true;void e.offsetWidth;e.hidden=false;jqHud()}
-function jaCierra(){const o=JA.on;JA.on=null;JA.gap=.8;$('pill').hidden=true;if(o&&o.era)$('banner').classList.remove('show');uiSit();jqHud()}
+function jaCierra(){const o=JA.on;JA.on=null;JA.gap=4;$('pill').hidden=true;if(o&&o.era)$('banner').classList.remove('show');uiSit();jqHud()}
 pill=function(it){if(!it)return;const P=it.P;if(it.pr>=7&&!JA.on&&!jaOcupa())sfx(it.sfx,.5);jqPon({t:it.t,s:it.s,i:it.ic,pr:it.pr,it,eco:it.o&&it.o.eco,x:P?P[0]:null,y:P?P[1]:null,ci:it.o&&it.o.ci})};
 const bann0=banner;banner=function(t,k){if(!t)return;t=String(t);if(Z&&view==='scene')t=t.replace(`En ${Z.city.n}: `,'');t=t[0].toUpperCase()+t.slice(1);if(k==='era')jqPon({t,era:1,pr:8});else if(k==='hito'){const T0=t.replace(/^Hito: /,'');jqRec(`${T0}. Fue la primera vez.`,'star');const h=HITOS.find(h=>h[1]===T0);jqPon({t:T0,s:h?h[2]:'',i:'star',pr:4,hito:1})}else jqPon({t,i:'talk',pr:3})};
 {const t0=toast;toast=function(m){if(JA.mudo){lastToast=String(m);return}t0(m)}}
@@ -165,7 +165,7 @@ function jqSigue(){const J=jqE(),l=J.lug,w=cw();if(!l||l.w!==w.seed||view==='sce
 // ---------- en cada cuadro ----------
 function jqStep(rd){const oc=jaOcupa(),n=Date.now();if($('banner').classList.contains('show')&&!(JA.on&&JA.on.era))$('banner').classList.remove('show');
  if(JA.on){pillT=performance.now();const o=JA.on,era_=o.era,to=$('toast').classList.contains('show');if(!oc&&!to&&!JA.hold)JA.t+=rd;$('pill').classList.toggle('jp',oc||to||!!JA.hold);if(!era_&&$('pill').hidden)jaCierra();else if(JA.t>JA.T&&!JA.hold)jaCierra();else if(JA.t>2.6&&!JA.hold&&JA.q[0]&&JA.q[0].pr>o.pr+1&&!o.now)jaCierra()}
- else{if(JA.gap>0)JA.gap-=rd;JA.q=JA.q.filter(o=>n-o.at<(o.pr<5?1e4:3e4));if(JA.q.length&&!(JA.gap>0)&&!oc&&!$('toast').classList.contains('show')&&(!tool||JA.q[0].pr>=7))jaMuestra(JA.q.shift())}
+ else{if(JA.gap>0)JA.gap-=rd;JA.q=JA.q.filter(o=>n-o.at<(o.pr<5?1e4:3e4));if(JA.q.length&&JA.gap<(JA.q[0].pr>=8?3.2:0)+.01&&!oc&&!$('toast').classList.contains('show')&&(!tool||JA.q[0].pr>=7))jaMuestra(JA.q.shift())}
  // rato quieto: el botón cuenta lo que se está perdiendo
  if(view==='scene'&&Z&&speed&&!oc&&!JA.on&&!tool&&!ptr.size){JA.qt+=rd;if(JA.lab&&JA.qt>9){JA.lab=null;JA.qt=0;jqHud()}else if(!JA.lab&&JA.qt>(jqE().u.lleva?38:15)){JA.qt=0;const q=jqInteres(cw(),cam.x,cam.y).find(q=>q.p!==selP);if(q&&q.sc>28){JA.lab=q;jqHud()}}}
  if(JA.pend){const a=jqP();if(a&&view==='scene'){JA.pend=null;jqElige(a)}else if(performance.now()>JA.pend.t){JA.pend=null;if(view==='scene')toast('No está por acá ahora.')}}
