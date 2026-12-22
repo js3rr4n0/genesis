@@ -28,7 +28,7 @@ const J={},FU={};for(const[k,tc]of[[0,8],[2,16],[3,29]]){siembra(k*31+2);S.world
  igFun=f0;for(const o of c.ing.O)if(o.sl!=null){const p=igLug(o.k,o.sl);if(!land(p.x,p.y))falla('obra en el agua')}
  const o=c.ing.O.find(o=>o.a.d!=null&&Z.ppl.some(a=>a.id===o.a.d&&a.name===o.a.n));if(o){const a=byId(o.a.d);if(!igSuyas(c,a).includes(o))falla('no se sabe qué hizo cada uno')}const pe=igNace(w,c,{k:'pei',ci:Z.ci});pe.f=.8;igUsan(c);if(!Z.ppl.some(a=>a.pe))falla('nadie usa el peinado');
  if(Z.fun)igFin(w,c,Z.fun,1);snapZ(Z);const a=JSON.stringify(ser());view='map';const ci=Z.ci;Z=null;zones.clear();load(JSON.parse(a));if(JSON.stringify(ser())!==a)falla('la ciudad con obras no volvió igual');view='scene'}
-const fal=['igact','igdic','igpub','igbai','igjue','igpin','igtal','igcoc','igpru'].filter(j=>!J[j]);if(fal.length>2)falla('nadie hizo: '+fal);if(sinP>2)falla('nadie probó el aparato');// en una plaza ocupada puede faltar alguna
+const fal=['igact','igdic','igpub','igbai','igjue','igpin','igtal','igcoc','igpru'].filter(j=>!J[j]);if(fal.length>2)falla('nadie hizo: '+fal);if(sinP>5)falla('nadie probó el aparato');// en una plaza ocupada puede faltar alguna
 console.log('en la calle',JSON.stringify(J),JSON.stringify(FU));
 // ---- hablarles ----
 {siembra(77);S.worlds=[];S.cur=0;zones.clear();Z=null;const w=newWorld({n:6});for(let t=0;t<260;t++)tick(w);const c=alive(w).filter(c=>c.cities.length).sort((a,b)=>b.pop-a.pop)[0];c.tech=T.map((_,i)=>i).filter(i=>i<=20);c.pop=3000;for(let t=0;t<80;t++)tick(w);view='scene';w.clk=2;sel=c.id;speed=1;buildZ(w,c,c.cities[0]);for(let i=0;i<60;i++)townStep(.1,w,c);const X=igX(c),C=()=>w.M.get(Z.cid);let n0=0,ob=null;

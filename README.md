@@ -7,46 +7,28 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 **[Play in your browser](https://js3rr4n0.github.io/genesis/)**, on a phone or a computer.
 
 <p>
-  <img src="docs/mundo.jpg" width="24%" alt="Planet view with the title screen">
-  <img src="docs/mapa.jpg" width="24%" alt="Cities and borders seen from afar on the open map">
-  <img src="docs/batalla.jpg" width="24%" alt="An army storming a city along its main street">
-  <img src="docs/noticiero.jpg" width="24%" alt="A TV newscast announcing an election result">
+  <img src="docs/portada.jpg" width="24%" alt="The planet on the title screen">
+  <img src="docs/guerra.jpg" width="24%" alt="A war burning along a border, seen from space">
+  <img src="docs/ciudad.jpg" width="24%" alt="An industrial city from above, full of streets and houses">
+  <img src="docs/futuro.jpg" width="24%" alt="A city of the future with towers and hanging gardens">
 </p>
 <p>
-  <img src="docs/aldea.jpg" width="24%" alt="Stone age village around a fire at night">
-  <img src="docs/medieval.jpg" width="24%" alt="Medieval town square">
-  <img src="docs/protesta.jpg" width="24%" alt="Neighbours with signs protesting in the square">
-  <img src="docs/persona.jpg" width="24%" alt="A selected villager and her card">
+  <img src="docs/plaza.jpg" width="24%" alt="Neighbours around the fire in a medieval square">
+  <img src="docs/teatro.jpg" width="24%" alt="A play performed in front of the crowd">
+  <img src="docs/negocio.jpg" width="24%" alt="The headquarters of an invented company">
+  <img src="docs/arcoiris.jpg" width="24%" alt="A rainbow after the storm">
 </p>
 <p>
-  <img src="docs/campo.jpg" width="24%" alt="A herder tending animals next to a field">
-  <img src="docs/pesca.jpg" width="24%" alt="Two people fishing from their boats">
-  <img src="docs/ofrendas.jpg" width="24%" alt="Offerings on the altar and a neighbour calling the player">
-  <img src="docs/tractor.jpg" width="24%" alt="A tractor sowing in front of the market stalls">
+  <img src="docs/persona.jpg" width="24%" alt="A villager seen up close">
+  <img src="docs/corral.jpg" width="24%" alt="A cow and a pig in their pen">
+  <img src="docs/aldea.jpg" width="24%" alt="White houses in a coastal village">
+  <img src="docs/noche.jpg" width="24%" alt="Stilt houses lit at night">
 </p>
 <p>
-  <img src="docs/metropolis.jpg" width="24%" alt="A star-age metropolis of 336,821 people seen from above">
-  <img src="docs/funeral.jpg" width="24%" alt="A ruler's funeral procession crossing the square">
-  <img src="docs/incendio.jpg" width="24%" alt="A house on fire while the smoke drifts with the wind">
-  <img src="docs/inundacion.jpg" width="24%" alt="A rescue boat full of neighbours in a flooded street">
-</p>
-<p>
-  <img src="docs/cronica.jpg" width="24%" alt="The Chronicle, a book each world writes about itself">
-  <img src="docs/cisma.jpg" width="24%" alt="Two groups split over a religious argument in the square">
-  <img src="docs/peregrinos.jpg" width="24%" alt="Pilgrims walking to a holy city">
-  <img src="docs/mundito.jpg" width="24%" alt="A small simulated world floating above a future city">
-</p>
-<p>
-  <img src="docs/situaciones.jpg" width="24%" alt="A situation asks the player what to do">
-  <img src="docs/refugiados.jpg" width="24%" alt="Refugees wait outside a city">
-  <img src="docs/consejo.jpg" width="24%" alt="Ministers argue around the council table">
-  <img src="docs/puerto.jpg" width="24%" alt="Cranes and containers in a port district">
-</p>
-<p>
+  <img src="docs/ola.jpg" width="24%" alt="A tsunami breaking over a village">
+  <img src="docs/crater.jpg" width="24%" alt="The crater left by an asteroid">
   <img src="docs/luna.jpg" width="24%" alt="A colony on the moon, with domes and spacesuits">
-  <img src="docs/rojo.jpg" width="24%" alt="A colony on the red planet">
-  <img src="docs/estacion.jpg" width="24%" alt="A ringed space station with solar panels in orbit">
-  <img src="docs/robots.jpg" width="24%" alt="Robots with names walking through a colony">
+  <img src="docs/estacion.jpg" width="24%" alt="A ringed space station in orbit">
 </p>
 
 ## What it does
@@ -63,6 +45,7 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Rich, middle class and poor.** Each family earns, spends and inherits, and it shows in their house, their clothes and what they ask you for. Civilizations sign trade treaties to get what their land does not give.
 - **Businesses that grow from a person.** Someone opens a stall, and over the centuries it can become a guild, a factory or a corporation that buys ministers. There are strikes, boycotts, advertising, fashions, con artists, bank runs, and money that goes from barter to invented digital coins.
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
+- **Culture nobody scripted.** Each people makes its own songs, plays, murals, statues, dishes, games, festivals and sayings about what really happened to it. Works travel with caravans, change on the way, get banned, are lost in wars and come back centuries later.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
 - **Situations that grow out of the world.** Famines, epidemics that travel with caravans, refugees at the gates, cities in ruins, rulers who ask you what to do, races for a discovery and games between peoples. One or two at a time, each with a few choices, and doing nothing is also an answer.
 - **Politics with a memory.** Named ministers sit down to argue, and some of them steal. People organize over land, the vote or schooling, and every people writes a constitution shaped by what it has lived through.
@@ -81,11 +64,13 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Three endings**, announced by signs long before they arrive, depending on how you treated them.
 - **38 discoveries in 10 eras**, each one researched in steps by an inventor you can watch at work.
 - **Technology you can see.** Power lines, trams and radio masts give way to phones, traffic lights and news screens, then to delivery robots, maglev trains and a space elevator.
-- **Disasters with their own pace.** A fire starts as smoke and a small flame, takes about a minute to engulf a house and jumps to the next one with the wind, unless rain, neighbours with buckets or the fire brigade stop it. After too much rain the streets flood: people climb to the roofs and boats go out to rescue them. An earthquake near the coast can bring a tsunami.
+- **Disasters with their own pace.** A fire starts as smoke and a small flame, and jumps to the next house with the wind unless rain, neighbours or the fire brigade stop it. Storms announce themselves: the wind rises, the horizon darkens, and then the front arrives.
+- **Catastrophes that leave a mark.** Earthquakes ripple the ground, crack streets and bring houses down depending on their age, height and soil. The strongest can wake a volcano or send a wave that sweeps the coast. Asteroids and, in later eras, atomic bombs level whole districts. People dig for survivors, bury their dead and take years to rebuild. Each catastrophe gets a name, a stone, a day of remembrance, and someone to blame.
 - **A living environment.** Lakes freeze, seasons change, animals hunt and are hunted. Food, water, wood and warmth matter.
 - **More than 30 powers**, from rain and blessings to meteors and terrain sculpting. When something important happens, the two or three actions that make sense there are one tap away. You can also pick people up with your finger, give someone an idea, scare them, change their heart, hand them power or end their life.
 - **Plain-language commands** in Spanish: "¿quién gobierna?", "investiguen la rueda", "Kalu, andá a pescar", "hagan elecciones", "siembren maíz", "hagan una alianza", "que baje el agua". They are parsed locally, with no server or AI service.
 - **A world that looks and sounds its age.** Streets, lamps, light and music change with each era, and what you hear depends on how high the camera is. There are eight map layers and a photo mode with focus, time of day and film looks.
+- **Made for one thumb.** Notices come one at a time, the eye button takes you to whatever is happening right now, and you can follow one person and then their children.
 - **Offline and private.** No account, no network, no ads. The game saves on the device and can export its save file.
 
 The game's interface is in Spanish.

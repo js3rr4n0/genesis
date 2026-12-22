@@ -7,46 +7,28 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 **[Jugalo en el navegador](https://js3rr4n0.github.io/genesis/)**, en el celular o en la computadora.
 
 <p>
-  <img src="docs/mundo.jpg" width="24%" alt="El planeta con la portada del juego">
-  <img src="docs/mapa.jpg" width="24%" alt="Ciudades y fronteras vistas desde lejos en el mapa abierto">
-  <img src="docs/batalla.jpg" width="24%" alt="Un ejército asalta una ciudad por la calle principal">
-  <img src="docs/noticiero.jpg" width="24%" alt="Un noticiero anuncia el resultado de una elección">
+  <img src="docs/portada.jpg" width="24%" alt="El planeta en la portada">
+  <img src="docs/guerra.jpg" width="24%" alt="Una guerra que arde en la frontera, vista desde el espacio">
+  <img src="docs/ciudad.jpg" width="24%" alt="Una ciudad industrial desde arriba, llena de calles y casas">
+  <img src="docs/futuro.jpg" width="24%" alt="Una ciudad del futuro, con torres y jardines colgantes">
 </p>
 <p>
-  <img src="docs/aldea.jpg" width="24%" alt="Aldea prehistórica alrededor del fuego, de noche">
-  <img src="docs/medieval.jpg" width="24%" alt="Plaza de un pueblo medieval">
-  <img src="docs/protesta.jpg" width="24%" alt="Vecinos con carteles protestan en la plaza">
-  <img src="docs/persona.jpg" width="24%" alt="Una persona elegida y su ficha">
+  <img src="docs/plaza.jpg" width="24%" alt="Vecinos alrededor del fuego en una plaza medieval">
+  <img src="docs/teatro.jpg" width="24%" alt="Una obra de teatro frente al público">
+  <img src="docs/negocio.jpg" width="24%" alt="La sede de una empresa inventada">
+  <img src="docs/arcoiris.jpg" width="24%" alt="Un arcoíris después de la tormenta">
 </p>
 <p>
-  <img src="docs/campo.jpg" width="24%" alt="Un ganadero cuida sus animales junto al cultivo">
-  <img src="docs/pesca.jpg" width="24%" alt="Dos personas pescan desde sus botes">
-  <img src="docs/ofrendas.jpg" width="24%" alt="Ofrendas en el altar y una vecina que llama al jugador">
-  <img src="docs/tractor.jpg" width="24%" alt="Un tractor siembra frente a los puestos del mercado">
+  <img src="docs/persona.jpg" width="24%" alt="Una persona vista de cerca">
+  <img src="docs/corral.jpg" width="24%" alt="Una vaca y un chancho en su corral">
+  <img src="docs/aldea.jpg" width="24%" alt="Casas blancas en un pueblo de la costa">
+  <img src="docs/noche.jpg" width="24%" alt="Palafitos iluminados de noche">
 </p>
 <p>
-  <img src="docs/metropolis.jpg" width="24%" alt="Una metrópoli de la Era Estelar con 336.821 personas, vista desde arriba">
-  <img src="docs/funeral.jpg" width="24%" alt="El cortejo fúnebre de un gobernante cruza la plaza">
-  <img src="docs/incendio.jpg" width="24%" alt="Una casa en llamas mientras el viento se lleva el humo">
-  <img src="docs/inundacion.jpg" width="24%" alt="Un bote de rescate lleno de vecinos en una calle inundada">
-</p>
-<p>
-  <img src="docs/cronica.jpg" width="24%" alt="La Crónica, el libro que cada mundo escribe sobre sí mismo">
-  <img src="docs/cisma.jpg" width="24%" alt="Dos grupos se separan por una discusión religiosa en la plaza">
-  <img src="docs/peregrinos.jpg" width="24%" alt="Peregrinos caminan hacia una ciudad santa">
-  <img src="docs/mundito.jpg" width="24%" alt="Un mundo simulado flota sobre una ciudad del futuro">
-</p>
-<p>
-  <img src="docs/situaciones.jpg" width="24%" alt="Una situación le pregunta al jugador qué hacer">
-  <img src="docs/refugiados.jpg" width="24%" alt="Refugiados esperan en las afueras de una ciudad">
-  <img src="docs/consejo.jpg" width="24%" alt="Los ministros discuten alrededor de la mesa del consejo">
-  <img src="docs/puerto.jpg" width="24%" alt="Grúas y contenedores en el barrio del puerto">
-</p>
-<p>
+  <img src="docs/ola.jpg" width="24%" alt="Un maremoto rompe sobre una aldea">
+  <img src="docs/crater.jpg" width="24%" alt="El cráter que dejó un asteroide">
   <img src="docs/luna.jpg" width="24%" alt="Una colonia en la luna, con cúpulas y trajes">
-  <img src="docs/rojo.jpg" width="24%" alt="Una colonia en el planeta rojo">
-  <img src="docs/estacion.jpg" width="24%" alt="Una estación espacial con anillos y paneles solares en órbita">
-  <img src="docs/robots.jpg" width="24%" alt="Robots con nombre caminando por una colonia">
+  <img src="docs/estacion.jpg" width="24%" alt="Una estación espacial con anillos en órbita">
 </p>
 
 ## Qué tiene
@@ -62,7 +44,8 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Oficios que cambian con la época.** Carpinteros, médicos, maestros, vendedores, músicos y más, con sus talleres, escuelas y hospitales. Los guerreros se vuelven soldados, espadachines, guardias y, al final, policías.
 - **Ricos, clase media y pobres.** Cada familia gana, gasta y hereda; se nota en su casa, en su ropa y en lo que te pide. Los pueblos firman tratados comerciales para conseguir lo que su tierra no da.
 - **Negocios que nacen de alguien.** Una persona abre un puesto que con los siglos puede llegar a gremio, fábrica o corporación que compra ministros. Hay huelgas, boicots, publicidad, modas, estafadores, corridas al banco y una plata que va del trueque a monedas digitales inventadas.
-- **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o tocan en la plaza.
+- **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o hacen música en la plaza.
+- **Una cultura que nadie escribió.** Cada pueblo hace sus canciones, obras de teatro, murales, estatuas, comidas, juegos, fiestas y dichos sobre lo que de verdad le pasó. Las obras viajan con las caravanas, cambian en el camino, se prohíben, se pierden en una guerra y vuelven siglos después.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.
 - **Situaciones que nacen del mundo.** Hambrunas, pestes que viajan con las caravanas, refugiados en la puerta, ciudades en ruinas, gobernantes que te preguntan qué hacer, carreras por un descubrimiento y juegos entre pueblos. Una o dos a la vez, con pocas opciones, y no hacer nada también es una respuesta.
 - **Política con memoria.** Hay ministros con nombre y apellido que se sientan a discutir, y algunos roban. La gente se organiza por la tierra, el voto o la escuela, y cada pueblo escribe una constitución según lo que vivió.
@@ -81,11 +64,13 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Tres finales**, anunciados por señales mucho antes de llegar, según cómo los trataste.
 - **38 descubrimientos en 10 eras**, cada uno investigado por pasos por un inventor al que podés ver trabajar.
 - **Tecnología a la vista.** Los postes de luz, los tranvías y las antenas de radio dan paso a los celulares, los semáforos y las pantallas de noticias, y después a robots de reparto, trenes elevados y un ascensor espacial.
-- **Desastres con su propio ritmo.** Un incendio empieza con humo y una llama chica, tarda cerca de un minuto en tomar una casa y salta a la de al lado con el viento, salvo que lo frenen la lluvia, los vecinos con baldes o los bomberos. Si llueve demasiado se inundan las calles: la gente sube a los techos y salen botes a rescatarla. Un terremoto cerca de la costa puede traer un tsunami.
+- **Desastres con su propio ritmo.** Un incendio empieza con humo y una llama chica, y salta a la casa de al lado con el viento, salvo que lo frenen la lluvia, los vecinos o los bomberos. Las tormentas se anuncian: sube el viento, se oscurece el horizonte y después llega el frente.
+- **Catástrofes que dejan marca.** Los terremotos hacen ondular el suelo, parten calles y tiran casas según su época, su altura y el terreno. Los más fuertes pueden despertar un volcán o traer una ola que barre la costa. Los asteroides y, en eras avanzadas, las bombas atómicas arrasan barrios enteros. La gente busca sobrevivientes, entierra a los suyos y tarda años en reconstruir. Cada catástrofe recibe un nombre, una piedra, un día de recuerdo y alguien a quien culpar.
 - **Un entorno vivo.** Los lagos se congelan, cambian las estaciones y los animales cazan y son cazados. La comida, el agua, la madera y el calor importan.
 - **Más de 30 poderes**, desde la lluvia y las bendiciones hasta los meteoritos y esculpir el terreno. Cuando pasa algo importante, tenés a un toque las dos o tres acciones que sirven en ese momento. También podés levantar gente con el dedo, darle ideas a alguien, asustarlo, cambiarle el corazón, darle el mando o quitarle la vida.
 - **Órdenes en lenguaje natural**: «¿quién gobierna?», «investiguen la rueda», «Kalu, andá a pescar», «hagan elecciones», «siembren maíz», «hagan una alianza», «que baje el agua». Se interpretan en el teléfono, sin servidores ni servicios de IA.
 - **Un mundo que se ve y suena según su época.** Las calles, los faroles, la luz y la música cambian con cada era, y lo que escuchás depende de la altura de la cámara. Hay ocho capas de mapa y un modo foto con desenfoque, hora del día y estilos de película.
+- **Pensado para una mano.** Los avisos salen de a uno, el botón del ojo te lleva a lo que está pasando ahora, y podés seguir a una persona y después a sus hijos.
 - **Sin conexión y privado.** Sin cuenta, sin internet y sin anuncios. La partida se guarda en el dispositivo y se puede exportar.
 
 ## Cómo correrlo
