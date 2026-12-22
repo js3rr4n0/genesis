@@ -6,7 +6,9 @@ const col3=h=>new THREE.Color(h);
 const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 const lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false,stencil:false});
+// Sin 3D no hay juego: mejor decirlo que dejar la pantalla vacía.
+function sin3D(){const t=document.querySelector('#title p')||document.body.appendChild(document.createElement('p'));t.textContent='Este navegador no puede dibujar en 3D. Probá con Chrome o Safari al día, o activá la aceleración por hardware en los ajustes del navegador.'}
+const renderer=(()=>{try{return new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false,stencil:false})}catch(e){sin3D();throw e}})();
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.localClippingEnabled=true;renderer.info.autoReset=true;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,1.5,6000);
 
