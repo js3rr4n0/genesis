@@ -121,8 +121,8 @@ function fxEnd(rd){const t=U.uT.value,night=U.uNight.value;done(boltI,boltN);
  // humo
  let n=0;for(let i=SM.length-1;i>=0;i--){const s=SM[i];s.l-=rd;if(s.l<=0){SM.splice(i,1);continue}s.x+=s.vx*rd;s.y+=s.vy*rd;s.z+=s.vz*rd;s.vy*=1-rd*.25;s.vx*=1-rd*.3;s.vz*=1-rd*.5;s.s+=s.gs*rd}
  for(const s of SM){const k=s.l/s.L,a=s.a*Math.min(1,(1-k)*7)*Math.min(1,k*1.6);smG.attributes.iP.setXYZW(n,s.x,s.y,s.z,s.s*2);smG.attributes.iC.setXYZW(n,s.c[0],s.c[1],s.c[2],a);n++}smG.instanceCount=n;smM.visible=n>0;smG.attributes.iP.needsUpdate=smG.attributes.iC.needsUpdate=true;
- // luciérnagas y mariposas
- n=paN;if(cam.dist<260&&(Z.wx==='clear'&&Z.season<2&&!Z.warm||Z.biome==='selva')){const N3=night>.5?26:night<.1?12:0;for(let i=0;i<N3&&n<430;i++){const a=i*2.399,r=12+i*2.6,x=cam.x+Math.cos(a+t*.05)*r+Math.sin(t*.7+i)*5,y=cam.y+Math.sin(a+t*.05)*r+Math.cos(t*.6+i*2)*5,gh=gH(x,y);if(gh<.3)continue;const h=gh+2.2+Math.sin(t*1.3+i*3)*1.2;if(night>.5){const b=Math.max(0,Math.sin(t*2.2+i*1.7));if(b<.1)continue;paG.attributes.iP.setXYZW(n,x,h,y,.6);paG.attributes.iC.setXYZW(n,1.6*b,2.6*b,.5*b,1)}else{const cc=[[1,.8,.2],[1,1,1],[.95,.45,.6],[.5,.75,1]][i%4];paG.attributes.iP.setXYZW(n,x,h,y,.3+Math.sin(t*16+i)*.14);paG.attributes.iC.setXYZW(n,...cc,2)}n++}}
+ // luciérnagas y mariposas: ahora con forma, en chispas.js y fauna.js
+ n=paN;
  paG.instanceCount=n;paM.visible=n>0;paG.attributes.iP.needsUpdate=paG.attributes.iC.needsUpdate=true;
  const X=Z.wxs;for(const[m,a]of[[rainM,X.rain],[snowM,X.snow]]){m.visible=a>.04;m.material.uniforms.uAm.value=a;const s=clamp(cam.dist*.55,45,120);m.material.uniforms.uB.value.set(s,s*.8,s);m.material.uniforms.uC.value.set(cx,s*.75,cz)}}
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3();
