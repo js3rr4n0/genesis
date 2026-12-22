@@ -85,7 +85,7 @@ function syncBuildings(rd){
  let pop=0;const seen=new Set();
  for(const z of zones.values()){if(!z.live)continue;Z=z;for(const b of z.bld){const bad=bBad(b);if(b._bad!==bad){if(b._bad&&!bad){b.pop=1;b.ch=0}b._bad=bad;bDirty=1}if(b._e!==b.e){b._e=b.e;bDirty=1}if(b.pop>0){b.pop=Math.max(0,b.pop-rd*2.4);pop=1}
    if(!bad||z.d_>620)continue;seen.add(b);if(b._y==null)b._y=slotY(b);const v=bVar(b),key=b.ty+b.e+(b.cls==null?1:b.cls);let m=bSp.get(b);if(m&&m.key!==key){dropB(b,m);m=null}
-   if(!m){m={key,plane:new THREE.Plane(new THREE.Vector3(0,-1,0),0)};m.cl=mkMat({key:'clip',cut:1});m.cl.side=THREE.DoubleSide;m.cl.clippingPlanes=[m.plane];m.cl.clipShadows=true;m.mesh=new THREE.Mesh(bldGeo(b.ty,b.e,v,z.biome,b.cls),m.cl);m.mesh.castShadow=m.mesh.receiveShadow=true;m.sc=scaffold(b);m.sc.castShadow=true;bGroup.add(m.mesh,m.sc);bSp.set(b,m)}
+   if(!m){m={key,plane:new THREE.Plane(new THREE.Vector3(0,-1,0),0)};m.cl=faMat('clip');m.cl.side=THREE.DoubleSide;m.cl.clippingPlanes=[m.plane];m.cl.clipShadows=true;m.mesh=new THREE.Mesh(bldGeo(b.ty,b.e,v,z.biome,b.cls),m.cl);m.mesh.castShadow=m.mesh.receiveShadow=true;m.sc=scaffold(b);m.sc.castShadow=true;bGroup.add(m.mesh,m.sc);bSp.set(b,m)}
    m.mesh.position.set(X3(b.x),b._y,Z3(b.y-6));m.sc.position.copy(m.mesh.position);m.plane.constant=b._y+Math.max(.15,b.prog*(hgt(b)+3));m.mesh.visible=b.prog>.03;m.sc.visible=!(b.burn>0||b.hu>0||z.fl);if(b.ch>0)m.cl.color.setScalar(1-.8*Math.min(1,b.ch));else if(m.cl.color.r<1)m.cl.color.setScalar(1);
    if(b.ruin&&!m.ru){m.ru=new THREE.Mesh(ruinG||(ruinG=ruinGeo()),matN);m.ru.castShadow=true;bGroup.add(m.ru)}if(m.ru){m.ru.position.copy(m.mesh.position);m.ru.visible=!!b.ruin&&b.prog<.7}}}
  Z=ACT();for(const[b,m]of bSp)if(!seen.has(b)){dropB(b,m);bSp.delete(b);bDirty=1}
@@ -93,7 +93,7 @@ function syncBuildings(rd){
  _fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const LOD=Q.tn>=40?620:Q.tn>=32?430:300,A=_m.elements;
  for(const z of zones.values()){_sp.center.set(z.st.cx,8,z.st.cy);_sp.radius=260;if(!_fr.intersectsSphere(_sp))continue;const zd=Math.hypot(z.st.cx-camera.position.x,camera.position.y*.7,z.st.cy-camera.position.z),lo=zd>LOD;Z=z;
   for(const b of z.bld){if(b._y==null)b._y=slotY(b);if(z.live?bBad(b)&&z.d_<=620:b.prog<.05)continue;if(FLAT[b.ty]&&(b.prog<=.5&&b.ty!=='pen'||z.ghost&&z.bld[0]&&z.bld.some(q=>q.ruin)))continue;const x=X3(b.x),q=Z3(b.y-6);if(zd<560){_sp.center.set(x,b._y+8,q);_sp.radius=30;if(!_fr.intersectsSphere(_sp))continue}
-   const g0=bldGeo(b.ty,b.e,bVar(b),z.biome,b.cls),rn=z.ghost&&b.ruin,g=rn?bldRuin(g0):lo?bldLo(g0):g0;let L=bI.get(g);if(!L){L=new IL(g,g.userData.u?matU:matB,{cap:12,cast:b.ty!=='field'&&!lo});bI.set(g,L)}const s=b.pop>0?1+Math.sin(b.pop*3.14)*.07:1,sy=(b.pop>0?1+Math.sin(b.pop*3.14)*.1:1)*(b.prog<1&&!FLAT[b.ty]&&!rn?Math.max(.15,b.prog):1);A.fill(0);A[0]=A[10]=s;A[5]=sy;A[12]=x;A[13]=b._y;A[14]=q;A[15]=1;L.add(A)}}
+   const g0=bldGeo(b.ty,b.e,bVar(b),z.biome,b.cls),rn=z.ghost&&b.ruin,g=rn?bldRuin(g0):lo?bldLo(g0):g0;let L=bI.get(g);if(!L){L=new IL(g,g.userData.u?matU:matFa,{cap:12,cast:b.ty!=='field'&&!lo});bI.set(g,L)}const s=b.pop>0?1+Math.sin(b.pop*3.14)*.07:1,sy=(b.pop>0?1+Math.sin(b.pop*3.14)*.1:1)*(b.prog<1&&!FLAT[b.ty]&&!rn?Math.max(.15,b.prog):1);A.fill(0);A[0]=A[10]=s;A[5]=sy;A[12]=x;A[13]=b._y;A[14]=q;A[15]=1;L.add(A)}}
  Z=ACT();for(const L of bI.values())L.end()}
 function dropB(b,m){bGroup.remove(m.mesh,m.sc);m.sc.geometry.dispose();if(m.ru)bGroup.remove(m.ru);m.cl.dispose()}
 
