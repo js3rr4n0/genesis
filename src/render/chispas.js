@@ -1,7 +1,7 @@
 // Partículas: polvo, gotas, astillas, hojas, chispas, brasas, vapor, papelitos, huellas, ondas y fuegos artificiales.
 // Un solo sistema. Cada partícula se escribe una vez en un anillo fijo y la placa de video calcula todo su recorrido;
 // cuando el anillo se llena se pisa la más vieja. Por cuadro no se crea ni se borra nada.
-//@exp CH,chE,chG,chPoder,chFuegos,chDrones,chImpacto,chDerrumbe,chToque,chM,chCohete,chIdea,chAmor,chCurar
+//@exp CH,chE,chG,chPoder,chFuegos,chDrones,chImpacto,chDerrumbe,chToque,chM,chCohete,chIdea,chAmor,chCurar,chZona,chSuelda,chYun,chSalp,LAMPS,U,ACT_
 
 // ---------- el dibujo ----------
 // formas: 0–19 miran a la cámara · 20–29 se estiran con la velocidad · 30–39 dan vueltas y quedan acostadas al caer · 40–49 van sobre el suelo
@@ -21,7 +21,7 @@ const chM=new THREE.Mesh(chGe,new THREE.ShaderMaterial({transparent:true,depthWr
   if(sh>39.5){vec2 q=rt(position.xy,a1.y)*s;w=p+vec3(q.x,a1.x*q.x+a1.z*q.y,q.y);}
   else{vec3 vl=a1.xyz;p+=vl*e;p.y-=dr>.01?a3.z*(tt-e)/dr:.5*a3.z*tt*tt;p.xz+=a4.xy*(tt-e);vl*=ex;vl.y-=dr>.01?a3.z*(1.-ex)/dr:a3.z*tt;vl.xz+=a4.xy*(1.-ex);
    if(a4.z>0.){float f=sh==12.?5.+4.*r:a4.z>3.?4.4:1.2+1.6*r,q=tt*f+r*43.;p+=vec3(sin(q)+.4*sin(q*2.3),.35*sin(q*1.7+1.),cos(q*.86)-.4*sin(q*1.9))*a4.z*min(1.,tt*1.5);}
-   if(sh<19.5){vec2 q=sh<1.5||sh==2.||sh==11.||sh==9.?rt(position.xy,r*6.283+a5.w*t):rt(position.xy,sin(uT*2.+r*20.)*.24);if(sh==1.)q=position.xy*vec2(1.,1.35);if(sh==12.)q.x*=.2+.8*abs(sin(uT*24.+r*30.));w=p+(rgt*q.x+up*q.y)*s;}
+   if(sh==0.)p.y+=s*.24;if(sh<19.5){vec2 q=sh<1.5||sh==2.||sh==11.||sh==9.?rt(position.xy,r*6.283+a5.w*t):rt(position.xy,sin(uT*2.+r*20.)*.24);if(sh==1.)q=position.xy*vec2(1.,1.35);if(sh==12.)q.x*=.2+.8*abs(sin(uT*24.+r*30.));w=p+(rgt*q.x+up*q.y)*s;}
    else if(sh<29.5){float sp=length(vl);vec3 d=sp>.05?vl/sp:vec3(0.,1.,0.),sd=normalize(cross(d,cameraPosition-p)+vec3(1e-4,0.,0.));w=p+sd*position.x*s*(sh==22.?.32:1.)+d*position.y*s*(sh==22.?1.:1.+min(sp*(sh==21.?.035:sh==23.?.2:.085),sh==23.?7.:5.));}
    else{float a=r*6.283+a5.w*tt,b=r*17.+a5.w*.73*tt,ld=smoothstep(0.,.15,t-a5.x);b=mix(b,floor(b/3.14159+.5)*3.14159,ld);vec3 X=vec3(cos(a),0.,sin(a));vN=vec3(sin(b)*sin(a),cos(b),-sin(b)*cos(a));vec3 Y=cross(vN,X);w=p+(X*position.x+Y*position.y)*s;w.y+=.09*ld;}}
   float dc=length(w-cameraPosition),q=1.-k;
@@ -33,7 +33,7 @@ const chM=new THREE.Mesh(chGe,new THREE.ShaderMaterial({transparent:true,depthWr
  float box(vec2 p,vec2 b){vec2 d=abs(p)-b;return max(d.x,d.y);}
  void main(){if(vA<.004)discard;int s=int(vD.x+.5);float k=vD.y,r=vD.z,gl=vD.w,a=0.,ad=0.,px=max(fwidth(v.x)+fwidth(v.y),.004),d=length(v)*2.;vec2 p=v;vec3 c=vC,n=vN;
   if(s<20){n=normalize(vec3(uSunD.x*.4,.45+p.y*1.4,uSunD.z*.4));
-   if(s==0){float q=nz(p*.24+r*7.3)*.65+nz(p*.6-r*3.1+uT*.01)*.35;a=smoothstep(.0,.8,(1.-d)*1.05+(q-.5)*1.5)*smoothstep(1.,.72,d);c*=.82+.36*q;}
+   if(s==0){float q=nz(p*.24+r*7.3)*.65+nz(p*.6-r*3.1+uT*.01)*.35;a=smoothstep(.0,1.05,(1.-d)*1.15+(q-.5)*.95)*smoothstep(1.,.5,d);c*=.82+.36*q;}
    else if(s==1){float q=nz(vec2(p.y*.35-uT*.12+r*5.,r*3.))-.5;p.x+=q*.7*(p.y+.5);float m=length(p*vec2(3.1-p.y,2.));a=smoothstep(1.,.1,m)*.75;}
    else if(s==2){vec2 q=abs(p)*2.;float f=max(1.-q.x-q.y*7.,0.)+max(1.-q.y-q.x*7.,0.);a=clamp(f*1.3+smoothstep(.34,.0,d),0.,1.)*(.62+.38*sin(uT*13.+r*50.));ad=1.;c=mix(c,vec3(1.),smoothstep(.3,.0,d)*.7);}
    else if(s==3){float h=hea(p*1.3+vec2(0.,.56));a=smoothstep(px,-px,h);c=mix(c*.72,c,smoothstep(0.,-.12,h));c=mix(c,vec3(1.),smoothstep(.13,.06,length(p-vec2(-.17,.16)))*.75);}
@@ -143,7 +143,7 @@ function chRayo(X,W){const h=gH(X,W),y=chH(X,W);if(!chVe(X,W,140))return;chLuz(X
 function chImpacto(X,W,f=1){const y=chH(X,W);if(!chVe(X,W,220))return;chLuz(X,y+8,W,5200*f,'#ff9a50',.9,260);chTiembla(X,W,f);chG(45,X,W,6,74*f,1.5,LC('#c9b08a'),0,.85);chG(40,X,W,4,56*f,.5,LC('#ffc88a'),1.6,.85);chE(6,X,y+3,W,0,0,0,.32,30*f,44*f,LC('#ffd0a0'),0,0,0,0,2.4,.95);
  chLluv(X,y+1,W,44*f,LC('#ffb050'),26,34,.75,2.2,1.5,24);chSalta(38,X,y+1,W,26*f,chTie(),17,31,1.4,27,2.3);chSalta(32,X,y+1,W,12*f,LC('#8a8378'),15,28,1.1,27,2.3);chBrasa(X,y+2,W,26*f,13,11,4,1.6);const n=chN(16*f);for(let i=0;i<n;i++){const a=i/n*6.283,v=17+chR()*13;chE(0,X+Math.cos(a)*4,y+1,W+Math.sin(a)*4,Math.cos(a)*v,2+chR()*4,Math.sin(a)*v,2.2+chR()*1.2,3,10+chR()*5,LC(i%3?'#a08a6c':'#5a5049'),0,1.9,1,0,0,.72)}
  const m=chN(14*f);for(let i=0;i<m;i++)chE(36,X+(chR()-.5)*30,y+14+chR()*16,W+(chR()-.5)*30,0,0,0,7+chR()*3,.4+chR()*.3,.35,LC(i%2?'#6a6460':'#3a3633'),3,1.7,2,1,0,1,1.5+chR()*3,2)}
-function chDerrumbe(X,W,h=8,c='#b8a78c'){if(!chVe(X,W,90))return;const y=chH(X,W),C=LC(c),n=chN(13);chTiembla(X,W,.34);chG(45,X,W,5,28,1.3,C,0,.7);for(let i=0;i<n;i++){const a=i/n*6.283+chR()*.4,v=8+chR()*8;chE(0,X+Math.cos(a)*5,y+.8+chR()*h*.4,W+Math.sin(a)*4,Math.cos(a)*v,.8+chR()*3,Math.sin(a)*v,2+chR()*1.5,2.4,6.5+chR()*3.5,C,0,2,1.2,0,0,.66,chR()*.3)}
+function chDerrumbe(X,W,h=8,c='#b8a78c'){if(!chVe(X,W,90))return;const y=chH(X,W),C=LC(c),n=chN(18);chTiembla(X,W,.34);chG(45,X,W,5,28,1.3,C,0,.7);for(let i=0;i<n;i++){const a=i/n*6.283+chR()*.4,v=8+chR()*8;chE(0,X+Math.cos(a)*5,y+.8+chR()*h*.4,W+Math.sin(a)*4,Math.cos(a)*v,.8+chR()*3,Math.sin(a)*v,2+chR()*1.5,3.4,9+chR()*5,C,0,2,1.2,0,0,.72,chR()*.3)}
  const m=chN(18);for(let i=0;i<m;i++){const a=chR()*6.283;chE(i%3?32:33,X+(chR()-.5)*9,y+h*(.3+chR()*.7),W+(chR()-.5)*7,Math.cos(a)*7,chR()*5,Math.sin(a)*7,2.4+chR()*2,.7+chR()*.8,.7,LC(chP(['#a89a80','#8a7a62','#c9b89a','#7a5534'])),27,.2,0,0,0,1,0,5+chR()*7)}}
 function chAguaSube(X,W){const y=chH(X,W),n=chN(38);chTiembla(X,W,.25);for(let i=0;i<n;i++){const a=chR()*6.283,q=1+chR()*5.5;chE(21,X+Math.cos(a)*1.4,y+.2,W+Math.sin(a)*1.4,Math.cos(a)*q,13+chR()*13,Math.sin(a)*q,2.6,.34+chR()*.3,.24,AGU,23,0,0,0,.1,.95,chR()*.9)}for(let i=0;i<4;i++)chOnda(X,W,8+i*6,1.8,.55,i*.28);const m=chN(9);for(let i=0;i<m;i++)chE(0,X+(chR()-.5)*6,y+2+chR()*5,W+(chR()-.5)*6,(chR()-.5)*4,2+chR()*3,(chR()-.5)*4,2.2,2,6,LC('#eaf6fb'),0,1.2,1.4,0,0,.3,chR()*.8)}
 function chTierraSube(X,W,roca){const y=chH(X,W),c=roca?LC('#8d857a'):chTie();chTiembla(X,W,.5);chG(45,X,W,5,32,1.5,chTie(),0,.8);chSalta(38,X,y+.5,W,16,chTie(),10,15,1);if(roca)chSalta(32,X,y+.5,W,12,c,9,16,1.1);const n=chN(13);for(let i=0;i<n;i++){const a=i/n*6.283;chE(0,X+Math.cos(a)*8,y+.5,W+Math.sin(a)*8,Math.cos(a)*8,1.5+chR()*2,Math.sin(a)*8,2.2,2.2,6.5,chTie(),0,1.9,1,0,0,.6)}}
@@ -166,7 +166,7 @@ function chFuegos(X,W,H,ti=chR()*5|0){const y0=chH(X,W),t1=.85+chR()*.35,es=clam
 // era espacial: puntos de luz que suben y arman una figura
 function chDrones(X,W,H){const ti=chR()*4|0,n=Math.max(18,chN(54)),dr=1.6,L=6.4,es=clamp(cam.dist/95,.5,2.4)*13,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),C=LC(chP(['#5fe8ff','#ff8ad0','#8dffb0','#ffd873'])),e=1/dr,y0=chH(X,W);for(let i=0;i<n;i++){const u=i/n*6.283,s=Math.sin(u);let hx,hy;if(ti===0){hx=s*s*s;hy=(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))/16}else if(ti===1){const q=u*5/6.283,f=q%1,k=(q|0),A=[Math.sin(k*2.5133),Math.cos(k*2.5133)],B=[Math.sin((k+1)*2.5133),Math.cos((k+1)*2.5133)];hx=lerp(A[0],B[0],f);hy=lerp(A[1],B[1],f)}else if(ti===2){const u2=(i%2?i-1:i)/n*6.283;if(i%2){hx=Math.cos(u2)*.66;hy=Math.sin(u2)*.66}else{hx=Math.cos(u2)*1.35;hy=Math.sin(u2)*.26+Math.cos(u2)*.34}}else{const f=i/n*2-1;hx=f*1.2;hy=Math.sin(f*6)*.3+(i%2?.35:-.35)}
   const x=X+(i%9-4)*1.6,z=W+((i/9|0)%6-3)*1.6;chE(6,x,y0+1,z,(X+hx*es*cy-x)/e,(H+hy*es)/e,(W-hx*es*sy-z)/e,L+chR()*.8,es*.085,es*.1,i%5?C:BLA,0,dr,0,.12,1.4)}}
-function chCohete(X,W,y){chTiembla(X,W,.55);chG(45,X,W,6,52,2.4,LC('#d8d4ce'),0,.9);chG(45,X,W,4,34,1.6,LC('#d8d4ce'),0,.8,.5);chLluv(X,y+1,W,30,LC('#ffc070'),20,8,.6,2.2,1.1);const n=chN(20);for(let i=0;i<n;i++){const a=i/n*6.283,v=16+chR()*12;chE(0,X+Math.cos(a)*3,y+1,W+Math.sin(a)*3,Math.cos(a)*v,1+chR()*2,Math.sin(a)*v,2.6+chR(),3,11,LC('#e4dfd6'),0,1.6,.8,0,0,.75,chR()*1.4)}}
+function chCohete(X,W,y){chTiembla(X,W,.55);chG(45,X,W,6,52,2.4,LC('#d8d4ce'),0,.9);chG(45,X,W,4,34,1.6,LC('#d8d4ce'),0,.8,.5);chLluv(X,y+1,W,30,LC('#ffc070'),20,8,.6,2.2,1.1);const n=chN(20);for(let i=0;i<n;i++){const a=i/n*6.283,v=16+chR()*12;chE(0,X+Math.cos(a)*3,y+1,W+Math.sin(a)*3,Math.cos(a)*v,1+chR()*2,Math.sin(a)*v,2.6+chR(),4,15,LC('#d3cdc2'),0,1.6,.8,0,0,.7,chR()*1.4)}}
 // papelitos: pétalos y cintas de flores al principio, papel de colores después, luces al final
 function chPapel(X,y,W,n,f,vy,dl=0){const e=Z.e;n=chN(n);for(let i=0;i<n;i++){const a=chR()*6.283,q=f*(.3+chR()),sh=e<3?chR()<.8?31:30:chR()<.16?37:34,c=e<3?LC(sh===30?chP(CHV):chP(CHPE)):LC(chP(CHC));chE(sh,X,y,W,Math.cos(a)*q,vy*(.4+chR()*.8),Math.sin(a)*q,4.5+chR()*3,sh===37?2.1:.8+chR()*.35,sh===37?2.1:.9,c,8,1.7,1.1,.6,e>=8&&i%3===0?.5:0,1,dl*chR(),4+chR()*5)}}
 
@@ -299,7 +299,7 @@ function chAire(rd,t,noche,nv,wet,ari){const cf=CH.q,X0=cam.x,W0=cam.y,Rm=Math.m
  {const D=U.uSunD.value,co=Math.max(0,-(Math.sin(cam.yaw)*D.x+Math.cos(cam.yaw)*D.z)),lo=Z.sun>.02&&Z.sun<.45?1:0,k=(Z.biome==='selva'?1:Z.biome==='bosque'?.55:.12)+lo*.8;if(dia&&cl&&!wet&&chR()<rd*13*cf*k*(.35+co))po(6,1,9,5,.13,.13,LC('#ffe9b8'),.15,.7,.7,.62,.85)}
  // luciérnagas; insectos y polillas alrededor de los faroles
  if(noche>.55&&cl&&(Z.season<2&&!Z.warm&&!ari&&Z.biome!=='tundra'||Z.biome==='selva')&&chR()<rd*6.5*cf)po(13,.8,4.4,6,.75,.75,LC('#c8ff5a'),.12,.2,1.6,1.6,1);
- if(noche>.45&&cl&&nv<.2&&LAMPS.length&&cam.dist<130)for(let k=0;k<2;k++){const L=LAMPS[chR()*LAMPS.length|0];if(chR()>rd*5*cf||Math.hypot(L[0]-X0,L[2]-W0)>Rm+16)continue;const q=L[4];chE(12,L[0],L[1]+(q<3?6.6:q<6?6.6:8.8)+chR(),L[2]+(q<3?0:q<6?.6:q<8?2.4:1),0,0,0,4.5+chR()*2,.42,.42,LC('#fff0c8'),0,0,0,1.1+chR()*.7,.55,.95)}
+ if(noche>.45&&cl&&nv<.2&&LAMPS.length&&cam.dist<130)for(let k=CH.f%4;k<LAMPS.length;k+=4){const L=LAMPS[k];if(chR()>rd*4.4*cf||Math.hypot(L[0]-X0,L[2]-W0)>Rm+16)continue;const q=L[4];chE(12,L[0],L[1]+(q<3?6.6:q<6?6.6:8.8)+chR(),L[2]+(q<3?0:q<6?.6:q<8?2.4:1),0,0,0,4.5+chR()*2,.42,.42,LC('#fff0c8'),0,0,0,1.1+chR()*.7,.55,.95)}
  // arena baja que corre en el desierto · polvillo de nieve con viento
  if((ari&&cl||nv>.5&&Z.wxs.snow<.4)&&chR()<rd*(ari?5:3)*cf*Math.min(2,U.uWindP.value)){const X=X0+al(),W=W0+al();if(gH(X,W)>.2)chE(0,X,chH(X,W)+.35,W,Z.wind.x*5,.15,Z.wind.y*5,2,1,4.2,LC(ari?'#e0c090':'#ffffff'),0,.3,6,0,0,.3)}
  // fogata: brasas que suben
