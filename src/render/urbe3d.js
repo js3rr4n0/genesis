@@ -38,7 +38,7 @@ const UGF={
  granero:K=>{K.box(0,-3,0,12,9,10,'#a24a34');K.gable(0,6,0,12,5,10,'#5a4a3e','#a24a34',.8);K.box(0,0,5.1,4.4,4.8,.3,'#f0e8da');K.cyl(9,-2,-1,2.6,13,10,'#c9ced2');K.dome(9,11,-1,2.6,2.2,10,2,'#aab0b4')},
  vivero:K=>{for(const z of[-10,4])  {K.cyl(0,0,0,.01,.01,3,'#fff');for(let i=0;i<8;i++){const a=i/8*3.1416,b=(i+1)/8*3.1416;K.quad([-15,Math.sin(a)*5.4,z+Math.cos(a)*5.6],[15,Math.sin(a)*5.4,z+Math.cos(a)*5.6],[15,Math.sin(b)*5.4,z+Math.cos(b)*5.6],[-15,Math.sin(b)*5.4,z+Math.cos(b)*5.6],i%2?'#d4f0e0':'#c2e6d2',.8,.4)}}},
  capilla:K=>{K.box(0,-3,0,10,11,17,'#ded3bd',{em:-1});K.gableZ(0,8,0,10,6,17,'#7d4132','#ded3bd',.6);K.box(0,0,9.4,5,19,4.6,'#d3c7af',{em:-1});K.cyl(0,19,9.4,3.9,8,4,'#6d3a2e',{r2:0,a:.785});K.box(0,27,9.4,.4,2.8,.4,'#e6b832',{gl:.3});K.box(0,0,11.8,2.2,4.4,.2,'#4a2f1a')},};
-const uGeo=k=>UG[k]||(UG[k]=(()=>{const K=new Kit();K.ao=k==='parque'||k==='solar'?0:3;UGF[k](K);return K.geo()})());
+const uGeo=k=>uLoG(k);
 // ---- qué hay en cada casilla ----
 const PALW=[['#fff6e6','#ffe9cc','#f4e0c6','#fff'],['#ffffff','#ffe2c4','#f6d8c0','#e9e2ff','#dff0ff','#fff2b8'],['#ffffff','#e4eef6','#f2ecdf','#dfe8e2']];
 function cellBld(w,i){const l=w.ub[i],e=w.ue[i],k=cellK(w,i),h=q=>hsh(i,q),L=[],put1=(g,x,z,s=1,sy=1,ry=0,c)=>L.push([g,x,z,s,sy,ry,c]);
@@ -65,14 +65,14 @@ const ARB={oak:.66,pine:.74,palm:.8,jungle:.56};
 const uIL=g=>{let L=UC.I.get(g);if(!L){const t=g.startsWith('t_')&&g.slice(2);L=t?new IL(TREELO[t],matLeaf,{color:1,cap:60,cast:Q.lod>0,dep:depF}):new IL(uGeo(g),matU,{color:1,cap:60,cast:Q.lod>0});UC.I.set(g,L)}return L};
 const uAdd=(g,m,c)=>{const L=uIL(g),k=m.length/16;L.need(k);L.im.instanceMatrix.array.set(m,L.n*16);L.im.instanceColor.array.set(c,L.n*3);L.n+=k};
 function urbeSync(w,rd,full){ubSync(w,full?9:rd);if(!w.ub)return;UC.t+=rd;const sg=w.uv+'_'+bldSum();if(!full&&!UC.dirty&&!UC.more&&sg===UC.sg&&!viewMoved(UC.cp))return;if(!full&&UC.t<.12)return;UC.t=0;UC.sg=sg;UC.dirty=0;UC.cp=viewMark();UC.bud=full?500:cam.dist>700?34:22;UC.more=0;
- _fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));for(const L of UC.I.values())L.n=0;UC.cells.length=0;UC.lots.length=0;
+ _fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));for(const L of UC.I.values())L.n=0;for(const L of uHiI.values())L.n=0;uHiN=0;UC.cells.length=0;UC.lots.length=0;
  const mx=Q.tn>=40?1000:Q.tn>=32?620:330,R=Math.min(26,Math.ceil((cam.dist*1.25+260)/CS)),c0=Math.floor((cam.x-WX0)/CS),r0=Math.floor((cam.y-WY0)/CS),L=[];
  for(let y=Math.max(0,r0-R);y<=Math.min(H-1,r0+R);y++)for(let x=Math.max(0,c0-R);x<=Math.min(W-1,c0+R);x++){const i=y*W+x,l=w.ub[i];if(!l||l===1&&cam.dist>900)continue;const X=tileX(i),Y=tileY(i);_sp.center.set(X,l>4?34:10,Y);_sp.radius=l>4?72:50;if(!_fr.intersectsSphere(_sp))continue;L.push([Math.hypot(X-camera.position.x,camera.position.y*.6,Y-camera.position.z),i])}
- L.sort((a,b)=>a[0]-b[0]);for(const[d,i]of L.slice(0,mx)){const o=cellMesh(w,i);if(!o){UC.more=1;continue}if(!o.any)continue;UC.cells.push(i);for(const g in o.G){if(g[1]==='_'&&d>900)continue;uAdd(g,o.G[g].m,o.G[g].c)}}
+ L.sort((a,b)=>a[0]-b[0]);for(const[d,i]of L.slice(0,mx)){const o=cellMesh(w,i);if(!o){UC.more=1;continue}if(!o.any)continue;UC.cells.push(i);uPone(o,d)}
  // terrenos del casco que la ciudad todavía no usa: casas de vecinos
  if(cam.dist<1500)for(const z of zones.values()){if(z.ghost||!z.slots)continue;const c=w.M.get(z.cid);if(!c||z.e<1)continue;for(const s of z.slots){if(s.u)continue;const X=s.x+z.ox,Y=s.y-6+z.oy,i=tileAt(X,Y);if(i<0||w.ub[i]<2)continue;_sp.center.set(X,8,Y);_sp.radius=26;if(!_fr.intersectsSphere(_sp))continue;let e=w.ue[i],h=hsh(i,s.x*7+s.y),lv=w.ub[i],g=lv<4||e<6?(e<2?'adobe':e<4?(h<.5?'adobe':'teja'):e<6?'medio':e<7?'hilera':e<8?'chalet':'capsula'):lv<5?(e<7?'ladrillo':e<8?'bloque':'terraza'):(e<8?(h<.5?'torre':'bloque'):h<.5?'cilindro':'terraza');if(PLA(w))g=lv<5?['habA','habB','habC'][h*2.99|0]:h<.5?'torreH':'habB';
-   const big=['ladrillo','bloque','terraza','torre','cilindro'].includes(g),k=big?.86:1.04;_e.set(0,0,0);_q.setFromEuler(_e);_um.compose(_p.set(X,s.hh||1.4,Y),_q,_s.set(k,k*(big?.55+h*.4:1),k*(big?.8:1)));const P=e<2?PALW[0]:e<8?PALW[1]:PALW[2];_uc.set(P[h*97%P.length|0]);uAdd(g,_um.elements,[_uc.r,_uc.g,_uc.b]);UC.lots.push({x:X,y:Y,h:s.hh||1.4,i,g,sy:1})}}
- for(const L1 of UC.I.values())L1.end();GC.dirty=1}
+   const big=['ladrillo','bloque','terraza','torre','cilindro'].includes(g),k=big?.86:1.04;_e.set(0,0,0);_q.setFromEuler(_e);_um.compose(_p.set(X,s.hh||1.4,Y),_q,_s.set(k,k*(big?.55+h*.4:1),k*(big?.8:1)));const P=e<2?PALW[0]:e<8?PALW[1]:PALW[2];_uc.set(P[h*97%P.length|0]);uUno(g,_um.elements,0,[_uc.r,_uc.g,_uc.b],0);UC.lots.push({x:X,y:Y,h:s.hh||1.4,i,g,sy:1})}}
+ for(const L1 of UC.I.values())L1.end();for(const L1 of uHiI.values())L1.end();GC.dirty=1}
 const bldSum=()=>{let n=0;for(const z of zones.values())n+=z.bld.length*(z.ci%97+1);return n};
 
 // ---------- multitud: gente y autos que se mueven en la tarjeta gráfica ----------
