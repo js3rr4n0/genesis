@@ -59,7 +59,7 @@ ${NIE_G}
  void main(){vec2 g=w.xz-uFB.xy*uT*2.6*vB;float d=dp;if(d<-.35||vB>.02&&d<-.04)discard;float fd=length(cameraPosition-w),far=smoothstep(180.,1100.,fd),nr=1.-far,bv=smoothstep(1.4,3.2,uWindP),lb=1.-vB;
   float nz=texture2D(uNoise,g*.021).r,l1=texture2D(uNoise,g*.16+uT*vec2(.012,.008)).g,l2=texture2D(uNoise,g*.37-uT*vec2(.016,.011)).b;
   d-=.11*(.5+.5*sin(uT*.9+nz*9.))*smoothstep(1.2,0.,d)*lb*(1.-uIce);
-  float a=wv(g),e=.7,am=(2.5+2.4*bv)*(1.-smoothstep(70.,520.,fd)*.82)*(1.-.75*vB);vec2 dn=vec2(a-wv(g+vec2(e,0.)),a-wv(g+vec2(0.,e)))*am;
+  float a=wv(g),e=.7,am=(2.5+2.4*bv)*(1.-smoothstep(70.,520.,fd)*.82)*(1.-.45*vB);vec2 dn=vec2(a-wv(g+vec2(e,0.)),a-wv(g+vec2(0.,e)))*am;
   // olas que vienen hacia la orilla: cresta fina y encaje de espuma que queda atrás
   float ph=d*2.1+uT*.85+nz*7.,sf=fract(ph*.159155),zo=smoothstep(3.4,1.2,d)*smoothstep(-.05,.25,d)*lb*nr,cre=smoothstep(.10,.0,sf)+smoothstep(.93,1.,sf);vec2 pe=vPe/max(length(vPe),.05);
   dn+=pe*(smoothstep(.0,.12,sf)*smoothstep(.45,.12,sf)-smoothstep(.8,1.,sf)*1.4)*zo*.34;
@@ -69,16 +69,18 @@ ${NIE_G}
   // borregos con viento fuerte
   if(bv>.01)fo=max(fo,bv*smoothstep(2.,5.,d)*smoothstep(.63,.74,texture2D(uNoise,g*vec2(.034,.052)+uT*vec2(.02,.012)).r*.6+l1*.4)*(.35+.65*enc)*(1.-far*.7)*lb);
   if(uRain>.05&&far<.5){vec2 c=g*.7;vec2 id=floor(c);float rn=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5),tt=fract(uT*1.3+rn);vec2 o=fract(c)-.5;float rr=length(o);dn+=o/max(rr,.02)*smoothstep(.1,.0,abs(rr-tt*.45))*.5*uRain*(1.-tt);}
-  vec3 n=normalize(vec3(dn.x-vOl.x*1.6*vB,1.,dn.y-vOl.y*1.6*vB)),v=normalize(cameraPosition-w);float fr=(.025+.975*pow(1.-max(dot(n,v),0.),4.6))*(1.-.62*vB);
+  vec3 n=normalize(vec3(dn.x-vOl.x*1.6*vB,1.,dn.y-vOl.y*1.6*vB)),v=normalize(cameraPosition-w);float fr=(.025+.975*pow(1.-max(dot(n,v),0.),4.6))*(1.-.2*vB)+.07*vB;
   vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 sk=mix(uHorC,uSkyC,clamp(r.y*1.9+.1,0.,1.));
   {float nb=texture2D(uNoise,r.xz/(r.y+.22)*.09+uT*.0012).r;sk=mix(sk,uHorC*.55+uSunC*.13+.02,smoothstep(.72-.42*uCloud,.95-.3*uCloud,nb+.12)*.7);if(uAur>.01)sk+=vec3(.06,.5,.28)*uAur*smoothstep(.45,.75,texture2D(uNoise,r.xz*.3+uT*.01).g)*.8;}
   vec3 lt=(uSunC*max(uSunD.y,.0)*.28+uSkyC*.35+.02);
   vec3 dc=mix(vec3(.15,.6,.52),vec3(.02,.25,.38),smoothstep(.3,3.,d));dc=mix(dc,vec3(.008,.085,.19),smoothstep(2.6,8.5,d));dc*=1.+(texture2D(uNoise,g*.0021+uT*.0006).r-.5)*.5*far;dc+=vec3(.05,.2,.16)*zo*smoothstep(.35,.0,sf)*.6;
-  if(vB>.01)dc=mix(dc,mix(vec3(.66,.45,.25),vec3(.38,.25,.13),texture2D(uNoise,g*.013).r)*(.8+.5*l1),vB*(uFB.w<20.?.62:.92));
+  if(vB>.01)dc=mix(dc,mix(vec3(.66,.45,.25),vec3(.38,.25,.13),texture2D(uNoise,g*.013).r)*(.5+.5*l1),vB*(uFB.w<20.?.62:.92));
   vec3 c=dc*lt*1.25;float al=smoothstep(-.02,.45,d)*.36+smoothstep(.35,4.2,d)*.58;al=mix(al,smoothstep(-.04,.4,d)*.8+smoothstep(.4,2.,d)*.18,vB);
   c=mix(c,sk,fr);al=max(al,fr*smoothstep(-.05,.3,d));
   vec3 ld=uNight>.5?normalize(uLun.xyz):uSunD;float sp=pow(max(dot(r,ld),0.),uNight>.5?90.:220.);c+=uSunC*sp*(uNight>.5?.9:2.6)*(1.-far*.6);
-  if(uFC>.05){float q=smoothstep(15.,2.,abs(vS+uFB.w*.55))*vB*min(1.,uFC*.5);float fn=texture2D(uNoise,w.xz*.09+uT*vec2(.05,.03)).g*.6+texture2D(uNoise,w.xz*.23-uT*vec2(.04,.07)).b*.4;fo=max(fo,q*smoothstep(.3,.6,fn+q*.25));c+=vec3(.06,.24,.2)*lt*(1.-fr)*smoothstep(26.,8.,abs(vS+uFB.w*.9))*min(1.,uFC*.4);}
+  // la ola grande: cresta blanca, cara oscura con vetas que caen y borde de espuma que avanza
+  if(uFC>.05){float kf=min(1.,uFC*.5)*vB,z1=vS+uFB.w*.9,fn=texture2D(uNoise,w.xz*.09+uT*vec2(.05,.03)).g*.6+texture2D(uNoise,w.xz*.23-uT*vec2(.04,.07)).b*.4,cw=smoothstep(6.5,1.5,abs(z1+3.)+(fn-.5)*9.),bw=smoothstep(8.,1.,abs(vS+2.)+(fn-.5)*11.),ca=smoothstep(-2.,3.,z1)*smoothstep(15.,9.,z1);
+   vec2 u=vec2(dot(w.xz,uFB.xy)*.02-uT*.12,dot(w.xz,vec2(-uFB.y,uFB.x))*.11);c=mix(c,vec3(.03,.2,.22)*lt*1.5+vec3(.05,.2,.18)*lt*smoothstep(3.,-1.,z1),ca*kf*.8);fo=max(fo*(1.-ca*kf),kf*max(max(cw,bw),ca*smoothstep(.52,.72,texture2D(uNoise,u).r)*.7));}
   // la crecida arrastra espuma en vetas a favor de la corriente
   if(vB>.05){vec2 u=vec2(dot(w.xz,uFB.xy)-uT*5.,dot(w.xz,vec2(-uFB.y,uFB.x)));fo=max(fo,vB*smoothstep(.62,.8,texture2D(uNoise,u*vec2(.009,.034)).g*.75+l1*.25)*.36*nr);}
   fo=clamp(fo,0.,1.);c=mix(c,vec3(.96)*(uSunC*.23+uSkyC*.45+.05),fo*.86);al=max(al,fo*.86);
@@ -203,7 +205,7 @@ const MHU={desierto:0,selva:1.15,bosque:1,pradera:.75,costa:.8,colinas:1.05,tund
  const sz=Q.sh?sunL.shadow.camera.right:0;sunL.position.copy(D3).multiplyScalar(300+sz).add(sunL.target.position);
  // ---- anuncio y frente: el viento levanta, la línea oscura avanza y recién ahí llega
  const nx=Z.wxn,mal=x=>x==='rain'||x==='storm'||x==='fog'&&Z.biome==='desierto'||x==='snow',key=(Z.wx||'')+'|'+(nx||'');
- if(CI.k!==key||CI.z!==Z.ci){const ig=CI.z!==Z.ci,vie=(CI.k||'').split('|');CI.k=key;CI.z=Z.ci;if(ig){CI.fr=mal(Z.wx)?1:0;CI.fv=0}
+ if(CI.k!==key||CI.z!==Z.ci){const ig=CI.z!==Z.ci,vie=(CI.k||'').split('|');CI.k=key;CI.z=Z.ci;if(ig){CI.fr=mal(Z.wx)?1:0;CI.fv=0;if(X.rain<.05)CI.mem=CI.iris=0}
   if(mal(nx)&&!mal(Z.wx)&&CI.fv!==1){CI.fr=0;CI.fv=1;CI.vf=1/8.6;fren()}
   else if(mal(Z.wx)&&!mal(vie[0])&&CI.fv!==1&&!ig){CI.fr=0;CI.fv=1;CI.vf=1/3.2;fren()}
   else if(!mal(Z.wx)&&!mal(nx))CI.fv=0}
