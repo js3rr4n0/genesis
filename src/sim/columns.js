@@ -1,6 +1,6 @@
 // Lo que se mueve entre ciudades: ejércitos, colonos, caravanas y embajadas. También las guerras y sus batallas.
-const COLN={guerra:'Ejército',colonos:'Colonos',caravana:'Caravana',embajada:'Embajada',peregrinos:'Peregrinos',escaramuza:'Combate en la frontera'};
-const COLSP={guerra:21,colonos:14,caravana:13,embajada:17,peregrinos:12};
+const COLN={guerra:'Ejército',colonos:'Colonos',caravana:'Caravana',embajada:'Embajada',peregrinos:'Peregrinos',refugiados:'Refugiados',escaramuza:'Combate en la frontera'};
+const COLSP={guerra:21,colonos:14,caravana:13,embajada:17,peregrinos:12,refugiados:12};
 const colSave=w=>(w.cols||[]).filter(q=>q.k!=='escaramuza').map(({P,ps,...q})=>q);
 const news_=(k,t,s,o={})=>{if(o.w){if(!o.eco)o.eco=ecoDe(k,o);cronNews(k,t,s,o)}if(typeof news==='function')news(k,t,s,o)};
 const curW=w=>w===cw()&&view==='scene';
@@ -65,7 +65,7 @@ function colsStep(w,sd){if(!w.cols)w.cols=[];if(!(sd>0)||!w.cols.length)return;f
   if(q.d>=end){
    if(q.k==='colonos'){w.cols.splice(w.cols.indexOf(q),1);if(!found(w,A,q.b,q.who))clog(w,A,'Los colonos no encontraron dónde quedarse y volvieron')}
    else if(q.k==='guerra'){const city=B.cities.find(k=>k.i===q.b);if(!city||!atWar(w,q.c,q.o)){w.cols.splice(w.cols.indexOf(q),1);continue}q.st='batalla';q.t=q.T=15;q.m=Math.max(4,Math.min(16,5+era(B)+Math.log2(1+B.pop/250)|0));const z=zones.get(q.b);if(z&&z.live){z.siege={id:q.id,t:15}}news_('batalla',`Asalto a ${city.n}`,`El ejército de los ${A.name} llegó a las puertas de la ciudad`,{w,x:p.x,y:p.y,ci:q.b,c:A,o:B})}
-   else{w.cols.splice(w.cols.indexOf(q),1);if(q.k==='peregrinos')pereLlegan(w,q,A,B);else if(q.k==='caravana'){const z=zones.get(q.b);if(z&&z.live){z.stock.food=Math.min(60+z.ppl.length*6,z.stock.food+10);z.stock.wood=Math.min(120,z.stock.wood+4);const P0=Z;Z=z;for(const a of z.ppl)if(a.of==='vendedor'){a.w=(a.w||0)+.6;if(q.ga&&!a.in&&!a.bub)a.bub={t:`¡Llegó ${q.ga} de los ${A.name}!`,l:3.5}}Z=P0}if(B&&B!==A){contact(w,A,B);const cd=A.tech.filter(k=>avail(B,k)&&k<35);if(cd.length&&Math.random()<.18)learn(w,B,pick(cd),A)}}
+   else{w.cols.splice(w.cols.indexOf(q),1);if(q.k==='peregrinos')pereLlegan(w,q,A,B);else if(q.k==='refugiados')void 0;else if(q.k==='caravana'){const z=zones.get(q.b);if(z&&z.live){z.stock.food=Math.min(60+z.ppl.length*6,z.stock.food+10);z.stock.wood=Math.min(120,z.stock.wood+4);const P0=Z;Z=z;for(const a of z.ppl)if(a.of==='vendedor'){a.w=(a.w||0)+.6;if(q.ga&&!a.in&&!a.bub)a.bub={t:`¡Llegó ${q.ga} de los ${A.name}!`,l:3.5}}Z=P0}if(B&&B!==A){contact(w,A,B);const cd=A.tech.filter(k=>avail(B,k)&&k<35);if(cd.length&&Math.random()<.18)learn(w,B,pick(cd),A)}}
     else if(q.k==='embajada'&&B){w.tru=w.tru||{};w.tru[pk(q.c,q.o)]=(w.tk||0)+160;if(!sealTreaty(w,A,B))clog(w,A,`Firmaron amistad con los ${B.name}`);clog(w,B,`Recibieron a los embajadores de los ${A.name}`)}}}}}
 let trT_=0;
 // comercio y embajadas cerca de donde mirás

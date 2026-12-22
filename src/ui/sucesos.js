@@ -1,0 +1,26 @@
+// Lo que está pasando y por qué: avisos de situaciones, sus opciones y las causas de cada número.
+const sitPrio=(w,L)=>L.slice().sort((a,b)=>(b.c===(Z&&Z.cid)?1:0)-(a.c===(Z&&Z.cid)?1:0));
+function uiSit(){const e=$('sit'),w=cw(),L=(w&&w.sit||[]).filter(s=>w.M.get(s.c)),on=L.length&&menuOpen!=='title'&&!sheetK&&!tool&&!spawnMode&&tutI<0&&!CINE.on&&$('pill').hidden&&!document.body.classList.contains('ph');if(!on){e.hidden=true;return}e.hidden=false;e.classList.toggle('g',view!=='scene');
+ put_(e,sitPrio(w,L).map(s=>{const D=SIT[s.k],c=w.M.get(s.c),o=s.o!=null?w.M.get(s.o):null;return`<button data-go="sucesos" class="${D.mal?'m':''}${s.mano||s.cl?' h':''}">${ic(D.i)}<span>${esc(D.t(s,c,o))}</span></button>`}).join(''))}
+// barra: cuánto falta para resolverse y cuánto tiempo queda
+function sucHtml(w){const L=sitPrio(w,w.sit||[]);let h='';for(const s of L){const D=SIT[s.k],c=w.M.get(s.c),o=s.o!=null?w.M.get(s.o):null;if(!c)continue;const Q=sitOps(w,s),q=clamp(1-s.t/D.T,0,1),car=s.k==='carrera'&&o;
+  h+=`<section class="suc${D.mal?' m':''}"><header>${ic(D.i)}<div><b>${esc(D.t(s,c,o))}</b><small>${esc(D.x(s,c,o,w))}</small></div></header>
+  ${car?[[c,s.pa],[o,s.pb]].map(([x,v])=>`<div class="bar"><span>${esc(x.name)}</span><i><s style="width:${clamp(v||0,.02,1)*100|0}%;background:hsl(${x.h} 72% 56%)"></s></i></div>`).join(''):D.mal?`<div class="bar"><span>Van saliendo</span><i><s style="width:${clamp(s.p,.02,1)*100|0}%;background:var(--ok)"></s></i></div><div class="bar"><span>Aguantan</span><i><s style="width:${q*100|0}%;background:${ncol(q)}"></s></i></div>`:`<div class="bar"><span>Tiempo</span><i><s style="width:${clamp(1-s.p,0,1)*100|0}%;background:var(--gold)"></s></i></div>`}
+  <div class="ops">${Q.map(x=>`<button data-sop="${x.id}" data-sid="${s.id}"${x.us?' disabled':''}>${ic(x.i)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span></button>`).join('')}${s.mano||s.cl?'':`<button data-scl="${s.id}" class="cl">${ic('moon')}<span><b>No hacer nada</b><small>${esc(D.nada)}</small></span></button>`}</div>
+  ${s.ult?`<p class="eco">${ic('hand')}Elegiste: ${esc(s.ult.toLowerCase())}</p>`:s.cl?`<p class="eco">${ic('moon')}Elegiste callar</p>`:''}<div class="ch"><button data-sver="${s.id}">Ir a ver</button>${D.mal?`<button data-spq="${s.id}">¿Por qué pasa?</button>`:''}</div></section>`}
+ if(!h)h='<p>Ahora no hay nada urgente.</p><p class="mut">Cuando falte comida, llegue una peste, alguien pida entrar o quien gobierna tenga una duda, lo vas a ver acá. Podés decidir o dejar que se arreglen.</p>';
+ const H1=w.sitH||[];return h+(H1.length?`<h3>Cómo terminaron</h3><ul class="lg cr">${H1.map(q=>`<li data-lc="${q.c}">${ic(q.i)}<div><em>${yr(q.y)}</em>${esc(q.t)}. ${esc(pto(q.x))}<span class="eco">${ic(q.m?'hand':'moon')}${q.m?`Elegiste: ${esc((q.q||'').toLowerCase())}`:'Se arreglaron sin vos'}</span></div></li>`).join('')}</ul>`:'')}
+// cómo están, con la causa de cada cosa a un toque
+let cauK=null;
+function cauHtml(w,c){const K=['comida','animo','saber','fe'].concat(c.pst||c.hmb?['gente']:[]);return`<h3>Cómo están</h3><div class="cau">${K.map(k=>{const v=cauV(w,c,k),on=cauK===k;return`<button data-pq="${k}" class="${on?'on':''}" aria-expanded="${on}">${ic(CAU[k][1])}<span>${CAU[k][0]}<small>${cauW(k,v)}</small></span><i><s style="width:${v*100|0}%;background:${k==='fe'?'var(--gold)':ncol(v)}"></s></i><em>${on?'Cerrar':'¿Por qué?'}</em></button>${on?`<ul class="caus">${causas(w,c,k).map(q=>`<li class="${q.v>0?'b':'m'}">${ic(q.v>0?'up':'down')}<span>${esc(q.t)}</span></li>`).join('')||'<li><span>Nada en especial: están como siempre.</span></li>'}</ul>${CAUR[k]&&v<.55?`<div class="ch">${CAUR[k](w,c)}</div>`:''}`:''}`}).join('')}</div>`}
+// qué se puede hacer con eso
+const CAUR={comida:(w,c)=>`<button data-go="poderes" data-gt="vida">Mandar lluvia o comida</button>${has(c,6)?'<button data-pb="comercio">Buscar un trato</button>':''}`,animo:(w,c)=>`<button data-pb="gobierno">Ver quién gobierna</button>${atWarAny(w,c)?'<button data-pb="paises">Frenar la guerra</button>':''}`,saber:()=>'<button data-go="poderes" data-gt="regalos">Regalar un saber</button><button data-pb="comercio">Buscar un trato</button>',fe:()=>'<button data-pb="fe">Ver su fe</button>'};
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(!b)return;e.stopPropagation();cauK=b.dataset.pq;pbT='resumen';sfx('toque');hito('porque');openSheet('pueblo','resumen')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,w=cw();
+ if(d.pq&&b.closest('.cau')){cauK=cauK===d.pq?null:d.pq;if(cauK)hito('porque');sfx('toque');renderSheet(true)}
+ else if(d.sop){const s0=sel,t=sitHace(w,+d.sid,d.sop);if(t)toast(t);sfx('bendicion');buzz(20);if(w.M.get(s0)&&sel!==s0)sel=s0;renderSheet(true)}
+ else if(d.scl){const t=sitCalla(w,+d.scl);if(t)toast(t);renderSheet(true)}
+ else if(d.sver){const s=sitDe(w,+d.sver);if(s)irA(s.ci,s.c)}
+ else if(d.spq){const s=sitDe(w,+d.spq);if(s){cauK=s.k==='hambre'?'comida':s.k==='peste'?'gente':'animo';hito('porque');sel=s.c;if(view==='scene'&&Z.cid!==s.c){irA(s.ci,s.c)}openSheet('pueblo','resumen')}}});
+// volar hasta una ciudad, desde donde sea
+function irA(ci,c){closeSheet(1);sel=c;if(view==='scene')flyTo(tileX(ci),tileY(ci)+8,130);else enterAt(tileX(ci),tileY(ci)+8,130,ci);sfx('toque');renderHud()}

@@ -51,6 +51,9 @@ A god simulator that runs entirely on your phone. Civilizations start with nothi
 - **Rich, middle class and poor.** Each family earns, spends and inherits, and it shows in their house, their clothes and what they ask you for. Civilizations sign trade treaties to get what their land does not give.
 - **Real free time.** They play ball, fish, paint, dance, read, play chess or make music in the square.
 - **A living faith.** They know someone is up there. Each civilization invents its own religion, builds altars, temples and cathedrals, leaves you offerings and calls you when it needs something. Offerings pay for miracles.
+- **Situations that grow out of the world.** Famines, epidemics that travel with caravans, refugees at the gates, cities in ruins, rulers who ask you what to do, races for a discovery and games between peoples. One or two at a time, each with a few choices, and doing nothing is also an answer.
+- **You can always ask why.** Food, mood, knowledge and faith each open up to show what is raising or lowering them, and people answer when you ask "¿por qué protestan?".
+- **Everyone wants something.** Personal goals change with life: a birth, a murder or old age can turn them around. People also earn a reputation that affects their friends and their votes.
 - **They remember what you did.** Every gift, punishment and order leaves a mark that passes from parents to children. Look for the hand icon to trace what you caused, sometimes centuries later.
 - **Laws that drift.** An order meant to last, such as "no pesquen" or "bailen cada luna", becomes a commandment. Over generations it gets twisted, argued over and can split a religion in two.
 - **Faith against reason.** Do everything for them and they stop inventing. Stay silent and they learn on their own, but false prophets may speak in your name. There are holy cities, pilgrims, relics, and peoples who come to hate you.

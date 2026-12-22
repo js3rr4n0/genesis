@@ -51,6 +51,9 @@ Un simulador de Dios que corre entero en tu teléfono. Los pueblos empiezan sin 
 - **Ricos, clase media y pobres.** Cada familia gana, gasta y hereda; se nota en su casa, en su ropa y en lo que te pide. Los pueblos firman tratados comerciales para conseguir lo que su tierra no da.
 - **Tiempo libre de verdad.** Juegan a la pelota, pescan, pintan, bailan, leen, juegan al ajedrez o tocan en la plaza.
 - **Una fe viva.** Saben que hay alguien arriba. Cada pueblo inventa su religión, levanta altares, templos y catedrales, te deja ofrendas y te llama cuando necesita algo. Lo que ofrendan sirve para hacer milagros.
+- **Situaciones que nacen del mundo.** Hambrunas, pestes que viajan con las caravanas, refugiados en la puerta, ciudades en ruinas, gobernantes que te preguntan qué hacer, carreras por un descubrimiento y juegos entre pueblos. Una o dos a la vez, con pocas opciones, y no hacer nada también es una respuesta.
+- **Siempre podés preguntar por qué.** La comida, el ánimo, el saber y la fe muestran qué los sube y qué los baja, y la gente contesta si preguntás «¿por qué protestan?».
+- **Cada uno quiere algo.** Las metas cambian con la vida: un nacimiento, un asesinato o los años las dan vuelta. También se ganan una reputación, que pesa en sus amistades y en los votos.
 - **Se acuerdan de lo que hiciste.** Cada regalo, castigo u orden deja una marca que pasa de padres a hijos. Donde aparece una mano podés ver qué causaste, a veces siglos después.
 - **Leyes que se deforman.** Una orden pensada para durar, como «no pesquen» o «bailen cada luna», se vuelve mandamiento. Con las generaciones la cambian, la discuten y puede partir una religión en dos.
 - **Fe contra razón.** Si hacés todo por ellos, dejan de inventar. Si callás, aprenden solos, pero pueden aparecer falsos profetas que hablan en tu nombre. Hay ciudades santas, peregrinos, reliquias y pueblos que llegan a odiarte.

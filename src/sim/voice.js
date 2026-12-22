@@ -61,7 +61,7 @@ function act(raw){
  const w=cw(),c=sel!=null&&w.M.get(sel);
  if(!raw.trim())return;vsay(G(),raw,'me');
  if(!c||!c.alive){toast('Elegí un pueblo para hablarle.');vsay('Nadie','Primero bajá a una ciudad o elegí un pueblo en el mapa.');return}
- const t=arregla(norm(raw)),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|en que |a que |con quien |para que |que (pasa|paso|siembr|cultiv|animal|crian|compr|vend|neces|pedis|te gust|me ped|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
+ const t=arregla(norm(raw.replace(/\?/g,' '))),isQ=/\?/.test(raw)||/^ (quien|como|cuant|donde|cuando|por que|sos|eres|estas|crees|tenes|tienes|sabes|me conoces|en que |a que |con quien |para que |que (pasa|paso|siembr|cultiv|animal|crian|compr|vend|neces|pedis|te gust|me ped|hac|sab|quer|opin|es|tal|piens|sient))/.test(t);
  const named=findPeople(t),grp=findGroup(t),addr=selP&&Z&&Z.ppl.includes(selP)?selP:null;
  const tg=named.length?named:(grp&&grp.length?grp:null);
  const say=(a,s)=>{if(!a)return;a.bub={t:s,l:4.5};vsay(a.name,s)};
@@ -71,11 +71,12 @@ function act(raw){
  if(m&&!isQ){S.god=raw.trim().split(/llamame|llámame|llamenme|llámenme|mi nombre es|me llamo/i).pop().trim().replace(/[.!¡]/g,'').slice(0,40)||S.god;renderTabs();renderPanel(true);save();vsay('Todos',`¡${S.god}! ¡Ese es tu nombre!`);if(Z)Z.ppl.filter(a=>!a.in).slice(0,5).forEach(a=>a.bub={t:`¡${S.god}!`,l:3});return}
  if(/ (pausa|deten(e|é)? el tiempo|congela) /.test(t)){speed=0;uiSpeed();vsay('Mundo','El tiempo se detuvo.');return}
  if(/ (mas rapido|acelera|apura) /.test(t)){speed=Math.min(3,speed+1);uiSpeed();vsay('Mundo','El tiempo corre más rápido.');return}
- if(isQ){if(!sceneOnly())return;const a=named[0]||addr;if(a){const s=firstContact(a,c)+answer(a,t,c);say(a,s);heard(c,.01);emo(a,'!')}else{const am=answerMundo(t,c,w);if(am){say(townSpeaker(),am);return}const{sp,r}=townAnswer(t,c);say(sp,r)}return}
+ if(isQ){if(!sceneOnly())return;const a=named[0]||addr;{const y=vozPorque(t,c,w,a,named,addr);if(y){say(y[1]||a||townSpeaker(),y[0]);heard(c,.01);return}}if(a){const s=firstContact(a,c)+answer(a,t,c);say(a,s);heard(c,.01);emo(a,'!')}else{const am=answerMundo(t,c,w);if(am){say(townSpeaker(),am);return}const{sp,r}=townAnswer(t,c);say(sp,r)}return}
  if(!sceneOnly())return;
  heard(c,.02);
  const targets=tg||(addr?[addr]:null),all=Z.ppl.filter(a=>!a.in);
  const respond=(list,kind)=>{const sp=list[0];if(sp)say(sp,firstContact(sp,c)+reply(sp,kind))};
+ if(vozSit(t,c,w))return;
  if(vozLey(raw,t,c,w,{named,all,say,respond}))return;
  if(vozMundo(t,c,w,{named,addr,targets,all,say,respond}))return;if(vozSuelta(t,c,w,{named,addr,targets,all,say,respond}))return;
  if(/(saquen|saca|echen|echa|quiten|quitale|destituy|fuera).*( rey | reina | president| gobern| jef[ea] | caci[cq]| emperador| emperatriz| dictador| consul | primer ministro| lider| poder | tirano)/.test(t)){const L=byId(Z.gov.l),q=Z.ppl.filter(a=>a!==L&&a.age>=22&&a.age<62&&!a.jail&&!a.ac).sort((a,b)=>lead(b)-lead(a))[0];if(!L){vsay('Mundo','Nadie gobierna ahora.');return}if(!q){vsay('Mundo','No hay quién lo reemplace.');return}makeLeader(w,c,q);vsay('Mundo',`Sacan del poder a ${L.name} ${L.fam}. Ahora manda ${q.name} ${q.fam}.`);return}
