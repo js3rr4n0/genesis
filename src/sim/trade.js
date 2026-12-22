@@ -21,3 +21,4 @@ function tradeTick(w){w.trt=w.trt||[];if(w.tk%8)return;for(const t of w.trt.slic
    if(t.n>90&&Math.random()<.005)breakTreaty(w,t,'porque ya no les convenía')}
  for(const c of w.civs){if(!c.alive||era(c)<1||!c.cities.length||Math.random()>.1+c.tr.co*.12)continue;if((c.trn||0)>=(era(c)>=6?6:era(c)>=4?4:3))continue;const L=c.cont.map(i=>w.M.get(i)).filter(o=>o&&o.alive&&o.cities.length&&era(o)>=1&&(o.trn||0)<6&&!atWar(w,c.id,o.id)&&!treatyWith(w,c.id,o.id));if(!L.length)continue;const o=L.sort((a,b)=>dist(a.cities[0].i,c.cities[0].i)-dist(b.cities[0].i,c.cities[0].i))[Math.random()*Math.min(3,L.length)|0];if(Math.random()<.35+c.tr.co*.3+o.tr.co*.3-(o.tr.ag+c.tr.ag)*.2)sealTreaty(w,c,o)}
  trdCalc(w)}
+{const nc0=newCiv;newCiv=function(...a){const c=nc0(...a);if(c&&c.trn==null)c.trn=0;return c}}
