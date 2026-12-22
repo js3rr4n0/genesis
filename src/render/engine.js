@@ -30,7 +30,7 @@ const GLSL_COMMON=`
 uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;uniform vec4 uPT,uPS,uCo,uFre;
 `;
 const cloudShade=`
-float cloudAt(vec2 p){float a=texture2D(uNoise,p*.0011-uCo.xy).r,b=texture2D(uNoise,p*.0031-uCo.zw).g;return max(smoothstep(.62-.34*uCloud,.86-.2*uCloud,a*.7+b*.4),uFre.w*smoothstep(-70.,70.,uFre.z-dot(p,uFre.xy)));}
+float cloudAt(vec2 p){float a=texture2D(uNoise,p*.0011-uCo.xy).r,b=texture2D(uNoise,p*.0031-uCo.zw).g;return max(smoothstep(.62-.34*uCloud,.86-.2*uCloud,a*.7+b*.4),uFre.w*1.55*smoothstep(-70.,70.,uFre.z-dot(p,uFre.xy)));}
 `;
 // lo que queda entre la cámara y lo que mirás se vuelve transparente (tramado)
 const CUTG=`
@@ -71,7 +71,7 @@ ${o.leaf?`if(vLf>.5){vec3 au=mix(vec3(.62,.2,.03),vec3(.75,.46,.05),fract(vRnd*7
  diffuseColor.rgb*=1.-.22*uWet;`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  vec3 wn=inverseTransformDirection(normal,viewMatrix);
- ${o.nosnow?'':`float sn=smoothstep(.25,.75,wn.y+(texture2D(uNoise,vWp.xz*.06).r-.5)*.7)*smoothstep(.05,.45,uSnow);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.97),sn);`}`)
+ ${o.nosnow?'':`float sn=smoothstep(0.,.13,uSnow*1.5-.1-.55*(1.-smoothstep(0.,.25,uSnow))-(1.-wn.y)*.85-(texture2D(uNoise,(vWp.xz+vWp.y*.6)*.052).r-.5)*.75-(texture2D(uNoise,(vWp.xz-vWp.y*.5)*.3).g-.5)*.18)*smoothstep(.12,.38,wn.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.97),sn);`}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float em=max(vFx.x,0.);totalEmissiveRadiance+=diffuseColor.rgb*(em>1.5?(em-1.)*1.6:em*uNight*2.6)*(em>.85&&em<1.05?(uEra<5.5?vec3(1.75,1.,.42):uEra<6.5?vec3(1.45,1.05,.62):uEra<7.5?vec3(1.16,1.04,.86):vec3(.92,1.1,1.3)):vec3(1.));`)
   .replace('#include <opaque_fragment>',`
