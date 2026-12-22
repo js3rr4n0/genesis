@@ -32,5 +32,17 @@ function vehicles(sd,c){
   if(has(c,26)&&Math.random()<.3)Z.veh.push({k:'plane',x:-300,y:Math.random()*SH,v:62,h:95+rnd()*25});
   if(e>=8&&Math.random()<.7)Z.veh.push({k:'fly',x:d>0?-200:SW+200,y:20+Math.random()*(SH-40),v:d*34,ph:Math.random()*6,h:34+rnd()*26,c:pick(['#e84a4a','#f2c83a','#3ac8f2','#f2f2f2'])});
   if(e<=7&&Z.wx!=='storm'&&Math.random()<.6){const n=3+rnd()*5|0,y=rnd()*SH,h=34+rnd()*26;for(let i=0;i<n;i++)Z.veh.push({k:'bird',x:-120-Math.abs(i-(n>>1))*7,y:y+(i-(n>>1))*6,v:19,h:h+rnd()*2,ph:rnd()*6})}}
- Z.veh.forEach(v=>{if(Z.fl&&v.y>=RY&&v.y<RY+12&&floodD(v.x,v.y)>.9)return;v.x+=v.v*sd});Z.veh=Z.veh.filter(v=>{const m=['car','bus','cart','tranvia'].includes(v.k)?0:360;return m?v.x>-m&&v.x<SW+m:v.x>Z.rx0+4&&v.x<Z.rx1-4});
+ for(const v of Z.veh){const tierra=RODA.has(v.k);if(!tierra){v.x+=v.v*sd;continue}if(!v.r)vehRuta(v);vehPaso(v,sd)}
+ Z.veh=Z.veh.filter(v=>RODA.has(v.k)?!v.fin||v.s>.03:v.x>-360&&v.x<SW+360);
  Z.boats.forEach(b=>{const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy),sp=(Z.e>=6?9:4.5)*sd*(Z.iceAmt>.5?0:1);if(d<2||Math.random()<sd*.02){const q=pick(Z.waves);if(q){b.tx=q[0];b.ty=q[1]}return}const nx=b.x+dx/d*sp,ny=b.y+dy/d*sp;if(wat(nx,ny)){b.x=nx;b.y=ny;b.hd=Math.atan2(dx,dy)}else{const q=pick(Z.waves);if(q){b.tx=q[0];b.ty=q[1]}}})}
+
+// ---- carros y autos: siguen la calle, doblan al llegar al borde, pegan la vuelta donde termina y frenan si alguien cruza ----
+const RODA=new Set(['car','bus','cart','tranvia','rover']);
+function vehRuta(v){const d=v.v>0?1:-1,ln=k=>v.k==='cart'?RY+5.5+k*1.6:k>0?RY+8:RY+3,A=rutaFuera(-d,ln(d)).slice(0,5).reverse(),L=A.length?A.slice():[[d>0?Z.rx0+6:Z.rx1-6,ln(d)]],sale=s=>rutaFuera(s,ln(s)).slice(0,6);
+ v.x=L[0][0];v.y=L[0][1];v.s=A.length?1:.05;L.shift();const B=sale(d);if(B.length)L.push(...B);else{const x=d>0?Z.rx1-7:Z.rx0+7;L.push([x-d*6,ln(d)],[x,RY+5.5],[x-d*6,ln(-d)]);const C=sale(-d);if(C.length)L.push(...C);else L.push([d>0?Z.rx0+9:Z.rx1-9,ln(-d)])}
+ v.r=L;v.a=d>0?0:Math.PI;v.v=Math.abs(v.v)}
+function vehPaso(v,sd){if(sd<=0)return;if(v.fin){v.s-=sd*1.4;return}if(v.s<1)v.s=Math.min(1,v.s+sd*.9);if(Z.fl&&floodD(v.x,v.y)>.9)return;const q=v.r[0];if(!q){v.fin=1;return}
+ const dx=q[0]-v.x,dy=q[1]-v.y,D=Math.hypot(dx,dy)||.01,ux=dx/D,uy=dy/D;let f=1;for(const a of Z.ppl){if(a.in||a.fly>0)continue;const ax=a.x-v.x,ay=a.y-v.y,al=ax*ux+ay*uy;if(al>1&&al<9&&Math.abs(ax*uy-ay*ux)<2.3){f=.06;break}}
+ if(f>.5)for(const o of Z.veh){if(o===v||!RODA.has(o.k))continue;const ax=o.x-v.x,ay=o.y-v.y,al=ax*ux+ay*uy;if(al>1&&al<11&&Math.abs(ax*uy-ay*ux)<2.2&&Math.cos((o.a||0)-(v.a||0))>.3){f=.15;break}}
+ v.pc=f<.5?(v.pc||0)+sd:0;if(v.pc>7)f=.6;v.f=(v.f==null?1:v.f)+(f-(v.f==null?1:v.f))*Math.min(1,sd*4);const sp=v.v*v.f*sd*(D<8&&v.r.length>1?.7:1);if(D<=sp+.4){v.r.shift();if(typeof enVista==='function'&&!enVista(v)&&(v.x<-20||v.x>SW+20))v.r.length=0}else{v.x+=ux*sp;v.y+=uy*sp}
+ const w=Math.atan2(-uy,ux);let da=w-v.a;da=Math.atan2(Math.sin(da),Math.cos(da));v.a+=da*Math.min(1,sd*7)}

@@ -93,18 +93,18 @@ float ida(vec2 u){vec4 t=texture2D(uId,u);return floor(t.r*255.+.5)+floor(t.g*25
  c=mix(c,pl,pz);veg*=1.-pz;}
  float urb=0.;vec3 urE=vec3(0.);{vec2 uf,ui,cl;float ce;vec3 ub=urbAt(g,uf,ui);float cas=cascoAt(g,cl,ce);float fine=1.-smoothstep(260.,900.,length(cameraPosition-vWp));
  if(ub.x>.5&&vWp.y>.3){float hs=fract(sin(dot(ui,vec2(12.9898,78.233)))*43758.5453);
-  if(cas>.5){ // casco: calles entre las hileras de casas
-   if(ub.x>1.5&&ce>1.5){float ry=cl.y<20.?mod(cl.y+92.,24.)-12.:mod(cl.y-38.,24.)-12.;float ok=step(-96.,cl.y)*step(cl.y,136.)*(cl.y<20.?step(cl.y,-22.):step(38.,cl.y))*step(abs(cl.x),198.);float sr=(1.-smoothstep(2.4,2.9,abs(ry)))*ok;float vx=(1.-smoothstep(2.4,2.9,abs(abs(cl.x)-(abs(cl.x)>120.?197.:66.))))*step(-92.,cl.y)*step(cl.y,132.)*step(24.,abs(cl.x));sr=max(sr,vx*step(5.5,ce));
-     vec3 as=ce>5.5?vec3(.06,.062,.067):ce>3.5?vec3(.21,.19,.165):vec3(.28,.2,.12);as*=.85+n3.r*.3;float lot=ub.x>3.5&&ce>5.5?.8:0.;c=mix(c,vec3(.25,.248,.24)*(.85+n2.r*.3),lot*(1.-pz));c=mix(c,as,sr*(1.-pz)*(ce>3.5?.95:.7));urb=max(lot,sr);veg*=1.-max(sr,lot);}}
+  if(cas>.5&&ub.x>1.5){ // casco: calles entre las hileras de casas
+   if(ce>1.5){float ry=cl.y<20.?mod(cl.y+92.,24.)-12.:mod(cl.y-38.,24.)-12.;float ok=step(-96.,cl.y)*step(cl.y,136.)*(cl.y<20.?step(cl.y,-22.):step(38.,cl.y))*step(abs(cl.x),198.);float sr=(1.-smoothstep(2.4,2.9,abs(ry)))*ok;float seco=smoothstep(.85,1.3,vWp.y);sr*=seco;float vx=seco*(1.-smoothstep(2.4,2.9,abs(abs(cl.x)-(abs(cl.x)>120.?197.:66.))))*step(-92.,cl.y)*step(cl.y,132.)*step(24.,abs(cl.x));sr=max(sr,vx*step(5.5,ce));
+     vec3 as=ce>5.5?vec3(.06,.062,.067):ce>3.5?vec3(.21,.19,.165):vec3(.28,.2,.12);as*=.85+n3.r*.3;float lot=ub.x>3.5&&ce>5.5?.8*seco:0.;c=mix(c,vec3(.25,.248,.24)*(.85+n2.r*.3),lot*(1.-pz));c=mix(c,as,sr*(1.-pz)*(ce>3.5?.95:.7));urb=max(lot,sr);veg*=1.-max(sr,lot);}}
   else if(ub.x<1.5){vec2 qd=floor(uf/32.),lf=fract(uf/32.)*32.-16.;float h2=fract(hs*7.31+dot(qd,vec2(.37,.61))),h3=fract(h2*13.7);vec3 fc=h2<.26?vec3(.56,.41,.13):h2<.48?vec3(.16,.3,.06):h2<.64?vec3(.27,.17,.095):h2<.82?vec3(.33,.42,.1):vec3(.45,.43,.17);
-   float ro=h3<.5?lf.x:lf.y,rw=.5+.5*sin(ro*2.3);fc*=.8+.36*mix(.5,rw,fine);fc=mix(fc,fc*vec3(1.25,.95,.6),uAut*.5);float hd=max(abs(lf.x),abs(lf.y));fc=mix(fc,vec3(.09,.17,.045),smoothstep(14.1,15.3,hd+(n3.g-.5)*1.8));float k=smoothstep(.4,1.,vWp.y)*st*.92*(1.-uPT.a);c=mix(c,fc*(.72+n2.r*.5),k);veg*=1.-.7*k;}
+   float ro=h3<.5?lf.x:lf.y,rw=.5+.5*sin(ro*2.3);fc*=.8+.36*mix(.5,rw,fine);fc=mix(fc,fc*vec3(1.25,.95,.6),uAut*.5);float hd=max(abs(lf.x),abs(lf.y));fc=mix(fc,vec3(.09,.17,.045),smoothstep(14.1,15.3,hd+(n3.g-.5)*1.8));float k=smoothstep(.7,1.3,vWp.y)*st*.92*(1.-uPT.a)*(1.-pz)*(1.-cas*(1.-smoothstep(8.,11.,abs(cl.y-17.5))));c=mix(c,fc*(.72+n2.r*.5),k);veg*=1.-.7*k;}
   else{float de=32.-max(abs(uf.x),abs(uf.y)),co=32.-min(abs(uf.x),abs(uf.y)),al=abs(uf.x)>abs(uf.y)?uf.y:uf.x;float stq=1.-smoothstep(3.2,3.7,de),aw=1.-smoothstep(5.8,6.3,de);
    vec3 as=ub.y>7.5?vec3(.035,.045,.06):ub.y>5.5?vec3(.055,.057,.062):ub.y>3.5?vec3(.2,.183,.16):vec3(.27,.19,.115);as*=.82+n3.r*.36;vec3 sd=ub.y>5.5?vec3(.33,.325,.31):ub.y>3.5?vec3(.29,.265,.23):vec3(.31,.225,.14);sd*=.86+n3.g*.28;
    vec3 ins=ub.x>3.5?(ub.y>5.5?vec3(.21,.21,.205):vec3(.25,.225,.19))*(.8+n2.r*.4):c*vec3(.86,1.,.74);if(ub.z>.1&&ub.z<.6)ins=vec3(.13,.23,.07)*(.7+n2.r*.6);vec3 b=mix(mix(ins,sd,aw),as,stq);
    if(ub.y>5.5){b=mix(b,ub.y>7.5?vec3(.3,.8,.95):vec3(.62,.52,.2),(1.-smoothstep(.12,.32,de))*step(.5,fract(al/7.))*step(7.,co)*fine);b=mix(b,vec3(.55),step(4.2,co)*step(co,6.8)*step(de,3.2)*step(.5,fract(de*.95))*fine*.8);if(ub.y>7.5)urE+=vec3(.12,.5,.62)*(1.-smoothstep(.1,.35,abs(de-3.45)))*(.25+uNight)*fine;}
    // desde lejos: techos
    vec2 rf=abs(fract(uf/(ub.x>3.5?27.:18.)+.5)-.5);float roof=(1.-smoothstep(.27,.33,max(rf.x,rf.y)))*step(7.,de)*smoothstep(1100.,1700.,length(cameraPosition-vWp));float rh=fract(sin(dot(floor(uf/18.+.5)+ui*3.,vec2(41.3,17.7)))*4758.5);b=mix(b,(ub.y>5.5?mix(vec3(.2,.2,.21),vec3(.42,.4,.37),rh):mix(vec3(.3,.13,.08),vec3(.42,.3,.18),rh)),roof*.8);
-   float ku=smoothstep(.3,.7,vWp.y);c=mix(c,b,ku*(ub.x>3.5?1.:mix(.82,1.,max(aw,stq))));veg*=1.-ku*(ub.x>3.5?1.:max(aw,.55));urb=ku;
+   float ku=smoothstep(.85,1.3,vWp.y);c=mix(c,b,ku*(ub.x>3.5?1.:mix(.82,1.,max(aw,stq))));veg*=1.-ku*(ub.x>3.5?1.:max(aw,.55));urb=ku;
    if(ub.y>1.5){vec2 aq=abs(uf);float ld=min(min(length(aq-vec2(27.4,0.)),length(aq-vec2(0.,27.4))),length(aq-vec2(27.4)));urE+=(ub.y>7.5?vec3(.75,.85,1.):vec3(1.,.66,.3))*(exp(-ld*ld*.022)*fine*.34*(ub.y>5.5?1.:.35)+(1.-fine)*(.035+.045*ub.x*step(5.5,ub.y))*(.4+1.2*rh))*uNight*(.35+dot(c,vec3(1.)));}}}}
  float bu=smoothstep(.1,.75,stt.g+(n2.g-.5)*.5);c=mix(c,vec3(.035,.03,.028)*(1.+n3.r),bu*.92);
  float ember=smoothstep(.35,.9,stt.b)*smoothstep(.55,.8,n3.r+.15*sin(uT*3.+g.x));gEm=vec3(2.6,.55,.08)*ember+urE;
@@ -172,6 +172,7 @@ function buildRoad(){const e0=Z.e,cv_=Z.w.M.get(Z.cid);dropRoad(Z);Z._re=roadKey
    for(const zz of[y0-.1,y1-.8])K.box(X3(x+2),h0-1.2,Z3(zz+.45),4,1.38,.9,'#a7a59f')}
   if(br){for(const zz of[y0+.3,y1-.3]){K.box(X3(x+2),h0+1.15,Z3(zz),4.05,.28,.28,e>=6?'#c9ccd0':'#6b4a2a');if(((x/4)|0)%2)K.box(X3(x+2),h0-6,Z3(zz),.55,7.3,.55,e>=6?'#9a9da2':e>=4?'#8a8378':'#5a3d22')}}
   else if(ce&&((x/4)|0)%2)for(const zz of[y0,y1])K.box(X3(x+2),h0-.8,Z3(zz),3.8,1,.6,'#9a9286')}
+ for(const[fx,ab]of[[Z.rx0,Z.rx0<0],[Z.rx1,Z.rx1>SW]])if(!ab){const x=fx<PX?Math.max(0,Math.ceil(Z.rx0/4)*4)-.2:Math.floor(Z.rx1/4)*4+4.2,h=Math.max(groundH(x,y0+5.5),1.2),c=e0>=6?'#c9ccd0':e0>=4?'#8a8378':'#6b4a2a';for(let q=0;q<5;q++)K.box(X3(x),h-1.2,Z3(y0+.4+q*2.55),.5,e0>=6?3.1:2.9,.5,c);K.box(X3(x),h+1.35,Z3(y0+5.5),.3,.3,10.6,c)}
  const me=Z._road=new THREE.Mesh(K.geo(),matB);me.receiveShadow=true;me.frustumCulled=true;me.geometry.computeBoundingSphere();scene.add(me)}
 
 // ---- senderos, quemado y brasas alrededor de la cámara (mosaico de 512 pasos) ----

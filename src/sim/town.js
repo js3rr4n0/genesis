@@ -8,7 +8,7 @@ const FLAT={field:1,pen:1};
 // desde la Edad del Bronce el camino principal cruza el agua con un puente
 const onRoad=(x,y)=>Z&&Z.e>=2&&y>=RY+1&&y<=RY+10&&x>=Z.rx0&&x<=Z.rx1;
 // hasta dónde llega la calle: cruza ríos con puentes, pero no se mete en el mar
-function roadSpan(z){fieldUse(z.w);fctx(z.ox,z.oy+RY,z.ox+SW,z.oy+RY+11);const wet=[];for(let x=0;x<=SW;x+=6)wet.push(fieldAt(x+z.ox,RY+5.5+z.oy).h<.3?1:0);CTX.k='';const c=PX/6|0,run=(d)=>{let last=c;for(let i=c,n=0;i>=0&&i<wet.length;i+=d){if(wet[i]){if(++n>15)break}else{n=0;last=i}}return last};const a=run(-1),b=run(1);z.rx0=a<=0?-9:a*6-2;z.rx1=b>=wet.length-1?SW+9:b*6+2}
+function roadSpan(z){fieldUse(z.w);fctx(z.ox,z.oy+RY,z.ox+SW,z.oy+RY+11);const wet=[];const alt=[];for(let x=0;x<=SW;x+=6){const h=fieldAt(x+z.ox,RY+5.5+z.oy).h;alt.push(h);wet.push(h<.3?1:0)}CTX.k='';const c=PX/6|0,run=(d)=>{let last=c;for(let i=c,n=0;i>=0&&i<wet.length;i+=d){if(wet[i]){if(++n>15)break}else{n=0;last=i}}if(last>0&&last<wet.length-1)while(last!==c&&alt[last]<1.15)last-=d;return last};const a=run(-1),b=run(1);z.rx0=a<=0?-9:a*6+1;z.rx1=b>=wet.length-1?SW+9:b*6-1}
 // por dónde se sale de la ciudad a pie
 function exitX(a){const L=Z.rx0<0,R=Z.rx1>SW;return L&&(a.x<PX||!R)?-6:R?SW+6:a.x<PX?Z.rx0+4:Z.rx1-4}
 const wat=(x,y)=>{x|=0;y|=0;if(!Z.TP||x<0||y<0||x>=SW||y>=SH||onRoad(x,y))return 0;return Z.TP[y*SW+x]<2};
@@ -47,7 +47,7 @@ function prepZone(z){const P0=Z,w=z.w;Z=z;z.stp=z.stp||0;
  else if(z.stp===2){const seen=[];
   for(let cy=Math.floor((z.oy-WY0)/128);cy<=Math.floor((z.oy+SH-WY0)/128);cy++)for(let cx=Math.floor((z.ox-WX0)/128);cx<=Math.floor((z.ox+SW-WX0)/128);cx++)for(const t of chunkTrees(cx,cy)){const x=t.x-z.ox,y=t.y-z.oy;if(x>0&&y>0&&x<SW&&y<SH&&z.TP[(y|0)*SW+(x|0)]>=2)seen.push(mkTree(t.k,x,y,t.s))}
   z.trees=seen;if(z.biome==='desierto'&&(!PLA(w)||conAire(w))){const r=rng(z.ci);for(let i=0;i<11;i++){const an=i/11*6.28,x=PX+66+Math.cos(an)*24,y=PY-44+Math.sin(an)*20;if(z.TP[(y|0)*SW+(x|0)]>=2)z.trees.push(mkTree('palm',x,y,r()))}}
-  z.stp=3}
+  cascoTala(1);z.stp=3}
  Z=P0;return z.stp>=3}
 function goLive(w,c){const z=Z,sn=z.sn;while(!prepZone(z));z.live=true;z.lived=true;z.t=w.clk||20;
  if(!z.fg){z.bld.forEach(b=>clearTrees(b.x,b.y,b.ty));if(z.cem)clearTrees(z.cem.x,z.cem.y);initWeather();initEnv()}
@@ -82,6 +82,9 @@ function freeSlot(ty){const f=Z.slots.filter(s=>!s.u);if(!f.length)return null;
  const s=ty==='pad'||ty==='cem'?f[f.length-1]:(ty==='field'||ty==='pen')?(f.find(s=>Z.slots.indexOf(s)>=6)||f[0]):f[0];s.u=1;return s}
 const YARD={temple:15,escuela:13,cuartel:14,taberna:12,hospital:9,taller:9,market:6}; // patio al frente de cada edificio
 function clearTrees(x,y,ty){const n=Z.trees.length,f=ty==='cem'?24:YARD[ty]||6,r=ty==='cem'?24:13,u=ty==='cem'?26:18;Z.trees=Z.trees.filter(t=>!(Math.abs(t.x-x)<r&&t.y<y+f&&t.y>y-u));if(Z.trees.length!==n)Z.treeVer++}
+// en los barrios ya construidos se despejan las calles y los terrenos; quedan algunos árboles de vereda
+function cascoTala(todo){const w=Z.w,e=Z.e;if(!w.ub||e<2||!Z.trees||!Z.trees.length)return;let n=0;const L=Z.trees.filter(t=>{if(!todo&&n>2||t.burn>0)return true;const i=tileAt(t.x+Z.ox,t.y+Z.oy),l=i<0?0:w.ub[i];if(!l)return true;const X=Math.abs(t.x-PX),Y=t.y-PY-2,q=hsh((t.x*7|0)+(t.y*131|0),5);
+  let v=q<(l>1?.24:.18);if(v&&l>1){const r=Y<20?((Y+92)%24+24)%24-12:((Y-38)%24+24)%24-12;v=!(Math.abs(r)<4.6||Math.abs(X-66)<5||X>191)&&!Z.slots.some(s=>loteVec(Z,s)&&Math.abs(s.x-t.x)<10.5&&t.y<s.y+1&&t.y>s.y-14)}if(!v)n++;return v});if(n){Z.trees=L;Z.treeVer++}}
 function homes(){return Z.bld.filter(b=>b.ty==='home')}
 function homeOf(a){const h=homes();return h.length?h[a.home%h.length]:null}
 const byId=id=>Z.ppl.find(a=>a.id===id);
@@ -112,8 +115,8 @@ function sync(w,c,inst){
     Z.ppl.filter(q=>!q.in&&q!==a&&q.age>=6&&Math.hypot(q.x-WX,q.y-WY)<90).slice(0,6).forEach(q=>{q.bub={t:pick(['¡Increíble!','¡Bravo!','¿Cómo lo hizo?','¡Esto lo cambia todo!']),l:3};emo(q,'!');q.job='cheer';q.st='work';q.t=3})}
    const em=L.t.match(/^Entraron en la (.+)$/);if(em){Z.banner={t:'¡Comienza la '+em[1]+'!',l:7,k:'era'};sfx('era')}
    if(/simulación/.test(L.t))Z.ppl.forEach(a=>{if(!a.in&&Math.random()<.5)a.bub={t:pick(['¿Y si alguien nos mira?','¿Esto es real?','Hay un patrón en todo…','¿Hola? ¿Hay alguien ahí?']),l:4}})}Z.logKey=key}
- if(!inst)navBuild()}
-function landPt(){for(let i=0;i<60;i++){const x=6+Math.random()*(SW-12),y=14+Math.random()*(SH-18);if(land(x,y)&&Z.TP[(y|0)*SW+(x|0)]!==7)return[x,y]}return[PX,PY+6]}
+ if(!inst){cascoTala();navBuild()}}
+function landPt(){for(let i=0;i<60;i++){const x=6+Math.random()*(SW-12),y=14+Math.random()*(SH-18);if(land(x,y)&&Z.TP[(y|0)*SW+(x|0)]!==7&&!solAt(x,y))return[x,y]}return[PX,PY+6]}
 function visible(){const v=Z.ppl.filter(a=>!a.in&&a.age>=4);return v.length?pick(v):null}
 // partículas: x,y en el suelo; h altura; vx deriva; vy velocidad vertical (negativa sube); g gravedad
 function puff(x,y,c,n,h=0){for(let i=0;i<n;i++)Z.parts.push({x,y,h,vx:(Math.random()-.5)*26,vz:(Math.random()-.5)*26,vy:(Math.random()-.85)*26,l:.6+Math.random()*.7,c,s:1,g:20})}

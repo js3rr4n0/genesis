@@ -59,7 +59,7 @@ function relatives(a){return Z.ppl.filter(x=>x!==a&&(x.partner===a.id||x.par.inc
 function die(a,cause){const i=Z.ppl.indexOf(a);if(i<0)return;Z.ppl.splice(i,1);
  const pt=partnerOf(a);if(pt){pt.partner=null;pt.bub={t:`Adiós, ${a.name}…`,l:4}}
  relatives(a).forEach(k=>{k.mourn=3;k.mood-=.6;k.tr.san-=.12;emo(k,'sad',4);if(!k.bub)k.bub={t:pick(['Te voy a extrañar','Adiós…','¿Por qué?']),l:3.5};bio(k,`perdió a ${a.name} (${cause})`)});
- Z.ppl.forEach(k=>{if(k.amig&&k.amig.includes(a.id)){k.amig=k.amig.filter(i=>i!==a.id);k.mood-=.3;emo(k,'sad',3)}});if(/rayo|meteor|fulmin|asesin|ejecut|quemad|atacad|ahogad|pelea|rebeli/.test(cause))Z.dying=(Z.dying||[]).concat({a,t:1.6});sfx('muerte');
+ Z.ppl.forEach(k=>{if(k.amig&&k.amig.includes(a.id)){k.amig=k.amig.filter(i=>i!==a.id);k.mood-=.3;emo(k,'sad',3)}});if(!a.in){Z.dying=(Z.dying||[]).concat({a,t:7});let n=0;for(const k of relatives(a).concat(Z.ppl))if(n<4&&!k.in&&!k.ac&&!k.held&&!k.jail&&k.job!=='leave'&&k.age>5&&!(k.rf||k.boat)&&Math.hypot(k.x-a.x,k.y-a.y)<60){k.obj=null;go(k,a.x+Math.cos(n*1.7+a.id)*3.4,a.y+Math.sin(n*1.7+a.id)*3.4,3.5);k.job='mourn';n++}}sfx('muerte');
  if(!Z.cem){const s=freeSlot('cem');Z.cem=s?{x:s.x,y:s.y}:{x:PX+60,y:PY+40};clearTrees(Z.cem.x,Z.cem.y,'cem')}
  const n=Z.graves.length%18,gx2=Z.cem.x-12+(n%6)*5,gy=Z.cem.y-13+((n/6|0))*6;
  if(a.boat)boatOff(a);inherit(a);const lid_=!!(Z.gov&&(Z.gov.l===a.id||Z.gov.m===a.id)),fam_=relatives(a).map(k=>k.id);if(Z.graves.length>=18)Z.graves.shift();Z.graves.push({x:gx2,y:gy,name:a.name+' '+a.fam,age:a.age,cause,e:Z.e,fl:Math.random()<.5,bio:a.bio.slice(0,6),id:a.id,par:a.par,pt:a.partner,a0:{...a,obj:null,bub:null,emo:null,path:null,boat:null,_r:undefined}});if(Z.graves.length>9)delete Z.graves[Z.graves.length-10].a0;
@@ -138,12 +138,12 @@ function lifeYear(w,c){
   if(f.want||(Z.ppl.length<Z.target+2&&Math.random()<.25))birth(c,f)}
  if(Z.ppl.length<Z.target-4){const fam=nm(2),side=Math.random()<.5,x=side?2:SW-2,y=RY+3;
   const a=mkP(c,{sex:'m',fam,age:22+(Math.random()*15|0),x,y}),b=mkP(c,{sex:'f',fam:nm(2),age:20+(Math.random()*15|0),x,y:y+2});
-  a.home=b.home=Math.random()*99|0;Z.ppl.push(a,b);pairUp(a,b);a.bub={t:'¡Llegamos a vivir aquí!',l:3.5};bio(a,`llegó a ${Z.city.n} desde lejos`);bio(b,`llegó a ${Z.city.n} desde lejos`)}
+  a.home=b.home=Math.random()*99|0;Z.ppl.push(a,b);pairUp(a,b);entraPor(a,side?-1:1,0);entraPor(b,side?-1:1,1);a.bub={t:'¡Llegamos a vivir aquí!',l:3.5};bio(a,`llegó a ${Z.city.n} desde lejos`);bio(b,`llegó a ${Z.city.n} desde lejos`)}
  if(Z.ppl.length>Z.target+8){const a=pick(Z.ppl.filter(x=>x.age>=16&&x!==selP&&!x.jail));if(a){a.job='leave';a.bub={t:'Me voy a buscar suerte lejos',l:3};go(a,exitX(a),RY+3,0)}}
  socialYear(w,c);profYear(w,c);econYear(w,c);farmYear(w,c);faithYear(w,c);legYear(w,c)}
 // ---- comportamiento ----
 function think(a,c){
- if(a.held||a.job==='leave')return;if(a.boat)boatOff(a);a.gi=0;a.dk=0;a.jl=null;a.look=null;a.hdm=0;a.par2=0;
+ if(a.held)return;if(a.job==='leave'){a.sal=null;a.st='walk';return}if(a.boat)boatOff(a);a.gi=0;a.dk=0;a.jl=null;a.look=null;a.hdm=0;a.par2=0;
  const e=Z.e,old=a.age>Z.lifespan-12;a.obj=null;
  if(a.jail){const j=Z.bld.find(b=>b.ty==='jail'&&b.prog>=1);a.job='jailed';go(a,j?j.x:PX+80,j?j.y+1:PY,999);return}
  if(a.doom){a.job='doomed';Z.ppl.filter(g=>g.role==='guardia'&&!g.in).forEach(g=>{g.job='defend';go(g,PX+8,PY-6,3)});go(a,PX,PY-6,1.5);return}
@@ -220,7 +220,8 @@ function think(a,c){
   else if(a.crush!=null&&rnd()<.3){const o=byId(a.crush);if(o){emo(a,'heart');a.bub={t:`Ojalá ${o.name} me mire…`,l:3}}}}}
 function finish(a,c,w){
  const j=a.job,o=a.obj;a.in=0;
- if(j==='leave'){const i=Z.ppl.indexOf(a);if(i>=0)Z.ppl.splice(i,1);if(selP===a)selP=null;if(Z.gov&&Z.gov.l===a.id)Z.gov.l=null;return}
+ if(j==='llega'){if(a.ent&&a.ent.length){const q=a.ent.shift();go(a,q[0],q[1],.05);a.job='llega'}else{a.ent=null;a.job=null;a.st='idle'}return}
+ if(j==='leave'){if(irseSigue(a))return;const i=Z.ppl.indexOf(a);if(i>=0)Z.ppl.splice(i,1);if(selP===a)selP=null;if(Z.gov&&Z.gov.l===a.id)Z.gov.l=null;return}
  if(j==='doomed'){die(a,a.doom);return}
  if(civicFinish(a,c,w))return;if(legFin(a,c))return;
  if(vidaFin(a,c,w))return;
@@ -261,7 +262,7 @@ function upd(a,dt,c,w){
  if(a.forceT>0)a.forceT-=dt;if(a.rT>0&&(a.rT-=dt)<=0)a.bub={t:a.rTxt,l:2.6};if(a.bub&&(a.bub.l-=dt)<=0)a.bub=null;if(a.emo&&(a.emo.l-=dt)<=0)a.emo=null;if(a.bless>0)a.bless-=dt;
  if(a.held)return;if(a.ac){actoUpd(a,dt);return}if((Z.fl||a.rf||a.tc)&&flPers(a,dt,c,w))return;
  if(a.st==='idle')return think(a,c);
- if(a.st==='walk'){
+ if(a.st==='walk'){if(a.job==='leave'&&!a.sal)irsePrep(a);
   if((a.job==='hunt'||a.job==='fightA')&&a.obj&&Z.an.includes(a.obj)){const o=a.obj;a.tx=o.x;a.ty=o.y;if(!o.dead&&Math.hypot(o.x-a.x,o.y-a.y)<rangeOf(c)){a.st='work';a.t=.4;a.dir=o.x<a.x?-1:1;return}}
   if((a.job==='stalk'||a.job==='help')&&a.obj){a.tx=a.obj.x-(a.job==='help'?4:0);a.ty=a.obj.y}
   if(a.job==='curar'&&a.obj){a.tx=a.obj.x+3;a.ty=a.obj.y}if((a.job==='date'||a.job==='fight'||a.job==='chat')&&a.obj){a.tx=a.obj.x+(a.x<a.obj.x?-5:5);a.ty=a.obj.y}
@@ -270,7 +271,7 @@ function upd(a,dt,c,w){
   a.run=spd>=15;if(!wp&&d<=sp+.6){a.x=a.tx;a.y=a.ty;a.st='work';a.t=a.wt*(a.sks&&a.sks[a.job]?1-Math.min(.35,a.sks[a.job]*.015):1);vidaArr(a);if(a.gi||a.job==='sleep'||a.job==='study'||a.job==='factory'||a.job==='jailed'||a.job==='shelter'||(a.job==='warm'&&Math.hypot(a.x-PX+10,a.y-PY-2)>20))a.in=1;
    if(a.job==='chat'&&a.obj&&Z.ppl.includes(a.obj)){const o=a.obj;if(!o.in&&!o.jail&&(o.st!=='work'||['wander','rest','play','trade','art'].includes(o.job))){o.st='work';o.job='chat';o.obj=a;o.t=a.wt+.5;o.dir=o.x<a.x?1:-1;a.dir=-o.dir;a.bub={t:gossip(a,o,c),l:3};o.rTxt=gossipReply(o,a);o.rT=1.6;a.amig=a.amig||[];o.amig=o.amig||[];if(!a.foes.includes(o.id)&&!o.foes.includes(a.id)&&rnd()<.45&&!a.amig.includes(o.id)&&a.amig.length<6){a.amig.push(o.id);if(!o.amig.includes(a.id))o.amig.push(a.id);a.mood+=.15;o.mood+=.15;if(rnd()<.4)bio(a,`se hizo amig${gx(a,'o','a')} de ${o.name}`)}}else a.t=0}if(a.job==='leave')finish(a,c,w);
    if(a.job==='fight'&&a.obj){const v=a.obj;v.st='work';v.job='fight';v.obj=a;v.t=a.wt+.2;v.dir=v.x<a.x?1:-1;a.dir=-v.dir;a.bub={t:pick([`¡${v.name}, te voy a enseñar!`,'¡Ya me cansaste!','¡Pelea conmigo!']),l:2};v.bub={t:pick(['¡Atrevete!','¿¡Qué te pasa!?','¡Socorro!']),l:2};emo(a,'anger');emo(v,'anger')}}
-  else{a.x+=dx/d*sp;a.y+=dy/d*sp;if(Math.abs(dx)>.3)a.dir=dx<0?-1:1;a.ft+=dt;if(a.ft>.14){a.ft=0;a.fr^=1}}
+  else{muev(a,dx/d,dy/d,sp);if(Math.abs(dx)>.3)a.dir=dx<0?-1:1;a.ft+=dt;if(a.ft>.14){a.ft=0;a.fr^=1}}
   return}
  if(a.job==='jailed')return;
  if(a.job==='sleep'||a.job==='fire'){if(Z.dark<.2){a.in=0;a.st='idle'}else if(a.job==='fire'&&rnd()<dt*.05)a.bub={t:pick(['…y entonces el venado corrió','Dicen que alguien nos cuida','Mañana va a llover','¿Vieron las estrellas?',`Gloria a ${S.god}`,'¿Supieron lo que pasó con los vecinos?']),l:3};if(a.job==='fire'&&rnd()<dt*.04){const o=pick(Z.ppl.filter(x=>x!==a&&x.job==='fire'&&!a.foes.includes(x.id)));a.amig=a.amig||[];if(o&&!a.amig.includes(o.id)&&a.amig.length<6){o.amig=o.amig||[];a.amig.push(o.id);if(!o.amig.includes(a.id))o.amig.push(a.id);a.mood+=.15;o.mood+=.15}}return}

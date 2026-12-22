@@ -16,7 +16,7 @@ const cellK=(w,i)=>{const l=w.ub[i],e=w.ue[i],h=hsh(i,21);if(l>=3&&h<.055)return
 const cellN=(w,i)=>{const l=w.ub[i];return l?cellK(w,i)?0:l===1?2:Math.round(URBP[l]*(.72+hsh(i,3)*.56)):0};
 const canUrb=(w,j)=>{const t=w.terr[j];return t>=2&&t!==7&&t!==9};
 // ¿el centro de esta casilla cae dentro del casco de alguna ciudad?
-const cascoOf=(w,j)=>{const x=j%W,y=j/W|0;for(const c of w.civs)if(c.alive)for(const q of c.cities)if(Math.abs(q.i%W-x)<=2&&Math.abs((q.i/W|0)-y)<=1)return q;return null};
+const cascoOf=(w,j)=>{const x=j%W,y=j/W|0;for(const c of w.civs)if(c.alive)for(const q of c.cities)if(Math.abs(q.i%W-x)<=2&&y-(q.i/W|0)>=-1&&y-(q.i/W|0)<=2)return q;return null};
 function urbInit(w){if(w.ub&&w.ub.length===N)return;w.ub=new Uint8Array(N);w.ue=new Uint8Array(N);for(const c of w.civs)if(c.alive&&c.cities.length)for(let k=0;k<90;k++)if(!urbGrow(w,c,null,1))break;w.uv=(w.uv||0)+1;w._hb=null}
 // cuánto quiere crecer un pueblo
 function urbWant(w,c){const e=era(c),n=c.t.length,f=clamp(c.pop/Math.max(1,c.cap),.35,1);return{u:Math.min(n,Math.max(URBF[e]*f,(c.ux||0)*(e>=1?1:.2))*n+(e>=1?c.cities.length*(1+e*.8):0)),f:has(c,6)?CAMF[e]*n:0}}
@@ -27,7 +27,9 @@ function urbGrow(w,c,L,fast){const e=era(c);if(e<1&&!c.ux)return 0;if(!L){L=[];f
    if(lv===1){if(U[j])continue;U[j]=1}else{if(U[j]>1)continue;const d=near(j);if(d>3&&Math.random()>1.25/(1+d*d*.004*(e>=7?.3:1)))continue;if(U[j]===1)nf--;U[j]=2;w.ue[j]=e;urb.push(j)}n--;ch++}};
  grow(W0.u,nu,2,.03);
  // el casco: el centro de cada ciudad siempre está construido
- if(e>=2)for(const q of c.cities){const n=fast?6:Math.random()<.3?1:0;for(let k=0;k<n;k++){const x=q.i%W+(Math.random()*5|0)-2,y=(q.i/W|0)+(Math.random()*3|0)-1,j=y*W+x;if(x<0||y<0||x>=W||y>=H||w.own[j]!==c.id||!canUrb(w,j)||U[j]>1&&U[j]>=URBL[e])continue;U[j]=Math.max(2,U[j]+(U[j]>1?1:0));w.ue[j]=e;ch++}}
+ if(e>=2)for(const q of c.cities){const n=fast?9:Math.random()<.5?1:0;for(let k=0;k<n;k++){const an=e>=4?7:5,x=q.i%W+(Math.random()*an|0)-(an>>1),y=(q.i/W|0)+(Math.random()*4|0)-1,j=y*W+x;if(x<0||y<0||x>=W||y>=H||w.own[j]!==c.id||!canUrb(w,j)||U[j]>1&&U[j]>=URBL[e])continue;U[j]=Math.max(2,U[j]+(U[j]>1?1:0));w.ue[j]=e;ch++}}
+ // los huecos que quedan rodeados de casas también se construyen
+ if(e>=2)for(let k=fast?urb.length:Math.min(5,urb.length);k>0;k--){const i=urb[Math.random()*urb.length|0];for(const j of nb(i))if(U[j]<2&&w.own[j]===c.id&&canUrb(w,j)&&nb(j).reduce((s,q)=>s+(U[q]>1||!canUrb(w,q)&&w.terr[q]>1?1:0),0)>=(e>=5?3:4)){U[j]=2;w.ue[j]=e;ch++;break}}
  // los campos rodean a la ciudad
  {const def=W0.f-nf;if(def>=1){let n=Math.ceil(fast?def*.2:Math.max(1,def*.05)),tr=0;while(n>0&&tr++<n*7+10){const s=L.length&&Math.random()<.75?L[Math.random()*L.length|0]:c.cities[Math.random()*c.cities.length|0].i,ns=nb(s),j=ns[Math.random()*ns.length|0];if(w.own[j]!==c.id||!canUrb(w,j)||U[j]||w.terr[j]===8&&Math.random()<.7||w.terr[j]===5&&Math.random()<.6)continue;U[j]=1;w.ue[j]=e;L.push(j);n--;ch++}}}
  // se densifica del centro hacia afuera y se renueva
