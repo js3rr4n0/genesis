@@ -1,5 +1,5 @@
 // Cultivos y huertas en detalle: cada planta con su forma, el suelo que cambia, el trabajo que se ve pasar y copas más redondas.
-//@exp ctF,CTD,CTL,ctW,ctEstado,ctZ,ctPlaga,ctSeca
+//@exp ctF,CTD,CTL,ctW,ctEstado,ctZ,ctPlaga,ctSeca,syncCrops,ctPaso,ctVis,ctSuelo,syncTrees
 // ---- dibujo de hojas y espigas: 16 celdas en grises. Rojo: luz · verde: lo que madura (espiga, flor) · alfa: forma ----
 const ctTex=(()=>{const n=1024,h=256,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d',{willReadFrequently:true}),r=rng(73),R=(a,b)=>a+r()*(b-a),C=(l,m=0)=>`rgb(${clamp(l|0,0,255)},${m},0)`;
  const cell=(k,f)=>{g.save();g.beginPath();g.rect((k%4)*h+3,(k>>2)*h+3,h-6,h-6);g.clip();g.translate((k%4)*h+h/2,(k>>2)*h+h-2);g.lineCap=g.lineJoin='round';f();g.restore()};
@@ -155,7 +155,7 @@ void main() {`).replace('#include <color_fragment>',`#include <color_fragment>
 const ctF=new WeakMap(),CTN=21*13,ctCel=(x,z)=>clamp(6.5-z|0,0,12)*21+clamp(x+10.5|0,0,20);
 const ctTipo=b=>{const v=bVar(b);return b.e>=7&&v<.34?2:b.e>=8&&v>.62?3:Z.biome==='colinas'?1:0}; // 0 común · 1 terrazas · 2 invernadero · 3 granja vertical
 const ctAlto=(tp,z)=>tp===1?(z>2.3?0:z>-2.3?1.15:2.3):0;
-const CTSOL={pradera:'#6f5139',bosque:'#614b38',selva:'#824a30',desierto:'#ab875e',tundra:'#5c4f45',costa:'#80694e',colinas:'#74583f'};
+const CTSOL={pradera:'#6f5139',bosque:'#614b38',selva:'#74482f',desierto:'#ab875e',tundra:'#5c4f45',costa:'#80694e',colinas:'#74583f'};
 const ctZ=new WeakMap(); // por ciudad: cuánto hace que no llueve, y la sequía o la plaga en curso
 const ctZona=z=>{let q=ctZ.get(z);if(!q)ctZ.set(z,q={s:.1,ev:0,he:0,pg:null,pt:30+Math.random()*60});return q};
 const ctSeca=(t=90)=>{ctZona(Z).ev=t},ctPlaga=b=>{ctZona(Z).pg={b,t:26}};
@@ -166,20 +166,20 @@ function ctClima(dt){const q=ctZona(Z),llu=Z.wxs?Z.wxs.rain:0,ver=Z.season===1&&
 function ctEstado(b,dt,q){const g=clamp(b.g,0,1),D=CTD[b.cr]||CTD.trigo;let F=ctF.get(b);
  if(!F){F={v:g,g0:g,cr:b.cr,pv:b.pr||null,cut:new Uint8Array(CTN),ash:new Uint8Array(CTN),na:0,nc:0,pl:g>.05?1:0,so:clamp((g-.07)/.07,0,1),mo:0,pg:0,ac:0,k:0,mq:null};ctF.set(b,F);const h=b.hs==null?3:b.hs;if(g>=.92&&h<3)for(let i=0;i<CTN;i++)if(i/CTN<(3-h)/3){F.cut[i]=1;F.nc++}}
  if(F.cr!==b.cr||F.g0>.5&&g<.12){if(F.g0>.5&&g<.12&&g!==.05)F.pv=F.cr;F.cr=b.cr;F.v=Math.min(F.v,g);F.cut.fill(0);F.nc=0;F.ac=0;F.pg=0;if(!D.per){F.pl=0;F.so=0}F.k++}
- F.g0=g;const d=g-F.v;F.v+=clamp(d,-dt*.5,dt*.045);
+ F.g0=g;const d=g-F.v;F.v+=d<0&&g>=.12&&F.v>.3?Math.max(d,-dt*.006):clamp(d,-dt*.5,dt*.045);
  if(F.v>.045&&F.pl<1){F.pl=Math.min(1,F.pl+dt*.14)}if(F.pl>=1&&F.na&&F.v<.2){F.ash.fill(0);F.na=0;F.k++}F.so=Math.max(F.so,clamp((F.v-.07)/.07,0,1));
  // lo que ya se llevaron: cada viaje completo deja al menos un tercio cortado
  const h=b.hs==null?3:b.hs;if(g>=.92&&h<3&&F.nc<CTN*(3-h)/3){let k=Math.ceil(dt*CTN*.2);for(let i=0;i<CTN&&k>0;i++)if(!F.cut[i]){F.cut[i]=1;F.nc++;k--}F.k++}
  F.mo=Math.max(0,F.mo-dt*.03);if(Z.wet>.3)F.mo=Math.max(F.mo,Z.wet*.8);
  const fl=Z.fl?floodD(b.x,b.y-4):0;if(fl>.3)F.ac=Math.min(1,F.ac+dt*.15);else if(Z.wx==='storm'&&F.v>.7)F.ac=Math.min(.45,F.ac+dt*.012);else F.ac=Math.max(0,F.ac-dt*.008);
- F.pg=clamp(F.pg+(q.pg&&q.pg.b===b?dt*.05:-dt*.004),0,1);const rie=b.e>=6?.18:b.e>=3?.5:b.e>=1?.75:1;F.se=clamp(q.s*(q.ev>0?Math.max(.35,rie):rie)-F.mo*.7,0,1);
+ F.pg=clamp(F.pg+(q.pg&&q.pg.b===b?dt*.05:-dt*.004),0,1);const rie=b.e>=6?.18:b.e>=3?.5:b.e>=1?.75:1;F.se=clamp(q.s*(q.ev>0?Math.max(.62,rie):rie)-F.mo*.7,0,1);
  // el trigo maduro es yesca: el fuego del pasto entra y lo recorre
  if(Z.fuel&&Z.fg){const sec=!D.per&&F.v>.7&&F.nc<CTN*.8;if(Z.fireN||sec!==!!F.fu)for(let j=0;j<2;j++)for(let i=0;i<4;i++){const k=cellOf(b.x-9+i*6|0,b.y-9+j*6|0);if(k<0)continue;if(sec&&Z.fg[k]<=0&&Z.burnt[k]<=0)Z.fuel[k]=Math.max(Z.fuel[k],.9);else if(!sec&&F.fu)Z.fuel[k]=Math.min(Z.fuel[k],FUEL[Z.cell[k]]||0)}F.fu=sec;
   if(Z.fireN&&F.v>.12)for(let i=0;i<CTN;i++){if(F.ash[i])continue;const k=cellOf(b.x-10+i%21|0,b.y-6+6-(i/21|0)|0);if(k>=0&&Z.fg[k]>.16+((i*37)%10)*.05){F.ash[i]=1;F.na++;F.k++}}}
  return F}
 // ---- plantas ----
 const _cl=[0,0,0],_cf=[0,0,0],ctMix=(o,a,b,t)=>{o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o};
-const CTVE='#5f9a34',CTPA='#b99c62',CTNE=[.03,.027,.025],CTHE=[.5,.58,.62],CTSE=lin('#b8963f'),CTVF=lin('#8fb45a');
+const CTVE='#5f9a34',CTPA='#a98d5a',CTNE=[.03,.027,.025],CTHE=[.5,.58,.62],CTSE=lin('#b8963f'),CTVF=lin('#8fb45a');
 function ctPlantas(b,F,lo){const D=CTD[b.cr]||CTD.trigo,C=cropOf(b),esp=D.e!=null,tp=F.tp,v=F.v,X=X3(b.x),Y=(b._y==null?groundH(b.x,b.y-6):b._y)+.2,ZZ=Z3(b.y-6),e=b.e,agua=b.cr==='arroz';
  const z0=tp===3?-.4:-6.1,z1=6.1,x1=9.7,nac=!D.per&&v<.2,NX=nac||esp?(lo?13:19):D.nx,NZ0=nac||esp?(lo?8:12):D.nz,NZ=Math.max(1,Math.round(NZ0*(z1-z0)/12.2)),dx=x1*2/NX,dz=(z1-z0)/NZ;
  const viejo=D.per?(b.nc>0||b.hv>0?1:.42+.58*clamp(v*1.1,0,1)):1,cre=D.per?viejo:.3+.7*sst(.14,.84,v),rp=sst(.58,.94,v),flor=D.fl&&v>.2&&v<.52?Math.sin((v-.2)/.32*3.1416):0,hj=D.per&&U.uLeaf.value<.35&&(b.cr==='manzana'||b.cr==='vid')?0:1;
@@ -194,7 +194,7 @@ function ctPlantas(b,F,lo){const D=CTD[b.cr]||CTD.trigo,C=cropOf(b),esp=D.e!=nul
   const d=clamp(se*1.25-h*.35,0,1),ac=F.ac>0?clamp(F.ac*1.7-h2*.8,0,1):0,lx=(h-.5)*.12+ac*(1.5+h*.5)+d*(h2-.5)*.5,lz=(h2-.5)*.12+ac*(h-.2)*.9;
   let r=nac?0:D.flg?sst(.32,.5,v)*(.9+h*.2):sst(.5,.86,v)*(.86+h*.24);if(cor)r=0;let cel=-1,s=1,sy=1;
   if(nac){const t=clamp((v-.05)/.15,0,1);s=.42+.4*t;sy=(.13+.3*t)*(.8+h*.4);cel=7;ctMix(_cl,ver,LC('#a4cf5a'),.55-.3*t)}
-  else{const q=cre*(.9+h*.2)*(1-pg*.25)*(tp===2&&D.cast?.78:1);s=(esp?.62+.4*cre:D.per?q:.55*cre+.45*q)*(esp&&!lo?1:1);sy=(esp?D.sy:1)*q*(1-.16*d)*(1-ac*.45);if(esp)cel=D.e;ctMix(_cl,ver,mad,D.per?.35+.3*h:rp*(.86+h*.14))}
+  else{const q=cre*(.9+h*.2)*(1-pg*.25)*(tp===2&&D.cast?.78:1);s=(esp?.62+.4*cre:D.per?q:.34+.36*cre+.3*q);sy=(esp?D.sy:1)*q*(1-.16*d)*(1-ac*.45);if(esp)cel=D.e;ctMix(_cl,ver,mad,D.per?.35+.3*h:rp*(.86+h*.14))}
   const b1=.86+h*.26;ctMix(_cl,_cl,CTSE,d*.8);if(he>.05&&!D.per)ctMix(_cl,_cl,CTHE,he*(.28+h2*.3));if(pg>.05)ctMix(_cl,_cl,CTSE,pg*.4);_cl[0]*=b1;_cl[1]*=b1;_cl[2]*=b1;
   if(flor){ctMix(_cf,LC(D.fl),fr,0);r=flor*.85}else{ctMix(_cf,CTVF,fr,D.flg?1:sst(.6,.92,v+h*.06));ctMix(_cf,_cf,CTSE,d*.5)}if(!hj)r=0;
   L.put(X+x,Y+hy-(agua?.02:0),ZZ+z,b.cr==='vid'&&!nac?0:b.cr==='girasol'&&!nac?(h-.5)*.7:h*6.283,s,sy,lx,lz,_cl,_cf,r,cel,fx)}}
@@ -202,8 +202,8 @@ const CTNU={};Object.keys(CROPS).forEach((k,i)=>CTNU[k]=i+1);
 let ctT=9,ctSg=0;const _cv=[],ctVis=[];
 syncCrops=function(rd){ctT+=rd;if(ctT<.2)return;const dt=Math.min(.5,ctT);ctT=0;AGUAS.length=0;const md=Q.lod?clamp(Q.lod*1.15,80,170):0,cp=camera.position,sm=speed?smul():0;let sg=Q.lod*7+(ctSuelo.count|0)*0;ctVis.length=0;
  _fr.setFromProjectionMatrix(_mv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- for(const z of nearZ(420)){if(z.ghost)continue;Z=z;const q=z.live?ctClima(dt*sm):ctZona(z);let i=0;for(const b of z.bld){if(b.ty!=='field'||b.prog<1)continue;i++;const F=ctEstado(b,dt*Math.min(sm,4),q);F.he=q.he;F.tp=ctTipo(b);const y=b._y==null?(b._y=slotY(b)):b._y;_sp.center.set(X3(b.x),y+3,Z3(b.y-6));_sp.radius=15;if(!_fr.intersectsSphere(_sp))continue;const dd=Math.hypot(_sp.center.x-cp.x,_sp.center.y-cp.y,_sp.center.z-cp.z),lj=dd>620?2:dd>md?1:0;
-   sg=(sg*31+(b.x*17+b.y*91+z.ci*7|0)+lj*3+(F.v*70|0)*13+F.k*5+(F.pl*26|0)*11+(F.so*13|0)*17+(F.se*12|0)*19+(F.he*8|0)*23+(F.pg*12|0)*29+(F.ac*10|0)*37+(F.mo*10|0)*41+b.e*43+(b.nc||0)*47+CTNU[b.cr]*7919+(U.uLeaf.value<.35?1:0)*53)|0;ctVis.push(b,F,lj,z)}}
+ for(const z of nearZ(420)){if(z.ghost)continue;Z=z;const q=z.live?ctClima(dt*sm):ctZona(z);let i=0;for(const b of z.bld){if(b.ty!=='field'||b.prog<1)continue;i++;const F=ctEstado(b,dt*Math.min(sm,4),q);F.he=q.he;F.tp=ctTipo(b);const y=b._y==null?(b._y=slotY(b)):b._y;_sp.center.set(X3(b.x),y+3,Z3(b.y-6));_sp.radius=15;if(!_fr.intersectsSphere(_sp))continue;const dd=Math.hypot(_sp.center.x-cp.x,_sp.center.y-cp.y,_sp.center.z-cp.z),lj=dd>440?2:dd>md?1:0,fi=lj?24:70;
+   sg=(sg*31+(b.x*17+b.y*91+z.ci*7|0)+lj*3+(F.v*fi|0)*13+F.k*5+(F.pl*26|0)*11+(F.so*13|0)*17+(F.se*12|0)*19+(F.he*8|0)*23+(F.pg*12|0)*29+(F.ac*10|0)*37+(F.mo*10|0)*41+b.e*43+(b.nc||0)*47+CTNU[b.cr]*7919+(U.uLeaf.value<.35?1:0)*53)|0;ctVis.push(b,F,lj,z)}}
  if(sg===ctSg){Z=ACT();return}ctSg=sg;for(const k in CTL)CTL[k].n=0;const A=ctSuelo.geometry.attributes;let m=0;
  for(let i=0;i<ctVis.length;i+=4){const b=ctVis[i],F=ctVis[i+1],lj=ctVis[i+2];Z=ctVis[i+3];if(m>=60)break;const D=CTD[b.cr]||CTD.trigo,C=cropOf(b);if(lj<2)ctPlantas(b,F,lj===1);
   _m.makeTranslation(X3(b.x),b._y,Z3(b.y-6));ctSuelo.setMatrixAt(m,_m);ctSuelo.setColorAt(m,_cg.set(CTSOL[Z.biome]||CTSOL.pradera));A.iS.setXYZW(m,D.per&&b.cr!=='vid'&&b.cr!=='te'?1:F.pl,Math.min(1,F.mo),F.se,F.na/CTN);A.iG.setXYZW(m,b.cr==='arroz'&&F.v>.06?1:D.cast?2:0,lj===2?sst(.12,.7,F.v)*.9:0,F.tp===1?1.15:0,F.v<.06?1:0);
@@ -219,7 +219,7 @@ function ctCampo(K,e,tp){const B=(x,y,z,w,h,d,c,o)=>K.box(x,y,z,w,h,d,c,o),mad=[
  else if(e<8){for(let i=0;i<=6;i++)B(-10.8+i*3.6,-.2,-7.4,.2,2.4,.2,'#8f8a80');for(const y of[.7,1.35,2])B(0,y,-7.4,21.6,.05,.05,'#aab0b4');for(const s of[-1,1]){for(let i=1;i<=3;i++)B(s*10.85,-.2,-7.4+i*3.4,.2,2.3,.2,'#8f8a80');for(const y of[.7,1.35,2])B(s*10.85,y,-2.3,.05,.05,10.2,'#aab0b4')}}
  else for(const s of[-1,1])for(const z of[-7,0,6.6]){B(s*10.8,-.2,z,.26,1.7,.26,'#e6ecef');B(s*10.8,1.5,z,.3,.2,.3,'#7fe8ff',{em:2})}
  // acequia al frente, con su compuerta
- if(e>=1&&e<6){const c=e<3?'#96734c':'#938b7e';K.jit=.14;for(let i=0;i<9;i++)for(const s of[-1,1])B(-9.3+i*2.33,-.1,7.55+s*.62,2.3,.5,.34,c);K.jit=0;K.quad([-10.5,.27,8.05],[10.5,.27,8.05],[10.5,.27,7.05],[-10.5,.27,7.05],'#2f6274',0,.8);B(10.6,-.1,7.55,.3,1.5,1.5,mad[0]);B(10.6,1.4,7.55,.36,.2,1.9,mad[1])}
+ if(e>=1&&e<6){const c=e<3?'#96734c':'#938b7e';K.jit=.14;for(let i=0;i<9;i++)for(const s of[-1,1])B(-9.3+i*2.33,-.1,7.55+s*.62,2.3,.5,.34,c);K.jit=0;K.quad([-10.5,.27,8.05],[10.5,.27,8.05],[10.5,.27,7.05],[-10.5,.27,7.05],'#3c5a5c',0,.5);B(10.6,-.1,7.55,.3,1.5,1.5,mad[0]);B(10.6,1.4,7.55,.36,.2,1.9,mad[1])}
  // espantapájaros
  if(e<7&&tp===0){const x=8.7,z=-5.9,rp=['#8a6a48','#b0603a','#4f6d8a','#7a4a6a','#a5503a','#4f7a5a','#3f5f8a'][e];K.cyl(x,0,z,.16,5.6,5,mad[0]);B(x,3.75,z,4.6,.22,.22,mad[1]);B(x,2.3,z,1.7,1.9,.85,rp,{tw:.86});for(const s of[-1,1]){B(x+s*1.35,3.4,z,1.5,.7,.6,rp);for(let i=0;i<4;i++)K.cyl(x+s*2.15,3.7,z,.05,.03,3,'#e0bf62'),K.cyl(x+s*2.1,3.65+i*.06,z,.07,.5,3,'#e0bf62',{lx:s*.35,lz:(i-1.5)*.2,r2:.02})}for(let i=0;i<6;i++)K.cyl(x-.6+i*.24,1.75,z+(i%2)*.2,.08,.65,3,'#d8b65a');B(x-.3,2.7,z+.45,.5,.5,.06,'#e0c89a');K.blob(x,4.75,z,.66,.72,.62,'#e6c98a',1,.02);K.cyl(x,5.15,z,1.25,.13,10,'#cda24e');K.cyl(x,5.25,z,.68,.75,9,'#d8b05a',{r2:.42});K.cyl(x,5.25,z,.71,.18,9,'#a8432e',{nc:1});for(const s of[-1,1])K.blob(x+s*.24,4.82,z+.58,.09,.12,.06,'#2a1c14',0,0)}
  const X=-11.9;
@@ -270,7 +270,7 @@ function ctPaso(rd,c){const sd=rd*Math.min(speed?smul():0,4),e=Z.e,t=U.uT.value,
   if(s.yu&&s.go===1&&cer){const d=s.d,y=(b._y||0)+.2+fh;add3('ctArado',X3(b.x)+x+d*1.7,y,Z3(b.y-6)+z,d>0?0:3.1416,.95);const q=F.ox||(F.ox={k:ctBuey[Z.biome]||'cow',x:0,y:0,st:'walk',ph:bVar(b),sx:'m',g:1,hd:0});if(typeof faDib==='function'&&AN[q.k]){q.x=a.x+d*6.1;q.y=a.y;faDib(q,rd)}}}
  if(cam.dist>300)return;const dia=U.uNight.value<.6,q=ctZona(Z);
  for(const b of Z.bld){if(b.ty!=='field'||b.prog<1)continue;const F=ctF.get(b);if(!F)continue;const D=CTD[b.cr]||CTD.trigo,X=X3(b.x),Y=(b._y||0)+.2,W=Z3(b.y-6);if(Math.hypot(X-cam.x,W-cam.y)>cam.dist+60)continue;
-  if(F.tp===2&&PI_.invG&&conAire(Z.w)){add3('invF',X,b._y,W-.6);add3('invG',X,b._y,W-.6)}
+  if(F.tp===2&&PI_.invG&&(!PLA(Z.w)||conAire(Z.w))){add3('invF',X,b._y,W-.6);add3('invG',X,b._y,W-.6)}
   // máquinas: del 7 en adelante el tractor ara, siembra y cosecha; al final, un robot
   if(e>=6&&!D.per&&(D.e!=null||D.maq)){const M=F.mq||(F.mq={x:-7,z:9,l:-1,d:1,h:0,a:0}),ph=ctFase(b,F);let on=b.wk>0;for(const s of ctW.values())if(s.b===b&&s.mq)on=1;on=on&&(ph==='ara'||ph==='siembra'||ph==='cosecha'||F.pl<1&&F.v<.2);
    const ir=(tx,tz,v)=>{const dx=tx-M.x,dz=tz-M.z,d=Math.hypot(dx,dz),m=v*sd;if(d>.2){const th=Math.atan2(-dz,dx);M.h+=Math.atan2(Math.sin(th-M.h),Math.cos(th-M.h))*Math.min(1,rd*7)}if(d<=m||d<.05){M.x=tx;M.z=tz;return true}M.x+=dx/d*m;M.z+=dz/d*m;return false};
@@ -285,7 +285,7 @@ function ctPaso(rd,c){const sd=rd*Math.min(speed?smul():0,4),e=Z.e,t=U.uT.value,
   if(!cer||!sd)continue;
   // aspersores
   if(e>=6&&F.tp!==2&&F.tp!==1&&F.v>.1&&F.v<.62&&dia&&Z.wxs.rain<.2&&((t*.035+b.x*.13)%1)<.42){F.mo=Math.min(.75,F.mo+sd*.1);for(const x of[-5,5])for(const z of F.tp===3?[3]:[2.62,-2.62])if(rnd()<rd*22){const a=t*1.9+x+z;ctPol(b,x,z,e>=8?1.9:2.4,Math.cos(a)*nz(9,13),Math.sin(a)*nz(8,11),nz(-9,-6),.75,'#bfe6f4',.45,22)}}
-  if(q.pg&&q.pg.b===b)for(let i=0;i<2;i++)if(rnd()<rd*26)ctPol(b,nz(-9,9),nz(-6,6),nz(1.5,6),nz(-16,16),nz(-12,12),nz(-3,3),nz(.5,1),i?'#5a5a22':'#7a6a2a',.62,0)}
+  if(q.pg&&q.pg.b===b)for(let i=0;i<2;i++)if(rnd()<rd*34)ctPol(b,nz(-9,9),nz(-6,6),nz(1.5,6),nz(-16,16),nz(-12,12),nz(-3,3),nz(.6,1.1),i?'#3e3f16':'#5c4c1c',1,0)}
  // en otoño caen hojas de los árboles
  if(U.uAut.value>.3&&U.uLeaf.value>.3&&cam.dist<200&&sd&&Z.trees&&Z.trees.length&&rnd()<rd*9)for(let i=0;i<6;i++){const tr=Z.trees[Math.random()*Z.trees.length|0];if(tr.k!=='oak'&&tr.k!=='bush'||!(tr.hp>0)||Math.hypot(X3(tr.x)-cam.x,Z3(tr.y)-cam.y)>cam.dist*.9+20)continue;Z.parts.push({x:tr.x+nz(-3,3),y:tr.y+nz(-3,3),h:nz(4,8),vx:Z.wind.x*nz(2,5),vz:Z.wind.y*nz(2,5)+nz(-1.5,1.5),vy:nz(.5,1.5),l:nz(2,3.4),c:['#c8642a','#d89a34','#b84a24','#c9a83c'][i%4],s:.62,g:.6,cf:1});break}}
 {const v0=vidaZone;vidaZone=function(rd,c){CTFX.length=0;if(Z.e>=6)for(const b of Z.bld)if(b.ty==='field'&&b.wk>0){CTFX.push(b,b.wk);b.wk=0}v0(rd,c);for(let i=0;i<CTFX.length;i+=2)CTFX[i].wk=CTFX[i+1];try{ctPaso(rd,c)}catch(er){if(!ctPaso.er){ctPaso.er=1;console.error(er)}}}}
