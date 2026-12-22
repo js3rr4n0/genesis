@@ -38,5 +38,5 @@ function start(d){
  if(!s){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.worlds&&v.worlds.length)s=v}catch(e){}}
  try{if(s)load(s);else newWorld()}catch(e){console.error(e);S={worlds:[],cur:0,god:'el Creador',inbox:[],sc:{},goals:{}};newWorld()}
  textSize();setQuality();uiSpeed();uiNav();gc.dist=60;showTitle();ready=true;requestAnimationFrame(frame);setInterval(()=>{if(!document.hidden)save()},20000);
- window.claude?.hot?.snapshot(()=>{if(Z&&view==='scene')snapZ();return ser()});if(hot)hideTitle()}
+ window.claude?.hot?.snapshot(()=>{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);return ser()});if(hot)hideTitle()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

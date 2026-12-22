@@ -19,7 +19,7 @@ const zones=new Map();
 let bgSim=false; // true mientras se simula una ciudad que no es la que estás mirando
 const zKey=(w,ci)=>w.seed+':'+ci;
 function cityPop(c,city){if(!c.cities.length)return c.pop;return c.pop*(city===c.cities[0]?2:1)/(c.cities.length+1)}
-function snapOf(w,c,ci){const sc=S.sc||{},k=zKey(w,ci);if(sc[k])return sc[k];const old=Object.keys(sc).find(q=>{const p=q.split(':');return p.length===3&&+p[0]===w.seed&&+p[2]===ci});if(!old)return null;const v=sc[old];delete sc[old];sc[k]=v;return v}
+function snapOf(w,c,ci){const sc=S.sc||{},k=zKey(w,ci);if(sc[k])return JSON.parse(JSON.stringify(sc[k]));const old=Object.keys(sc).find(q=>{const p=q.split(':');return p.length===3&&+p[0]===w.seed&&+p[2]===ci});if(!old)return null;const v=sc[old];delete sc[old];sc[k]=v;return JSON.parse(JSON.stringify(v))}
 function mkZone(w,c,city){fieldUse(w);if(!w.st.includes(city.i))addSite(w,city.i);
  const st=FW.sites.get(city.i),o=w.terr[city.i],base=o===7?6:o===9?8:o<2?2:o,prev=Z;
  Z={key:zKey(w,city.i),w,cid:c.id,ci:city.i,city,st,ox:st.cx-PX,oy:st.cy-PY-2,TP:null,DP:null,cell:null,trees:[],slots:siteSlots(st).map(q=>({...q,u:0})),bld:[],ppl:[],an:[],parts:[],veh:[],boats:[],shore:[],waves:[],

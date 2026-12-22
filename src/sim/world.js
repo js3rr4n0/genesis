@@ -39,8 +39,9 @@ function load(d){S={cur:Math.max(0,Math.min(d.cur|0,d.worlds.length-1)),god:d.go
   w.civs.forEach(c=>{c.words=c.words||[];c.harm=c.harm||0;c.trans=c.trans||0});
   terrain(w);trdCalc(w);return w})};for(const w of S.worlds)urbInit(w)}
 let saveBad=0;
-function save(){try{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);localStorage.setItem(KEY,JSON.stringify(ser()));saveBad=0;return true}
+const serTxt=()=>{const d=ser();try{return JSON.stringify(d)}catch(e){const st=['obj','tgt','path','_m'];return JSON.stringify(d,(k,v)=>st.includes(k)?undefined:v)}};
+function save(){try{if(view==='scene')for(const z of zones.values())if(z.live)snapZ(z);localStorage.setItem(KEY,serTxt());saveBad=0;return true}
  catch(e){ // sin espacio: conservar solo la ciudad más reciente
-  try{const ks=Object.keys(S.sc||{}).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(1).forEach(k=>delete S.sc[k]);localStorage.setItem(KEY,JSON.stringify(ser()));return true}catch(e2){saveBad=1;return false}}}
+  try{const ks=Object.keys(S.sc||{}).sort((a,b)=>S.sc[b].ts-S.sc[a].ts);ks.slice(1).forEach(k=>delete S.sc[k]);localStorage.setItem(KEY,serTxt());return true}catch(e2){saveBad=1;return false}}}
 const cw=()=>S.worlds[S.cur];
 const $=id=>document.getElementById(id);
