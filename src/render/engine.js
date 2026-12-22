@@ -19,7 +19,7 @@ const noiseTex=(()=>{const n=256,d=new Uint8Array(n*n*4),r=rng(77);
  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t})();
 
 // uniformes globales
-const U={uT:{value:0},uNoise:{value:noiseTex},uSnow:{value:0},uWet:{value:0},uAut:{value:0},uLeaf:{value:1},uDry:{value:0},uNight:{value:0},uWind:{value:new THREE.Vector2(1,.2)},uWindP:{value:1},
+const U={uT:{value:0},uNoise:{value:noiseTex},uSnow:{value:0},uWet:{value:0},uAut:{value:0},uLeaf:{value:1},uDry:{value:0},uNight:{value:0},uLuz:{value:1},uWind:{value:new THREE.Vector2(1,.2)},uWindP:{value:1},
  uSunD:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uSkyC:{value:new THREE.Color(.4,.6,.9)},uHorC:{value:new THREE.Color(.7,.8,.9)},
  uLay:{value:0},uHT:{value:null},uCol:{value:null},uSt:{value:null},uStC:{value:new THREE.Vector2()},uPl:{value:Array.from({length:6},()=>new THREE.Vector3(1e6,1e6,0))},uId:{value:null},uTint:{value:null},uTB:{value:0},uSelC:{value:-1},uEra:{value:0},uIce:{value:0},uRain:{value:0},uCloud:{value:.5},uGC:{value:new THREE.Vector3()},uFlash:{value:0},uFoc:{value:new THREE.Vector3()},uCut:{value:new THREE.Vector2(8,.84)},uUb:{value:null},uCT:{value:0},uOut:{value:.5},uBig:{value:1},uFA:{value:new THREE.Vector4(0,0,-99,300)},uFB:{value:new THREE.Vector4(1,0,0,10)},uFC:{value:0},uPT:{value:new THREE.Vector4(1,1,1,0)},uPS:{value:new THREE.Vector4(0,0,0,0)},uEst:{value:new THREE.Vector4(0,1,0,0)},uTr:{value:0}};
 // nivel del agua de una inundación en cada punto del mundo
@@ -27,7 +27,7 @@ const FL_G=`uniform vec4 uFA,uFB;uniform float uFC;float flL(vec2 g){if(uFA.z<-5
 // corrimiento de las nubes con el viento · frente de tormenta (rumbo, avance, fuerza)
 U.uCo={value:new THREE.Vector4()};U.uFre={value:new THREE.Vector4(1,0,-1e5,0)};
 const GLSL_COMMON=`
-uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;uniform vec4 uPT,uPS,uCo,uFre;
+uniform float uT,uSnow,uWet,uAut,uLeaf,uDry,uNight,uWindP,uEra,uCloud,uLuz;uniform sampler2D uNoise;uniform vec2 uWind;uniform vec3 uSkyC,uHorC,uSunC,uSunD;uniform vec4 uPT,uPS,uCo,uFre;
 `;
 const cloudShade=`
 float cloudAt(vec2 p){float a=texture2D(uNoise,p*.0011-uCo.xy).r,b=texture2D(uNoise,p*.0031-uCo.zw).g;return max(smoothstep(.62-.34*uCloud,.86-.2*uCloud,a*.7+b*.4),uFre.w*1.55*smoothstep(-70.,70.,uFre.z-dot(p,uFre.xy)));}
@@ -73,7 +73,7 @@ ${o.leaf?`if(vLf>.5){vec3 au=mix(vec3(.62,.2,.03),vec3(.75,.46,.05),fract(vRnd*7
  vec3 wn=inverseTransformDirection(normal,viewMatrix);
  ${o.nosnow?'':`float sn=smoothstep(0.,.13,uSnow*1.5-.1-.55*(1.-smoothstep(0.,.25,uSnow))-(1.-wn.y)*.85-(texture2D(uNoise,(vWp.xz+vWp.y*.6)*.052).r-.5)*.75-(texture2D(uNoise,(vWp.xz-vWp.y*.5)*.3).g-.5)*.18)*smoothstep(.12,.38,wn.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.97),sn);`}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- float em=max(vFx.x,0.);totalEmissiveRadiance+=diffuseColor.rgb*(em>1.5?(em-1.)*1.6:em*uNight*2.6)*(em>.85&&em<1.05?(uEra<5.5?vec3(1.75,1.,.42):uEra<6.5?vec3(1.45,1.05,.62):uEra<7.5?vec3(1.16,1.04,.86):vec3(.92,1.1,1.3)):vec3(1.));`)
+ float em=max(vFx.x,0.);totalEmissiveRadiance+=diffuseColor.rgb*(em>1.5?(em-1.)*1.6:em*uNight*uLuz*2.6)*(em>.85&&em<1.05?(uEra<5.5?vec3(1.75,1.,.42):uEra<6.5?vec3(1.45,1.05,.62):uEra<7.5?vec3(1.16,1.04,.86):vec3(.92,1.1,1.3)):vec3(1.));`)
   .replace('#include <opaque_fragment>',`
  vec3 vd=normalize(cameraPosition-vWp);float fr=pow(clamp(1.-dot(wn,vd),0.,1.),3.);
  ${o.rim?`outgoingLight+=(uHorC*.5+uSunC*.12)*fr*${(+o.rim).toFixed(2)}*(1.-uNight*.6);`:''}
