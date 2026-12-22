@@ -1,7 +1,7 @@
 // Detalle de la gente: cuerpos, ropa, caras y movimiento.
 // Cada persona es una malla con huesos. Sus matrices, colores y medidas viajan en una fila de una textura y todas se dibujan juntas:
 // la ropa, la cara y los estampados los pinta el shader, así cada una es distinta sin sumar llamadas.
-//@exp GT_,gtLook,gtMs
+//@exp GT_,gtLook,gtMs,drawPerson,peopleBegin,peopleEnd,gtBarrio,gtRetrato
 const GTB=17,GTP=GTB*3,GTW=GTP+21,GTN=300; // huesos, primer dato, ancho y filas
 // huesos: 0 cadera 1 pecho 2 cabeza · 3-5 brazo izq (brazo, antebrazo, mano) 6-8 der · 9-11 pierna izq 12-14 der · 15 pelo que cuelga 16 capa
 const gtD=new Float32Array(GTW*GTN*4),gtT=new THREE.DataTexture(gtD,GTW,GTN,THREE.RGBAFormat,THREE.FloatType);gtT.minFilter=gtT.magFilter=THREE.NearestFilter;gtT.needsUpdate=true;
@@ -36,11 +36,11 @@ function gtCabeza(M,q){const nu=[8,16,36][q],nv=[6,11,28][q];M.grid(nu,nv,(u,v)=
 // torso con cuello
 const TORL=[[-.36,.02,.02,0],[-.31,.3,.26,0],[-.16,.545,.41,-.01],[.05,.635,.47,-.02],[.3,.615,.45,0],[.72,.56,.405,.01],[1.08,.6,.43,.02],[1.45,.695,.475,.02],[1.7,.765,.475,0],[1.9,.765,.415,-.02],[2.04,.655,.355,-.03],[2.15,.44,.295,-.03],[2.27,.285,.258,-.02],[2.5,.235,.24,0],[2.7,.22,.23,.02]];
 function gtTorso(M,q){const nu=[7,12,26][q],nv=[7,10,24][q];M.grid(nu,nv,(u,v)=>{const y=lerp(-.36,2.7,q>1?v:v),a=u*6.2832,s=Math.sin(a),c=Math.cos(a),e=.88,rx=Math.max(.01,crvG(TORL,y,1)),rz=Math.max(.01,crvG(TORL,y,2)),X=Math.sign(s)*Math.abs(s)**e*rx,Z0=Math.sign(c)*Math.abs(c)**e*rz+crvG(TORL,y,3);return[X,y,Z0]},(u,v,p)=>{const[x,y,z]=p,f=sst(-.05,.25,z),wc=sst(.25,1.05,y),wh=sst(2.3,2.62,y),sh=sst(.45,.78,Math.abs(x))*sst(1.45,1.8,y)*(1-sst(2.02,2.2,y))*.38;return[...(wh>0?[1,2,wh]:sh>.02?[1,x>0?3:6,sh]:[0,1,wc]),1,f*gx2(x,y,0,.7,.62,.52)+(1-f)*.25*gx2(x,y,0,.7,.9,.5),f*(gx2(x,y,.3,1.42,.21,.25)+gx2(x,y,-.3,1.42,.21,.25)),gx2(0,y,0,.0,1,.42),gx2(0,y,0,1.85,1,.42)*(1-sst(2.05,2.2,y)),y,0]})}
-const BRZ=[[-.18,.02],[-.145,.125],[-.05,.2],[.08,.232],[.28,.215],[.55,.19],[.85,.168],[1.02,.162],[1.2,.172],[1.45,.158],[1.8,.115],[2.02,.105],[2.08,.02]];
+const BRZ=[[-.2,.01],[-.19,.07],[-.15,.137],[-.09,.187],[0,.22],[.12,.23],[.28,.215],[.55,.19],[.85,.168],[1.02,.162],[1.2,.172],[1.45,.158],[1.8,.115],[2.02,.105],[2.08,.02]];
 const PRN=[[-.2,.02],[-.14,.2],[-.02,.315],[.2,.325],[.6,.275],[1.1,.225],[1.42,.205],[1.62,.205],[1.9,.205],[2.25,.16],[2.55,.128],[2.75,.13],[2.82,.02]];
 function gtMiembros(M,q){for(const s of[1,-1]){const b=s>0?3:6,l=s>0?9:12,x0=s*SHX,h0=s*HPX;
   // brazo
-  M.grid([5,8,14][q],[4,8,18][q],(u,v)=>{const t=lerp(-.18,2.08,v),a=u*6.2832,r=Math.max(.015,crvG(BRZ,t,1)),c=Math.cos(a);return[x0+Math.sin(a)*r*.94,SHY-t,c*r-(t>.9&&t<1.2?.018*(1-Math.abs(t-1.02)/.2)*(c<0?1:0):0)]},(u,v)=>{const t=lerp(-.18,2.08,v),e=sst(.8,1.24,t),w=sst(1.93,2.08,t);return[...(w>0?[b+1,b+2,w]:[b,b+1,e]),2,0,0,0,0,t,u]},{flip:1});
+  M.grid([5,8,14][q],[4,8,18][q],(u,v)=>{const t=lerp(-.2,2.08,q?Math.pow(v,1.35):v),a=u*6.2832,r=Math.max(.015,crvG(BRZ,t,1)),c=Math.cos(a);return[x0+Math.sin(a)*r*.94,SHY-t,c*r-(t>.9&&t<1.2?.018*(1-Math.abs(t-1.02)/.2)*(c<0?1:0):0)]},(u,v)=>{const t=lerp(-.2,2.08,q?Math.pow(v,1.35):v),e=sst(.8,1.24,t),w=sst(1.93,2.08,t);return[...(w>0?[b+1,b+2,w]:[b,b+1,e]),2,0,0,0,0,t,u]},{flip:1});
   // pierna
   M.grid([5,9,16][q],[5,9,20][q],(u,v)=>{const t=lerp(-.2,2.82,v),a=u*6.2832,c=Math.cos(a),r=Math.max(.015,crvG(PRN,t,1)),k=gx2(0,t,0,1.42,1,.13)*.022*(c>0?1:0),cf=gx2(0,t,0,1.86,1,.3)*.05*(c<0?1:0);return[h0+Math.sin(a)*r*(1-.04*gx2(0,t,0,1.42,1,.2)),-t,c*(r+k+cf)-.02*sst(1.5,2,t)]},(u,v)=>{const t=lerp(-.2,2.82,v),k=sst(1.2,1.66,t),f=sst(2.6,2.82,t),hp=1-sst(-.12,.22,t);return[...(f>0?[l+1,l+2,f]:k>0?[l,l+1,k]:[l,0,hp*.5]),3,0,0,0,0,t,u]},{flip:1});
   // pie: talón, empeine y punta
@@ -424,10 +424,11 @@ function gteBody(a,rd,dead,R0,p,m,sc,hs0,walk,wet,e,kid,old,drop){
  for(const x of hat)pPut('H'+x,h,hs)}
 const LIBR=new Set(['halo','vincha','laurel','tiara','gafas','visor','plumas','corona','cofia']); // los que dejan ver el peinado
 const ag_=a=>a.age<14,F_=a=>a.sex==='f';
-{const pb0=peopleBegin,pe0=peopleEnd;peopleBegin=function(){pb0();gtN=0;for(const q of gtL)q.gn=0;const b=Q.lod<50?[30,5,78]:Q.lod<100?[46,11,108]:Q.lod<200?[62,20,170]:[84,34,240];GT_.cap=b[1];GT_.th2=b[2];
+{const pb0=peopleBegin,pe0=peopleEnd;peopleBegin=function(){if(gtRt.cola.length)gtColaRet();pb0();gtN=0;for(const q of gtL)q.gn=0;const b=Q.lod<50?[30,5,78]:Q.lod<100?[46,11,108]:Q.lod<200?[62,20,170]:[84,34,240];GT_.cap=b[1];GT_.th2=b[2];
   // si hay demasiados de cerca, el detalle se guarda para los más próximos
   GT_.th=clamp((GT_.th||b[0])*(GT_.n0>b[1]?.94:GT_.n0<b[1]*.8?1.03:1),14,b[0]);GT_.n0=0};
- peopleEnd=function(){pe0();if(gtN)gtT.needsUpdate=true;for(const q of gtL){const n=q.gn,g=q.geometry;q.visible=n>0;if(!n)continue;g.instanceCount=n;for(const k of['aI','aJ']){const A=g.attributes[k];A.clearUpdateRanges();A.addUpdateRange(0,n*4);A.needsUpdate=true}}}}
+ peopleEnd=function(){pe0();gtFin()}}
+function gtFin(){if(gtN)gtT.needsUpdate=true;for(const q of gtL){const n=q.gn,g=q.geometry;q.visible=n>0;if(!n)continue;g.instanceCount=n;for(const k of['aI','aJ']){const A=g.attributes[k];A.clearUpdateRanges();A.addUpdateRange(0,n*4);A.needsUpdate=true}}}
 // ---------- sombreros redondeados ----------
 class GSom{constructor(){this.M=new GMod();this.c=[];this.f=[]}
  col(c,o={}){const n=this.M.p.length/3,L=typeof c==='function'?null:lin(c);for(let i=this.c.length/3;i<n;i++){const q=L||c(this.M.p[i*3],this.M.p[i*3+1],this.M.p[i*3+2],i);this.c.push(q[0],q[1],q[2]);this.f.push(o.em||0,o.gl||0)}return this}
@@ -451,7 +452,7 @@ class GSom{constructor(){this.M=new GMod();this.c=[];this.f=[]}
  obra:K=>{const c='#f4b92c';K.lat([[1.0,.26],[1.2,.22],[1.24,.26],[1.08,.34],[1.06,.5],[.98,.78],[.75,1.02],[.4,1.14],[.02,1.17]],26,c,{gl:.28,g:(a,i)=>i<3?[.14*Math.max(0,Math.cos(a)),-.03*Math.cos(a)]:[0,0]});for(const x of[-.26,0,.26])K.plu([[x,.44,1.04],[x,.92,.72],[x*.9,1.2,-.03],[x,.92,-.78],[x,.44,-1.08]],.075,'#e2a31c',{r:[.6,1,1,1,.6],fl:.8,gl:.28})},
  mitra:K=>{const w=ri('#f6eedb','#d8a83a',(x,y,z)=>y<.52||Math.abs(x)<.09&&z>0||Math.abs(y-.98)<.06&&z>0?1:0);K.lat([[.98,.28],[1.03,.3],[1.05,.45],[1.05,.55],[1.06,.8],[1.02,1.0],[.86,1.2],[.5,1.3],[.02,1.2]],28,w,{g:(a,i)=>[0,[0,0,0,0,.1,.2,.42,.55,.25][i]*Math.abs(Math.cos(a))],sx:.98});for(const s of[-1,1])K.plu([[s*.3,.4,-1.05],[s*.34,-.3,-1.12],[s*.36,-1.1,-1.1],[s*.38,-1.5,-1.04]],.15,'#efe6d0',{r:[1,1,1,1],fl:.2})},
  chef:K=>{K.lat([[.99,.3],[1.03,.34],[1.02,.74],[1.0,.78]],22,'#e9e9e4');K.lat([[1.0,.72],[1.26,.98],[1.34,1.24],[1.18,1.5],[.7,1.62],[.02,1.6]],30,'#eeeee9',{g:(a,i)=>[(i>0&&i<5?.06:0)*S1(a*10),0]})},
- cofia:K=>{K.lat([[.98,.44],[1.03,.42],[1.07,.62],[1.03,.72],[.9,.7]],22,'#e6eaea',{g:(a,i)=>[0,(Math.cos(a)-1)*.12+(i>1&&i<4?.12*Math.max(0,Math.cos(a)):0)]});K.bol(0,.66,1.07,.14,.045,.03,'#d8402f');K.bol(0,.66,1.07,.045,.14,.03,'#d8402f')},
+ cofia:K=>{K.M.grid(18,4,(u,v)=>{const a=lerp(-1.05,1.05,u),h=[.0,.0,.3,.34,.1][Math.round(v*4)]*(.55+.45*Math.cos(a*1.3)),r=[1.0,1.1,1.16,1.1,.98][Math.round(v*4)];return[S1(a)*r*.98,.66+h,Math.cos(a)*r*.86-.05]},[0,0,0,0],{open:1});K.col('#e8ecec');K.bol(0,.82,.93,.12,.036,.03,'#d8402f');K.bol(0,.82,.93,.036,.12,.03,'#d8402f')},
  turbante:K=>{const f=(a,b)=>ri(a,b,(x,y,z)=>.5+.5*S1(aj(x,z)*3+y*16));K.lat([[1.0,.3],[1.06,.5],[.96,.9],[.6,1.14],[.02,1.18]],22,'#d8c9a6');[[1.03,.2,.38,.1,-.12],[1.06,.21,.56,-.16,.02],[1.02,.2,.74,.18,.06],[.92,.19,.9,-.12,-.05]].forEach((q,i)=>K.aro(q[0],q[1],q[2],f(i%2?'#f3e9d3':'#e4d6b4',i%2?'#ddceab':'#cdbd97'),{nx:q[3],nz:q[4],nu:24}));K.bol(0,.66,1.2,.1,.12,.06,'#d9483a',{gl:.5,em:.3});K.plu([[.2,.3,-1.0],[.3,-.3,-1.15],[.26,-.95,-1.1],[.2,-1.45,-1.0]],.34,'#e4d6b4',{r:[.6,1,1,.8],fl:.2})},
  capucha:K=>{K.M.grid(20,10,(u,v)=>{const a=lerp(.62,5.66,u),p=lerp(-.95,1.45,v),fr=Math.max(0,Math.cos(a)),r=1.13+.05*Math.cos(p),k=1+.1*Math.max(0,-Math.cos(a))*sst(.2,1.1,p);return[S1(a)*Math.cos(p)*r*(p<-.6?1.06:1),Math.sin(p)*1.17*k+.02,Math.cos(a)*Math.cos(p)*r*k-.05]},[0,0,0,0],{open:1});K.col(ri('#94704e','#6b4d33',(x,y,z)=>.5+.5*S1(x*7+z*5+y*9)));K.M.grid(30,6,(u,v)=>{const a=u*6.2832,b=v*6.2832,R1=.98+.04*S1(a*9),r=.17+.03*S1(a*13+b*2);return[Math.cos(a)*(R1+Math.cos(b)*r)*.96,S1(a)*(R1+Math.cos(b)*r)*1.06+.02,.45+.16*Math.abs(S1(a))*(S1(a)<0?-.6:.1)+S1(b)*r]},[0,0,0,0]);K.col(ri('#f1eadb','#cbbfa6',(x,y,z)=>.5+.5*S1(x*21+y*17)))},
  vincha:K=>{K.aro(.99,.055,.42,ri('#c8452e','#f0d9a0',(x,y,z)=>S1(aj(x,z)*18)>.2?1:0),{h:1.7,nu:26});for(const[x,c]of[[-.28,'#2f6fb0'],[-.46,'#e8e0cc']])K.plu([[x,.4,-.86],[x-.05,.9,-1.0],[x-.09,1.35,-1.1],[x-.12,1.75,-1.2]],.13,(px,y)=>y>1.45?[.02,.02,.025]:lin(c),{r:[.4,1,1,.03]})},
@@ -461,6 +462,29 @@ class GSom{constructor(){this.M=new GMod();this.c=[];this.f=[]}
  gafas:K=>{K.aro(1.0,.05,.42,'#5a3b22',{h:2});for(const s of[-1,1]){K.M.grid(14,4,(u,v)=>{const a=u*6.2832,q=[[.24,-.06],[.25,.08],[.2,.12],[.19,.05],[.02,.06]][Math.round(v*4)];return[s*.3+Math.cos(a)*q[0],.46+S1(a)*q[0]*.92,.95+q[1]-.1*Math.abs(Math.cos(a)*q[0]+.3)]},[0,0,0,0]);K.col((x,y,z,i)=>lin(Math.hypot(x-s*.3,(y-.46))<.15?'#8fe0ff':'#b07f3e'),{gl:.6})}},
  halo:K=>{K.aro(.86,.045,1.58,'#ffe08a',{em:2.6,nu:30})}};
  for(const k in GO)if(pI['H'+k]){const K=new GSom();GO[k](K);const o=pI['H'+k].geometry;pI['H'+k].geometry=K.geo();HT[k]=pI['H'+k].geometry;o.dispose()}}
+// ---------- retrato: la misma persona, en 3D, para las tarjetas ----------
+const gtRt={rt:null,cam:null,mem:new Map(),cola:[],cv:null};
+function gtRetrato(cv,a){const n=198,G=gtRt;if(!G.rt){G.rt=new THREE.WebGLRenderTarget(n,n,{samples:4,colorSpace:THREE.SRGBColorSpace});G.cam=new THREE.PerspectiveCamera(12.6,1,.5,60);G.cam.layers.set(5);G.px=new Uint8Array(n*n*4);G.cv=document.createElement('canvas');G.cv.width=G.cv.height=n;for(const l of[sunL,hemi,...PL])l.layers.enable(5)}
+ for(const k in pI){pN[k]=0;pI[k].layers.enable(5)}for(const q of gtL){q.gn=0;q.layers.enable(5)}
+ const q={...a,x:0,y:0,yo:4000,in:0,st:'idle',job:null,hd0:.32,held:0,fly:0,carry:null,bub:null,run:1,tool:null,look:null,dk:0,tc:null,ac:0,mir:0,jail:0,fh:0,temp:Math.max(.5,a.temp==null?1:a.temp)},kid=a.age<14;Object.defineProperty(q,'_r',{value:{p:new Float32Array(18),hd:.32,wp:0,x:0,y:0,h:0,sc:1,lt:1e12,pb:1e12,pp:-9},writable:true,configurable:true,enumerable:false});
+ const s0={n:gtN,n0:GT_.n0,fg:GT_.fg,k:MIRA.k,sc:sunL.color.clone(),si:sunL.intensity,sp:sunL.position.clone(),st:sunL.target.position.clone(),hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity,ni:U.uNight.value,cl:U.uCloud.value,wt:U.uWet.value,f:scene.fog.near,ff:scene.fog.far,sd:U.uSunD.value.clone(),uc:U.uSunC.value.clone(),au:renderer.shadowMap.autoUpdate,tm:renderer.toneMapping,cs:new THREE.Color(),ca:renderer.getClearAlpha(),cp:camera.position.clone()};renderer.getClearColor(s0.cs);
+ const ox=X3(0),oz=Z3(0),C=G.cam;gtN=0;GT_.n0=0;GT_.fg=0;MIRA.k=0;C.position.set(ox,4004,oz+12);C.lookAt(ox,4003,oz);C.updateMatrixWorld();camera.position.copy(C.position);_pf.setFromProjectionMatrix(_mv.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse));
+ try{drawPerson(q,5,0);const r=q._r,h=r.sc*(kid?1.12:1),sun=_v1.set(-.45,.62,.64).normalize();
+  C.position.set(r.hx+.0,r.hy+.55*h,r.hz+12.6*h);C.lookAt(r.hx,r.hy-.2*h,r.hz);C.updateMatrixWorld();sunL.color.set('#fff1dd');sunL.intensity=2.5;sunL.target.position.set(r.hx,r.hy,r.hz);sunL.position.copy(sunL.target.position).addScaledVector(sun,90);hemi.color.set('#cfe2f4');hemi.groundColor.set('#8a7458');hemi.intensity=1.5;U.uNight.value=0;U.uCloud.value=-1;U.uWet.value=0;U.uSunD.value.copy(sun);U.uSunC.value.set(2.4,2.2,1.9);scene.fog.near=5e3;scene.fog.far=1e4;
+  gtFin();for(const k in pI)done(pI[k],pN[k]);renderer.shadowMap.autoUpdate=false;renderer.toneMapping=THREE.NoToneMapping;renderer.setRenderTarget(G.rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,C);renderer.readRenderTargetPixels(G.rt,0,0,n,n,G.px);
+  const g=G.cv.getContext('2d'),I=g.createImageData(n,n),D=I.data,S=G.px;for(let y=0;y<n;y++){const o=(n-1-y)*n*4,p=y*n*4;for(let x=0;x<n*4;x++)D[o+x]=S[p+x]}g.putImageData(I,0,0)}
+ finally{renderer.setRenderTarget(null);renderer.setClearColor(s0.cs,s0.ca);renderer.shadowMap.autoUpdate=s0.au;renderer.toneMapping=s0.tm;sunL.color.copy(s0.sc);sunL.intensity=s0.si;sunL.position.copy(s0.sp);sunL.target.position.copy(s0.st);hemi.color.copy(s0.hc);hemi.groundColor.copy(s0.hg);hemi.intensity=s0.hi;U.uNight.value=s0.ni;U.uCloud.value=s0.cl;U.uWet.value=s0.wt;U.uSunD.value.copy(s0.sd);U.uSunC.value.copy(s0.uc);scene.fog.near=s0.f;scene.fog.far=s0.ff;camera.position.copy(s0.cp);gtN=0;GT_.n0=s0.n0;GT_.fg=s0.fg;MIRA.k=s0.k;for(const k in pI)pN[k]=0;for(const m of gtL)m.gn=0}
+ if(cv.width!==n)cv.width=cv.height=n;const g=cv.getContext('2d'),b={desierto:['#f0d7a2','#c98f58'],selva:['#8cc476','#2c5c38'],tundra:['#dcebf3','#86a5ba'],costa:['#a5dbe6','#d8c290'],bosque:['#a5c47c','#3b5a34'],pradera:['#c1dd92','#5f9146'],colinas:['#cdd193','#727a48']}[Z.biome]||['#9ab6c8','#46586a'],gr=g.createRadialGradient(n*.5,n*.36,8,n*.5,n*.5,n*.78);gr.addColorStop(0,b[0]);gr.addColorStop(1,b[1]);g.fillStyle=gr;g.fillRect(0,0,n,n);g.drawImage(G.cv,0,0)}
+{const po0=portrait;portrait=function(cv,a){if(!Q||!Q.post||!Z||view!=='scene')return po0(cv,a);
+  // el vecino de barrio que se tocó es el mismo que camina por la calle
+  if(a.id===-1&&selC&&selC.a===a){const k=selC.i*64+selC.k;let e=gtVe.get(k);if(!e){e=gtVecino(cw(),selC.i,selC.k);e.vz=GT_.fr||0;gtVe.set(k,e)}a=e}
+  const G=gtRt,k=`${a.ce}|${a.cl}|${a.age/5|0}|${faceOf({...a,bub:null,job:null},1)}|${a.sick>0}|${a.role}|${a.of}|${isLead(a)}|${a.hat}|${Z.e}|${Z.season}`,m=G.mem.get(a.id),put=c=>{if(cv.width!==c.width)cv.width=cv.height=c.width;cv.getContext('2d').drawImage(c,0,0)};
+  if(m&&m.k===k){put(m.c);return}
+  if(cv.dataset.pt){po0(cv,a);if(!G.cola.some(q=>q[0]===cv))G.cola.push([cv,a,k]);return}
+  try{gtRetrato(cv,a);gtGuarda(cv,a,k)}catch(e){console.warn(e);po0(cv,a)}}}
+function gtGuarda(cv,a,k){const M=gtRt.mem,c=document.createElement('canvas');c.width=c.height=cv.width;c.getContext('2d').drawImage(cv,0,0);M.delete(a.id);M.set(a.id,{k,c});if(M.size>70)M.delete(M.keys().next().value)}
+// los de las listas se dibujan de a poco, para no trabar
+function gtColaRet(){const C=gtRt.cola;for(let i=0;i<2&&C.length;i++){const[cv,a,k]=C.shift();if(!cv.isConnected){i--;continue}try{gtRetrato(cv,a);gtGuarda(cv,a,k)}catch(e){console.warn(e);C.length=0}}}
 // ---------- la multitud de los barrios ----------
 // Los que quedan cerca de la cámara pasan a dibujarse como cualquier persona, y siguen siendo los mismos vecinos de siempre.
 U.uGR={value:0};
