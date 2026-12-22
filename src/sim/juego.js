@@ -35,11 +35,11 @@ function jqInteres(w,cx,cy,o={}){const L=[],now=Date.now(),add=(k,ty,sc,x,y,t,q=
   if((z.of||[]).length>3)ct('ofrenda',43,ALT.x,ALT.y,'Te dejaron ofrendas en el altar',46);
   for(const q of z.an)if(!q.dead&&(q.st==='chase'||q.st==='attack')&&AN[q.k])add(K+'an'+(q.id||q.k),'fiera',q.tgt&&q.tgt.name?80:50,X(q.x),Y(q.y),q.tgt&&q.tgt.name?`${mayus(AN[q.k].n)} persigue a ${q.tgt.name}`:`${mayus(AN[q.k].n)} sale a cazar`,{d:58,an:q,ci:z.ci});
   for(const a of z.ppl){if(a.in||a.held||a.jail)continue;const J=JQJ[a.job],mi=mia&&mia.k===K&&(mia.id===a.id||a.fam===mia.f&&a.par.includes(mia.id)),n=a.name;let sc=J?J[0]:15,t=J?J[1].replace('@',n):'',ty=J?a.job:'vida';
-   if(a.fly>0){sc=94;t=`${n} vuela por el aire`;ty='vuela'}else if(a.plan&&a.plan.t==='kill'){sc=82;t=`${n} está planeando algo feo`;ty='stalk'}else if(a.falso){sc=78;t=`${n} dice que habla por vos`;ty='falso'}else if(a.age<1){sc=63;t=`Acaba de nacer ${n}`;ty='bebe'}else if(a.hp<.35){sc=61;t=`${n} está muy mal`;ty='mal'}else if(!t){const j=jobTxt(a);if(!j||a.job==='sleep')continue;t=`${n}: ${j}`}
+   if(a.fly>0){sc=94;t=`${n} vuela por el aire`;ty='vuela'}else if(a.plan&&a.plan.t==='kill'){sc=82;t=`${n} está planeando algo feo`;ty='stalk'}else if(a.falso){sc=78;t=`${n} dice que habla por vos`;ty='falso'}else if(a.age<1){sc=50;t=`Acaba de nacer ${n}`;ty='bebe'}else if(a.hp<.35){sc=61;t=`${n} está muy mal`;ty='mal'}else if(!t){const j=jobTxt(a);if(!j||a.job==='sleep')continue;t=`${n}: ${j}`}
    if(a.bub)sc+=7;if(mi)sc+=mia.id===a.id?9:6;if(z.gov&&z.gov.l===a.id)sc+=6;if(a.emo&&a.emo.k==='anger')sc+=8;if(!a.st||a.st==='walk'&&!J)sc-=4;add(K+'p'+a.id,ty,sc,X(a.x),Y(a.y),t,{d:J&&J[0]>50?52:44,p:a,z,ci:z.ci})}}}finally{Z=P0}
  for(const s of w.sit||[]){const D=SIT[s.k],c=w.M.get(s.c);if(D&&c&&!s.mano&&!s.cl)add('s'+s.id,'sit',D.mal?77:66,tileX(s.ci),tileY(s.ci)+6,D.t(s,c,s.o!=null?w.M.get(s.o):null),{d:110,ci:s.ci})}
  for(const q of w.cols||[]){const p=colPos(w,q),c=w.M.get(q.c);if(!p||!c)continue;const b=q.st==='batalla',J=JQC[q.k];if(b||J)add('c'+q.id,b?'batalla':q.k,b?83:J[0],p.x,p.y,b?`Los ${c.name} pelean en el camino`:J[1],{d:b?95:110,col:q})}
- for(const r of jqE().av)if(!r.v&&r.x!=null&&r.w===w.seed&&now-r.ts<9e4)add('n'+r.ts,'noticia',38+(r.pr||4)*4,r.x,r.y,r.t,{d:100,ci:r.ci});
+ for(const r of jqE().av)if(!r.v&&r.x!=null&&r.w===w.seed&&now-r.ts<9e4)add('n'+r.ts,'noticia',26+(r.pr||4)*3,r.x,r.y,r.t,{d:100,ci:r.ci,s:r.s});
  return L.sort((a,b)=>b.sc-a.sc)}
 function jqVisto(q){const n=Date.now();JQV.v.set(q.k,n);JQV.t.unshift(q.ty);JQV.t.length=Math.min(3,JQV.t.length);if(JQV.v.size>80)for(const[k,t]of JQV.v)if(n-t>2e5)JQV.v.delete(k)}
 
