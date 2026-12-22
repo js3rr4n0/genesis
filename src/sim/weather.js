@@ -1,9 +1,14 @@
 // Clima y estaciones.
-const SEAS=['primavera','verano','otoño','invierno'],WXN={clear:'despejado',rain:'lluvia',storm:'tormenta',snow:'nieve',fog:'niebla'};
+const SEAS=['primavera','verano','otoño','invierno'],WXN={clear:'despejado',rain:'lluvia',storm:'tormenta',snow:'nieve',fog:'niebla',arena:'tormenta de arena',monzon:'monzón',granizo:'granizo',calor:'ola de calor'};
 function initWeather(){Z.wx='clear';Z.wxT=20+Math.random()*20;Z.snowAmt=Z.biome==='tundra'?.5:0;Z.season=Math.floor(Z.t/200)%4;Z.wet=0;Z.wxs={rain:0,snow:0,fog:0,gray:0}}
+// el mismo tiempo se ve distinto según el lugar y la estación. No cambia lo que hace, solo cómo es
+function wxV(){const b=Z.biome,x=Z.wx,q=Z.wxq||0;if(PLA(Z.w))return x;return x==='fog'&&b==='desierto'?'arena':(x==='rain'||x==='storm')&&b==='selva'?'monzon':x==='storm'&&(Z.season===0||Z.season===2)&&q<5?'granizo':x==='clear'&&!Z.warm&&Z.season===1&&b!=='tundra'&&(b==='desierto'||q<4)?'calor':x}
 function wxStep(sd){Z.season=Math.floor(Z.t/200)%4;Z.wxT-=sd;
- if(Z.wxT<=0){const cold=Z.biome==='tundra',win=Z.season===3&&!Z.warm;const o=cold||win?['clear','clear','snow','snow','fog']:Z.biome==='desierto'?['clear','clear','clear','fog']:['clear','clear','clear','rain','rain','fog','storm'];Z.wx=pick(o);Z.wxT=25+rnd()*45;
-  if(Z.wx!=='clear'){const a=visible();if(a)a.bub={t:{rain:'Parece que va a llover…',storm:'¡Se viene una tormenta!',snow:'¡Está nevando!',fog:'Qué neblina…'}[Z.wx],l:3}}}
+ // el tiempo que viene se decide un rato antes: así el viento y las nubes lo anuncian
+ if(Z.wxT>=9||PLA(Z.w))Z.wxn=null;
+ if(Z.wxT<9&&!Z.wxn&&!PLA(Z.w)||Z.wxT<=0){const cold=Z.biome==='tundra',win=Z.season===3&&!Z.warm;const o=cold||win?['clear','clear','snow','snow','fog']:Z.biome==='desierto'?['clear','clear','clear','fog']:['clear','clear','clear','rain','rain','fog','storm'];
+  if(!Z.wxn){Z.wxn=pick(o);const ar=Z.biome==='desierto',m=Z.wxn===Z.wx?0:{rain:'Parece que va a llover…',storm:'¡Se viene una tormenta!',snow:'Va a nevar.',fog:ar?'¡Miren allá! ¡Arena!':0}[Z.wxn];if(m){const a=visible();if(a)a.bub={t:m,l:3}}}
+  if(Z.wxT<=0){Z.wx=Z.wxn;Z.wxn=null;Z.wxq=(Z.t|0)%10;Z.wxT=25+rnd()*45;const m={rain:'Ya empezó a llover.',storm:'¡Adentro, todos!',snow:'¡Está nevando!',fog:wxV()==='arena'?'¡Tápense la cara!':'Qué neblina…'}[Z.wx];if(m){const a=visible();if(a)a.bub={t:m,l:3}}}}
  const k=Math.min(1,sd*.35),X=Z.wxs,lr=(a,v)=>{X[a]+=(v-X[a])*k};
  lr('rain',Z.wx==='storm'?1:Z.wx==='rain'||Z.rain?.6:0);lr('snow',Z.wx==='snow'?1:0);lr('fog',Z.wx==='fog'?1:0);lr('gray',Z.wx==='storm'?1:Z.wx==='rain'?.7:Z.wx==='snow'?.55:Z.wx==='fog'?.45:0);
  Z.wet+=((X.rain>.2?1:0)-Z.wet)*Math.min(1,sd*(X.rain>.2?.2:.03));
