@@ -59,7 +59,7 @@ void matl(float m,float d,vec2 q){vec2 fw=fwidth(q);float fa=max(fw.x,fw.y);vec3
  else if(m<20.5){float g=fract(q.x/(d>.1?1.1:1.9));c=mix(c,d>.1?c*.58:vec3(.86,.82,.74),faM_(.48,.52,g)-faM_(.96,1.,g));c*=.86+.2*n2.r;}
  else if(m<21.5){float g=atan(vUn.x,vUn.z)*2.2,f=abs(fract(g)-.5);c*=.62+.38*faM_(.0,.12,f);c*=.8+.3*fh(vec2(floor(g),1.));}
  else if(m<22.5){c*=.82+.3*n2.r;c*=.9+.1*sin(q.x*7.);}
- else if(m<23.5){vec2 g=q/vec2(2.,3.4),f=fract(g),e=min(f,1.-f)*vec2(2.,3.4);float k=1.-faM_(.1,.5,fa),r=fh(floor(g)+vRnd*5.+floor(gNo.xz*9.+.5)*3.17),j=faM_(.03,.1,min(e.x,e.y));float on=luzV(r);c=mix(vec3(.75,.8,.84),c*(.55+.5*r),mix(.92,j,k));gGl=.72*j;gOn=on*j;gWc=mix(vec3(1.,.66,.32),vec3(.62,.8,1.),step(.6,fract(r*7.)))*uNight*(.18+.5*f.y*f.y)*(.6+.8*fract(r*13.));}
+ else if(m<23.5){vec2 g=q/vec2(2.,3.4),f=fract(g),e=min(f,1.-f)*vec2(2.,3.4);float k=1.-faM_(.1,.5,fa),r=fh(floor(g)+vRnd*5.+floor(gNo.xz*9.+.5)*3.17),j=faM_(.03,.1,min(e.x,e.y));float on=luzV(r)*step(fract(r*41.3),.58);c=mix(vec3(.75,.8,.84),c*(.55+.5*r),mix(.92,j,k));gGl=.72*j;gOn=on*j;gWc=mix(vec3(1.,.66,.32),vec3(.62,.8,1.),step(.6,fract(r*7.)))*uNight*(.18+.5*f.y*f.y)*(.6+.8*fract(r*13.));}
  else if(m<24.5){float k=1.-faM_(.15,.6,fa);vec2 g=q/vec2(2.4,1.5);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g),e=min(f,1.-f)*vec2(2.4,1.5);c*=mix(1.,(.9+.16*fh(floor(g)))*(.74+.26*faM_(.02,.14,min(e.x,e.y))),k);gBu.y+=(f.y<.5?1.:-1.)*faM_(.2,.0,e.y)*.4*k;}
  gCo=c;gBu*=1.-.8*smoothstep(.3,.8,uSnow)*step(.3,vUn.y);}
 // paredes de la ciudad: ventanas repetidas según el tamaño real. De lejos se funden en un color parejo
@@ -82,7 +82,7 @@ const faVar=['varying vec3 vOp;','varying vec3 vOp;varying vec3 vUn;'];
 const faShade=s=>{s.fragmentShader=s.fragmentShader.replace('void main() {',FA_G+'void main() {').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal-gTv*gBu.x-gSv*gBu.y);').replace('float em=max(vFx.x,0.);','float em=max(vFx.x,0.);totalEmissiveRadiance+=gWc*gOn*diffuse.r*diffuse.r;').replace('if(vFx.y>.01)','if(gGl>.01)').replace('vFx.y*(.18','gGl*(.18')};
 const faMat=key=>mkMat({tex:1,cut:1,key,patch:s=>{
  s.vertexShader=s.vertexShader.replace(faVar[0],faVar[1]).replace('vRnd=0.;','vRnd=fract(sin(dot(modelMatrix[3].xz,vec2(12.98,78.23)))*43758.5);').replace('vOp=position;','vOp=position;vUn=normal;');
- s.fragmentShader=s.fragmentShader.replace(faVar[0],faVar[1]).replace(' diffuseColor.rgb*=1.-.22*uWet;',' gCo=diffuseColor.rgb;faPinta();diffuseColor.rgb=gCo;\n diffuseColor.rgb*=1.-.22*uWet;');faShade(s)}});
+ s.fragmentShader=s.fragmentShader.replace(faVar[0],faVar[1]).replace(' diffuseColor.rgb*=1.-.22*uWet;',' gCo=diffuseColor.rgb;faPinta();diffuseColor.rgb=gCo;'+(key==='clip'?'gOn=0.;':'')+'\n diffuseColor.rgb*=1.-.22*uWet;');faShade(s)}});
 const matFa=faMat('fach');
 // el material de la ciudad que crece usa el mismo dibujo, con la medida real de cada instancia y las aspas que giran
 {const m=mkMat({key:'urb2',cut:1,patch:s=>{
@@ -95,6 +95,7 @@ let faOn=0,faLo=0; // faLo: versión para ver de lejos, sin lo que no se nota
 const faS=v=>Math.pow(Math.max(0,v),.4545);
 // material según el color y la posición, para los edificios que no lo dicen
 function faAuto(L,nx,ny,nz,ar,y){const r=faS(L[0]),g=faS(L[1]),b=faS(L[2]),l=(r+g+b)/3,sa=Math.max(r,g,b)-Math.min(r,g,b);
+ if(g>r*1.14&&g>b*1.25&&l>.24&&ar>1.4)return FM.verde;
  if(ny>.3&&ny<.985&&ar>26){if(g>r*1.02)return FM.pizarra;if(r>g*1.32&&r>.45)return FM.teja;if(sa>.16&&r>b*1.35)return l>.42?FM.paja:FM.tabla;return FM.pizarra}
  if(Math.abs(ny)>.5)return ny>.98&&ar>30&&l<.75?(sa<.1?FM.hormigon:FM.estuco):0;if(ar<2.2)return sa>.12&&l<.5&&r>b*1.3?FM.tabla:0;
  if(sa<.1)return l>.8?(faEra>=8?FM.panel:FM.estuco):l>.36?(faEra>=7?FM.hormigon:FM.piedra):0;
@@ -406,9 +407,9 @@ const TIERRA1={selva:(K,i,k,e)=>TIERRA.selva(K,i%2,k,e),
  tundra:(K,i,k,e)=>{const j=i%3;if(j===0){iglu1(K,-.4,-1,5.8,5.8);secad(K,7,2.6,1,1)}else if(j===1){iglu1(K,-2.6,-1.2,4.6,4.9);iglu1(K,4.2,-1.6,3.2,3.6,.3);leñ(K,1,3.6,2,.9)}else{if(e<1){carpa(K,0,-.8,5.6,9.4,CUE[2],1)}else{// casa de turba medio enterrada
    K.mat(FM.verde,.2);K.dome(0,-.6,-1.4,7,5.6,14,4,'#7d8a5a');K.mat(FM.tronco);pz(K,0,-.2,4.6,4.6,4.6,2.2,'#86684a','zxw');K.mat(0);K.vano(0,-.05,5.74,2.1,3.7,'z',MD2,7);tecZ(K,0,4.3,4.4,4.8,1.9,3.4,'#7d8a5a','#86684a',{m:FM.verde,ov:.5,nr:1,gm:FM.tablaV});K.mat(0);K.cyl(1,4.4,-2,.5,1.6,7,'#8f8578',{r2:.36});K.ch=K.pt(1,6.4,-2)}secad(K,-7.4,1.6,1.3,0);K.mat(0);for(let q=0;q<5;q++)K.blob(-5+q*2.6,.1,5.4+(q%2),.7,.45,.6,'#e6eef4',0,.2,{s:q})}K.mat(null)}};
 // ---- armado: la forma sale del número de la casa, la clase y la región ----
-const casaGeo=(e,v,b,cls)=>{let i=Math.floor(v*5)%5,k=cls==null?1:cls;const R=e<2?TIERRA1[b]:e<6&&i!==4&&k>0&&TIERRA[b];if(R||k===0&&e>=2)i%=3;const key='cs'+e+'_'+i+'_'+k+(R||e===6?b+(R?'r':''):'');let g=geoCache.get(key);if(g)return g;const o=faOn,q=faEra;faOn=1;faEra=e;const K=new Kit();K.ao=3.2;K.rs=7+i*31+e*97+k*13;const s=k===0?.92:k===2?1.08:1;K.en(0,0,0,0,s,Q1=>{if(k===0&&e>=2)RANCHO(Q1,i,e);else if(R)R(Q1,i,k,e);else CASA[e](Q1,i,k,b);Q1.mat(0);if(k===2)gardenOf(Q1,e,v)});g=K.geo();faOn=o;faEra=q;g.computeBoundingSphere();g.userData.ch=K.ch;g.userData.cl=[e,i,k];geoCache.set(key,g);return g};
+const casaGeo=(e,v,b,cls)=>{let i=Math.floor(v*5)%5,k=cls==null?1:cls;const R=e<2?TIERRA1[b]:e<6&&i!==4&&k>0&&TIERRA[b];if(R||k===0&&e>=2)i%=3;const key='cs'+e+'_'+i+'_'+k+(R||e===6?b+(R?'r':''):'');let g=geoCache.get(key);if(g)return g;const o=faOn,q=faEra;faOn=1;faEra=e;const K=new Kit();K.ao=3.2;K.rs=7+i*31+e*97+k*13;const s=k===0?.92:k===2?1.08:1;K.en(0,0,0,0,s,Q1=>{if(k===0&&e>=2)RANCHO(Q1,i,e);else if(R)R(Q1,i,k,e);else CASA[e](Q1,i,k,b);Q1.mat(null);if(k===2)gardenOf(Q1,e,v)});g=K.geo();faOn=o;faEra=q;g.computeBoundingSphere();g.userData.ch=K.ch;g.userData.cl=[e,i,k];geoCache.set(key,g);return g};
 // el jardín de las casas ricas, para dibujarlo aparte
-const jarG={};const jarGeo=e=>jarG[e]||(jarG[e]=(()=>{const o=faOn,q=faEra;faOn=1;faEra=e;const K=new Kit();K.ao=3.2;K.mat(0);gardenOf(K,e,.5);faOn=o;faEra=q;return K.geo()})());
+const jarG={};const jarGeo=e=>jarG[e]||(jarG[e]=(()=>{const o=faOn,q=faEra;faOn=1;faEra=e;const K=new Kit();K.ao=3.2;K.mat(null);gardenOf(K,e,.5);faOn=o;faEra=q;return K.geo()})());
 const VENTL={library:1,hospital:1,escuela:1,cuartel:1,taberna:1,factory:1,jail:1,store:1,taller:1};
 {const bldGeo3=bldGeo;bldGeo=function(ty,e,v,b,cls){if(ty==='home'&&CASA[e]&&!(e>=6&&PLA(cw())))return casaGeo(e,v,b,cls);const o=faOn,q=faEra;faOn=1;faEra=e;try{const g=bldGeo3(ty,e,v,b,cls);if(!g.userData.cl&&VENTL[ty])g.userData.cl=[e,0,9];return g}finally{faOn=o;faEra=q}}}
 
@@ -510,4 +511,4 @@ bldRuin=function(g){let L=ruG.get(g);if(L)return L;if(!g.boundingBox)g.computeBo
 // por dónde sale el humo de cada casa (o nada)
 const chimDe=b=>bldGeo(b.ty,b.e,bVar(b),Z.biome,b.cls).userData.ch;
 
-//@exp uGeo,UGF,bldRuin,matFa,bldLo,bI,UC,uHiI,uHiG,uLoG,UGH,CASA,FM,bSp
+//@exp pickBuilding,pickUrb,techoPts,uGeo,UGF,bldRuin,matFa,bldLo,bI,UC,uHiI,uHiG,uLoG,UGH,CASA,FM,bSp
