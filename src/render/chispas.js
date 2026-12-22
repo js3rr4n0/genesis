@@ -78,6 +78,10 @@ const chM=new THREE.Mesh(chGe,new THREE.ShaderMaterial({transparent:true,depthWr
   gl_FragColor=vec4(co,a);${TAIL} gl_FragColor=vec4(gl_FragColor.rgb*a,a*(1.-ad*min(gl,1.)));}`}));
 chM.frustumCulled=false;chM.renderOrder=8;chM.visible=false;scene.add(chM);
 
+// los copos y el granizo pegados a la cámara se veían como bolas blancas: ahí se achican, y el copo tiene seis puntas
+{const f=(m,a,b)=>{const q=m.material;q.vertexShader=q.vertexShader.replace(a,b+'*smoothstep(8.,30.,distance(p,cameraPosition))');q.needsUpdate=true};f(snowM,'mix(.32,.7,of.x)','mix(.34,.68,of.x)');f(grM,'mix(.2,.46,of.x)','mix(.2,.46,of.x)');
+ snowM.material.fragmentShader=snowM.material.fragmentShader.replace('float a=smoothstep(.5,.15,length(v-vec2(0.,.5)))*.9;','vec2 q=v-vec2(0.,.5);float l=length(q),a=smoothstep(.5,.1,l*(1.45-.55*abs(cos(atan(q.y,q.x)*3.))))*.95;')}
+
 // ---------- escribir una partícula ----------
 const CH={i:0,n:0,p:0,u:0,j:0,jn:0,jp:0,ju:0,cap:1400,q:1,fin:0,f:0,tr:0,vi:1,bm:null,bo:null,to:null,fx:null,met:0,fe:0,no:0,lu:Array.from({length:8},()=>({x:0,y:0,z:0,t:-9,d:1,i:0,c:'#fff',r:80})),li:0,so:[],
  qu:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches};
