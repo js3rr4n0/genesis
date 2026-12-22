@@ -39,7 +39,7 @@ const pens=()=>Z.bld.filter(b=>b.ty==='pen'&&b.prog>=1);
 const herd=()=>Z.an.filter(q=>q.fm&&!q.dead);
 const penCap=()=>pens().length*8;
 function farmKinds(c){const L=(REGA[Z.biome]||REGA.pradera).slice(0,Z.e<2?2:3);for(const k of c.xa||[])if(!L.includes(k)&&AN[k])L.push(k);return L}
-function addFarm(k,o={}){const P=pens();if(!P.length)return null;const p=o.pen||P.slice().sort((a,b)=>Z.an.filter(q=>q.pen===a).length-Z.an.filter(q=>q.pen===b).length)[0],q=mkAnimal(k,[p.x-7+rnd()*14,p.y-11+rnd()*8]);q.fm=1;q.pen=p;q.sx=o.sx||(rnd()<.5?'f':'m');q.g=o.g==null?1:o.g;q.hp=AN[k].hp*(.4+.6*q.g);Z.an.push(q);return q}
+function addFarm(k,o={}){const P=pens();if(!P.length)return null;const p=o.pen||P.slice().sort((a,b)=>Z.an.filter(q=>q.pen===a).length-Z.an.filter(q=>q.pen===b).length)[0],q=mkAnimal(k,[p.x-7+rnd()*14,p.y-7.4+rnd()*5.6]);q.fm=1;q.pen=p;q.sx=o.sx||(rnd()<.5?'f':'m');q.g=o.g==null?1:o.g;q.hp=AN[k].hp*(.4+.6*q.g);Z.an.push(q);return q}
 // arma el rebaño: de una partida guardada o domesticando a los primeros
 function farmSync(c){const P=pens();for(const q of Z.an)if(q.pen&&!P.includes(q.pen)){if(P.length)q.pen=pick(P);else{q.pen=null}}if(!P.length)return;
  if(Z.hd0){const L=Z.hd0;Z.hd0=null;for(const[k,sx,g]of L.slice(0,26))if(AN[k])addFarm(k,{sx,g})}
@@ -54,7 +54,7 @@ function herdPick(a){const H=herd().filter(q=>q.g>=.95),gal=Z.an.filter(q=>q.k==
  if(H.length&&full&&rnd()<.5||H.length&&Z.stock.food<Z.ppl.length*.7&&herd().length>4){const k=H.filter(q=>q.k!=='horse'&&(q.sx==='m'||H.filter(o=>o.k===q.k&&o.sx==='f').length>2)&&H.filter(o=>o.k===q.k).length>2);if(k.length){a.ph=9;return pick(k)}}
  return pick(H.length&&(rnd()<.8||!gal.length)?H:gal)}
 const herdTxt=(a,q)=>a.ph===9?`llevando ${anArt(q.k)} al matadero`:q.k==='horse'?'domando un caballo':`${PRODN[APROD[q.k]]||'cuidando a'} ${anArt(q.k)}`;
-function herdDone(a,q,c){if(!q||!Z.an.includes(q)||q.dead)return;if(a.ph===9){q.dead=9;q.st='dead';a.carry='meat';a.fy=AN[q.k].food*.9;return}const p=APROD[q.k];if(q.k==='horse'){a.mood+=.05;if(rnd()<.3&&!a.bub)a.bub={t:pick(['¡Quieto, quieto!','Ya casi se deja montar.','¡Qué rápido corre!']),l:2.5};return}if(p==='meat'){return}a.carry=p}
+function herdDone(a,q,c){if(!q||!Z.an.includes(q)||q.dead)return;if(a.ph===9){q.dead=9;q.st='dead';a.carry='meat';a.fy=AN[q.k].food*.9;return}const p=APROD[q.k];if(q.k==='horse'){a.mood+=.05;if(rnd()<.3&&!a.bub)a.bub={t:pick(['¡Quieto, quieto!','Ya casi se deja montar.','¡Qué rápido corre!']),l:2.5};return}if(p==='meat'){return}if(p==='lana')q.esq=60;a.carry=p}
 
 // ---- pesca ----
 const FISHN={costa:['sardinas','atunes','pargos'],selva:['bagres','pirañas'],tundra:['salmones','bacalaos'],desierto:['tilapias'],bosque:['truchas','percas'],pradera:['carpas','bagres'],colinas:['truchas']};
