@@ -1,5 +1,5 @@
 // Guarda el juego para jugar sin conexión. Con internet busca siempre la versión más nueva.
-const CACHE = 'genesis-8.1.0';
+const CACHE = 'genesis-9.0.0';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
