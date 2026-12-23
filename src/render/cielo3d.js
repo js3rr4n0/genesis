@@ -101,7 +101,7 @@ sky.material.fragmentShader=sky.material.fragmentShader.replace('void main(){','
  float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float estr(vec3 v,float k,float um,float z){vec3 a=abs(v);vec2 q=a.y>a.x&&a.y>a.z?v.xz/a.y:a.x>a.z?v.zy/a.x+3.:v.xy/a.z+7.;q*=k;vec2 id=floor(q);float r=h21(id);if(r<um)return 0.;vec2 o=fract(q)-.5-vec2(fract(r*91.)-.5,fract(r*57.)-.5)*.6;float s=(r-um)/(1.-um);return smoothstep(z,.0,length(o))*(.25+.75*s*s)*(.75+.25*sin(uT*(1.5+s*3.)+r*90.));}
  void main(){if(uPS.z>.5){cieloPl();return;}
-  vec3 v=normalize(d);float h=max(v.y,0.),n=uNight,lo=uSol.w;vec2 sz=normalize(uSol.xz+1e-4);float az=dot(normalize(v.xz+1e-4),sz)*.5+.5;
+  vec3 v=normalize(d);float h=max(v.y,0.),n=uNight,lo=uSol.w;vec2 sz=normalize(uSol.xz+1e-4);float az=clamp(dot(normalize(v.xz+1e-4),sz)*.5+.5,0.,1.);
   vec3 c=mix(uHorC,uSkyC,pow(h,.5));
   c+=lo*(vec3(1.25,.42,.1)*pow(az,2.5)*exp(-h*6.5)+vec3(.5,.14,.22)*(.25+.75*az)*exp(-abs(h-.17)*7.)*.5+vec3(.34,.15,.3)*pow(1.-az,1.5)*exp(-abs(h-.1)*9.));
   float s=max(dot(v,uSol.xyz),0.),di=1.-smoothstep(-.02,.12,-uSol.y);c+=uSunC*(pow(s,1100.)*9.+pow(s,60.)*.22+pow(s,9.)*.1)*(1.-n)*step(-.08,uSol.y)*(1.-.75*max(uCloud-.4,0.));
